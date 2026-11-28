@@ -18,8 +18,7 @@ Patch policy: candidate edits under `tests/` are removed and counted; build, dep
 files, `probes/`, links, submodules and binaries reject the patch.
 
 Limits:
-- `DockerRunner` needs a digest-pinned, locally present image. Its isolation flags are asserted by a
-  unit test but have **not** been exercised against a running Docker daemon.
+- `DockerRunner` needs a digest-pinned image on the authorized worker. GitHub CI pulls a published Python base by digest and checks the actual runner on a hosted Linux machine. A synthetic arithmetic repair must fail on the base and pass after the patch, twice each. Each container checks for loopback-only networking, read-only root and checkout mounts, the unprivileged UID, dropped capabilities and no-new-privileges. Project image builds use Azure ACR Tasks.
 - The code under test shares the process that writes the test report, so it can forge results.
 - `LocalRunner` has no sandbox and is only for code this repository's tests generate.
 
