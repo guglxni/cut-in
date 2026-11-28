@@ -1,0 +1,30 @@
+{
+  "unit": "CI-20",
+  "repository": "pallets/itsdangerous",
+  "revision": "672971d66a2ef9f85151e53283113f33d642dabd",
+  "pool": "300 mainline commits",
+  "pool_digest": "57da3a00995fc6ef888516233158c4ee40ce30ef6c541a0e8cc7a734a0bd5759",
+  "change": "screen a merged pull request as its first-parent diff instead of rejecting merge commits",
+  "stage": "screened (mechanical, before qualification)",
+  "before": 1,
+  "after": 9,
+  "gained": [
+    "1776c8f73c38aebfebcc19cdd56b4854b0ad5997",
+    "1a9b8d1f9968eb248bda69f39d373a6330b692ba",
+    "233527d38bfe35b5c28a11a580555b6e8dda34c3",
+    "2881d93e31c3e80641e28b858cbff71d3899afa0",
+    "2f69e841d2a979c616a55b226e444694f5d9c962",
+    "3d3dc9f0428f8ede689b2d65121d87fb70d01fce",
+    "542fad1e9627a402620453610b3e6923f879fd84",
+    "b11475aa0e1534f1fe7736d56140d81e872b1f5f"
+  ],
+  "lost": [],
+  "audited": 0,
+  "improvement_established": false,
+  "command": "python3 -m services.control.yields <clone> --revision 672971d6 --limit 300",
+  "limits": [
+    "No gained case has been audited",
+    "Screened is not qualified or probe-eligible; no tests were run",
+    "The change was chosen after seeing this repository, so it is a development observation, not a held-out measure"
+  ]
+}
