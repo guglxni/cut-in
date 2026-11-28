@@ -18,7 +18,7 @@ Each premium continuation uses the same model, prompt, runner and remaining budg
 
 ![Flowchart showing Nasiko workers, independent evidence, the Azure report app, and the separate review flow through Nasiko A2A, AgntID and an isolated staging fixture.](docs/diagrams/system-boundaries.svg)
 
-The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app serves control and report surfaces and is packaged for Azure Container Apps. The optional AgntID track uses a text reviewer to compare review-only and explicitly authorized task contexts against an isolated staging pointer. The planned combined path joins the Nasiko trace, AgntID decision and independently observed change. The current AgntID evidence includes SDK tests and a live capability inventory. Cut In’s protected staging call awaits live verification.
+The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app serves control and report surfaces and is packaged for Azure Container Apps. The guarded model-switch path uses an AgntID text reviewer to compare review-only and explicitly authorized task contexts against an isolated staging pointer. The planned combined path joins the Nasiko trace, AgntID decision and independently observed change. The current AgntID evidence includes SDK tests and a live capability inventory. The gateway fixture binds each call to its active task, connector and prepared intent. Staging binds a passing native verdict to the policy, run and model pair. Live enforcement and Nasiko’s human-approval pause still need a deployment. [Gateway review](https://github.com/guglxni/cut-in/pull/77) · [Promotion review](https://github.com/guglxni/cut-in/pull/79)
 
 [Architecture](architecture.md) · [AgntID scenario](docs/AGNTID_TRACK.md) · [Nasiko and AgntID integration](docs/AGNTID_NASIKO_INTEGRATION.md) · [Three-minute demo](docs/DEMO.md)
 
@@ -31,8 +31,9 @@ The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app s
 | Replay lineage, cursors and staging retries | Merged. [CI-03](https://github.com/guglxni/cut-in/pull/51) |
 | Booking and notification fixtures, replay intake and private grading | Merged. Hosted CI exercises isolated grading with a controlled arithmetic case. [Fixtures](https://github.com/guglxni/cut-in/pull/53) · [Worker verification](https://github.com/guglxni/cut-in/pull/52) |
 | Release gate, read-only review and evidence packaging | Controlled reports exercise stage, hold, retry, rollback and refusals. [Code review and acceptance evidence](docs/security-review.md) |
+| Native Nasiko Evals | The project’s native integration branch adds Python task discovery, mixed-language datasets and a paired model-switch gate. The recorded four-step UI tour ends with the reason pricing evidence is insufficient. [Screenshots and 17-second walkthrough](docs/evidence/native-ui/README.md) · [Native source](https://github.com/guglxni/cut-in/tree/nasiko/base) |
 | Nasiko config and settled-usage verifier | Merged and tested offline. The paid workspace preflight is pending. [CI-07](https://github.com/guglxni/cut-in/pull/47) |
-| Azure staging CI/CD | GitHub Actions builds in ACR and deploys by digest once staging is configured. [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
+| Azure staging CI/CD | GitHub Actions builds remotely in ACR, deploys by digest, and checks the ready revision’s HTTP entry and JavaScript asset from a runner with ingress access. [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
 | Patch-subset testing and three priced continuations | The worker has a controlled matrix. A real model checkpoint and measured premium continuations remain pending. [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
 
 [Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md)
