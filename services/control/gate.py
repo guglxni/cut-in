@@ -260,5 +260,29 @@ class Staging:
 
         return self._audited(actor, evaluation_id, move)
 
+    def rollback(self, target, to_revision, actor, expected_revision):
+        """Append a new revision restoring an earlier policy. History is never rewritten."""
+        def move():
+            if to_revision == 0:
+                restored = "reference"
+            else:
+                row = self.db.execute(
+                    "SELECT policy_digest FROM pointer WHERE target = ? AND revision = ?",
+                    (target, to_revision)).fetchone()
+                if row is None or to_revision >= expected_revision:
+                    raise Refused("unknown_revision")
+                restored = row[0]
+                if restored != "reference":
+                    self.policy(restored)
+            return self._move(target, expected_revision, restored, None, actor, "rollback")
+
+        return self._audited(actor, None, move)
+
+    def history(self, target):
+        return [dict(zip(("revision", "policy_digest", "evaluation_id", "actor", "kind", "at"), row))
+                for row in self.db.execute(
+                    "SELECT revision, policy_digest, evaluation_id, actor, kind, at FROM pointer "
+                    "WHERE target = ? ORDER BY revision", (target,))]
+
     def refusals(self):
         return [r for (r,) in self.db.execute("SELECT reason FROM refusal ORDER BY rowid")]
