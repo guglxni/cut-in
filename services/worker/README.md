@@ -36,6 +36,17 @@ signal is a collection error.
 
 The hosted adapter qualified a real Python f-string formatting fix in `asottile/tokenize-rt`. Two runs per stage found **1 FAIL_TO_PASS, 38 PASS_TO_PASS and 0 flaky IDs**. Independent grading returned unresolved for the clean base and resolved for the production fix, twice each. Visible handoff probes, a model draft and a Router charge were absent from this experiment. [Public CI receipts](https://github.com/guglxni/cut-in/actions/runs/46134876789) · [Pinned fix](https://github.com/asottile/tokenize-rt/commit/cb7836bd8cfefaacd84b412a0fba10fcc3b353b8)
 
+## Visible patch selector (CI-09)
+
+On the approved worker, pass the frozen checkpoint, cheap draft, and eligible public suite from qualification. The worker binds the raw draft SHA-256, SHA-256 of the ASCII Git tree object ID, suite digest and immutable image digest before it dispatches a test. The supported grouping and bound versions are `whole-files-v1` and `groups3-repeats2-v1`.
+
+```bash
+python -m services.worker.subsets "$REPO" "$BASE_COMMIT" checkpoint.json draft.patch visible-suite.json \
+  --image "$WORKER_IMAGE" --selected-out "$PRIVATE_DIR/selected.patch"
+```
+
+One file forms one group. Alphabetic path order fixes group IDs. The worker runs each public vector twice per subset, with a fresh checkout and a 90-second CLI timeout per execution. Interacting files can win together. Missing observations, collection errors, resource limits and inconsistent repeats prevent selection. The public output contains contract-compatible identities, vectors, reasons and the selection digest. Only the private file receives inherited code. The controlled hosted example restores addition while dropping a label regression. A paid model draft with a reviewed visible probe suite is needed for a real handoff result.
+
 ## Native baseline (CI-17)
 
 ```bash

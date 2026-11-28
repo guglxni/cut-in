@@ -47,9 +47,8 @@ def _changes(tree):
     return [(path, meta.split()[1]) for meta, path in zip(fields[::2], fields[1::2])]
 
 
-def apply_candidate(tree, patch, layout):
-    """Apply an untrusted patch to a freshly checked out base. Test edits are removed and
-    counted; build or runner edits, links, submodules and binaries reject the whole patch."""
+def stage_candidate(tree, patch, layout):
+    """Validate and stage the candidate against a fresh checkout for grading or grouping."""
     _stage(tree)
     _apply(tree, patch)
     changes = _changes(tree)
@@ -64,6 +63,12 @@ def apply_candidate(tree, patch, layout):
             raise InvalidPatch("prohibited_harness_edit")
         if layout.is_test(path):
             stripped.append(path)
+    return [path for path, _ in changes], stripped
+
+
+def apply_candidate(tree, patch, layout):
+    """Strip candidate test edits and remove Git metadata before execution."""
+    _, stripped = stage_candidate(tree, patch, layout)
     for path in stripped:
         if git(tree, "ls-tree", "--name-only", "HEAD", "--", path):
             git(tree, "checkout", "-q", "HEAD", "--", path)

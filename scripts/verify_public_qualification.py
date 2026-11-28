@@ -7,11 +7,12 @@ import tempfile
 from importlib.metadata import distribution
 from pathlib import Path
 
-from services.common import git
+from services.common import digest, git
 from services.worker.grading import grade
 from services.worker.layouts import NODE, PYTEST
 from services.worker.qualify import node_layout_reasons, qualify
 from services.worker.runners import DockerRunner
+from services.worker.subsets import content_digest, explore
 from services.worker.workspace import checkout
 
 PYTHON_IMAGE = "python@sha256:1aaa65a85fda306ffb8b910824d4e93bdce61e212c7e87168123ea3073b41a1a"
@@ -71,9 +72,42 @@ def check_python(root):
         receipt = grade(repo, result["private"]["manifest"], candidate, runner)
         if (receipt["verdict"], receipt["runs"]) != (expected, 2):
             raise RuntimeError(f"Python grade: {receipt['verdict']} ({receipt['reason']})")
+    check_selector(root, runner)
     print(json.dumps({"source": "asottile/tokenize-rt", "fix": FORMAT_FIX_COMMIT, "image": PYTHON_IMAGE,
                       **counts, "base_grade": "unresolved", "fixed_grade": "resolved",
                       "grade_repetitions": 2, "handoff_eligible": result["probe_suite"]["eligible"]}))
+
+
+def check_selector(root, runner):
+    repo = root / "controlled-selector"
+    repo.mkdir()
+    git(repo, "init", "-q")
+    (repo / "sum.py").write_text("def add(a, b): return a - b\n")
+    (repo / "label.py").write_text("def label(): return 'ok'\n")
+    (repo / "tests").mkdir()
+    (repo / "tests/test_label.py").write_text("from label import label\ndef test_label(): assert label() == 'ok'\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "controlled base")
+    base = git(repo, "rev-parse", "HEAD").decode().strip()
+    (repo / "sum.py").write_text("def add(a, b): return a + b\n")
+    (repo / "label.py").write_text("def label(): return 'changed'\n")
+    patch = git(repo, "diff", base).decode()
+    raw = {"probes": [{"id": "add", "kind": "reproduction", "source": "controlled",
+                       "node_id": "probes.test_sum::test_add"},
+                      {"id": "label", "kind": "preservation", "source": "preexisting_test",
+                       "node_id": "tests.test_label::test_label"}],
+           "files": {"probes/test_sum.py": "from sum import add\ndef test_add(): assert add(1, 2) == 3\n"}}
+    suite = {**raw, "eligible": True, "suite_digest": digest(raw)}
+    checkpoint = {"checkpoint_id": "controlled-arithmetic", "draft_digest": content_digest(patch.encode()),
+                  "base_digest": content_digest(git(repo, "rev-parse", f"{base}^{{tree}}").strip()),
+                  "probe_suite_digest": "sha256:" + suite["suite_digest"], "image_digest": runner.image.split("@")[-1],
+                  "grouping_version": "whole-files-v1", "bounds_version": "groups3-repeats2-v1"}
+    report = explore(repo, base, patch, suite, runner, checkpoint=checkpoint)
+    selection = report["selection"]
+    if (selection["result"]["status"] != "selected" or selection["tested_variants"] != 4
+            or "sum.py" not in report["selected_patch"] or "label.py" in report["selected_patch"]):
+        raise RuntimeError(f"Unexpected controlled selection: {selection}, {report['limitations']}")
+    print(json.dumps({"origin": "controlled", "selection": selection, "variants": report["variants"]}))
 
 
 def check_node(root):
