@@ -188,6 +188,9 @@ class Staging:
               PRIMARY KEY (target, revision));
             CREATE TABLE IF NOT EXISTS refusal (
               at TEXT NOT NULL, actor TEXT, evaluation_id TEXT, reason TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS pointer_request (
+              actor TEXT NOT NULL, request_id TEXT NOT NULL, inputs TEXT NOT NULL,
+              receipt TEXT NOT NULL, PRIMARY KEY(actor, request_id));
         """)
 
     def close(self):
@@ -241,18 +244,32 @@ class Staging:
         return dict(zip(("target", "revision", "policy_digest", "evaluation_id", "actor", "kind", "at"),
                         receipt))
 
-    def _audited(self, actor, evaluation_id, move):
+    def _audited(self, actor, evaluation_id, move, request_id=None, inputs=None):
         try:
             with self._tx():
                 if actor not in self.promoters:
                     raise Refused("unauthorized")
-                return move()
+                if request_id is None:
+                    return move()
+                if not isinstance(request_id, str) or not 1 <= len(request_id) <= 128:
+                    raise Refused("invalid_request_id")
+                signature = digest(inputs)
+                prior = self.db.execute("SELECT inputs,receipt FROM pointer_request WHERE actor=? AND request_id=?",
+                                        (actor, request_id)).fetchone()
+                if prior:
+                    if prior[0] != signature:
+                        raise Refused("request_conflict")
+                    return json.loads(prior[1])
+                receipt = move()
+                self.db.execute("INSERT INTO pointer_request VALUES (?,?,?,?)",
+                                (actor, request_id, signature, json.dumps(receipt)))
+                return receipt
         except Refused as refusal:
             self.db.execute("INSERT INTO refusal VALUES (?, ?, ?, ?)",
                             (self.clock(), actor, evaluation_id, refusal.reason))
             raise
 
-    def promote(self, evaluation_id, actor, expected_revision):
+    def promote(self, evaluation_id, actor, expected_revision, *, request_id=None):
         def move():
             row = self.db.execute("SELECT body FROM evaluation WHERE id = ?",
                                   (evaluation_id,)).fetchone()
@@ -268,9 +285,9 @@ class Staging:
             return self._move(target, expected_revision, body["policy_digest"], evaluation_id,
                               actor, "promote")
 
-        return self._audited(actor, evaluation_id, move)
+        return self._audited(actor, evaluation_id, move, request_id, ["promote", evaluation_id, expected_revision])
 
-    def rollback(self, target, to_revision, actor, expected_revision):
+    def rollback(self, target, to_revision, actor, expected_revision, *, request_id=None):
         """Append a new revision restoring an earlier policy. History is never rewritten."""
         def move():
             if to_revision == 0:
@@ -286,7 +303,7 @@ class Staging:
                     self.policy(restored)
             return self._move(target, expected_revision, restored, None, actor, "rollback")
 
-        return self._audited(actor, None, move)
+        return self._audited(actor, None, move, request_id, ["rollback", target, to_revision, expected_revision])
 
     def history(self, target):
         return [dict(zip(("revision", "policy_digest", "evaluation_id", "actor", "kind", "at"), row))
