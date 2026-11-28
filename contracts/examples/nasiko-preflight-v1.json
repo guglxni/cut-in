@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "source": "synthetic",
+  "workspace_ref": "example-workspace",
+  "harness": {
+    "state": "ready",
+    "runner_version": "opencode-example",
+    "evidence_ref": "fixture-harness"
+  },
+  "arms": [
+    {
+      "name": "cheap",
+      "expected_config_id": "config-cheap",
+      "expected_model": "fixture-provider/model-cheap",
+      "evidence": {
+        "status": "completed",
+        "config_id": "config-cheap",
+        "effective_model": "fixture-provider/model-cheap",
+        "fallback_state": "not_used",
+        "trace_id": "trace-cheap",
+        "usage_rows": [
+          {
+            "row_id": "row-cheap",
+            "trace_id": "trace-cheap",
+            "effective_model": "fixture-provider/model-cheap",
+            "price_state": "settled",
+            "estimated": false,
+            "currency": "USD",
+            "amount": "0.00001"
+          }
+        ]
+      }
+    },
+    {
+      "name": "premium",
+      "expected_config_id": "config-premium",
+      "expected_model": "fixture-provider/model-premium",
+      "evidence": {
+        "status": "completed",
+        "config_id": "config-premium",
+        "effective_model": "fixture-provider/model-premium",
+        "fallback_state": "not_used",
+        "trace_id": "trace-premium",
+        "usage_rows": [
+          {
+            "row_id": "row-premium",
+            "trace_id": "trace-premium",
+            "effective_model": "fixture-provider/model-premium",
+            "price_state": "settled",
+            "estimated": false,
+            "currency": "USD",
+            "amount": "0.001"
+          }
+        ]
+      }
+    }
+  ]
+}
