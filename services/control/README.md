@@ -35,3 +35,11 @@ hours, explains the edits; anything partial goes to review. `session_backed` ent
 apart from public history. Visible-probe authoring is a reviewer decision recorded through
 `Corpus.admit`. **No real consented session has been imported**; the format handling is tested only
 on hand-written rows.
+
+## Intake yield (CI-20)
+
+`yields.method` runs a method twice per source of a frozen pool; `yields.compare` counts gains and
+losses and calls an improvement established only when every gain passed an independent audit.
+
+First measurement ([evidence](../../docs/evidence/CI-20_merged_pr_yield.json)): screening merged pull
+requests moved screened candidates from 1 to 9 of 300. **None is audited**, so no improvement is claimed.
