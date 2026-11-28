@@ -5,6 +5,10 @@ on:
   pull_request:
     branches: [nasiko/base]
 
+concurrency:
+  group: nasiko-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -12,6 +16,10 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -29,11 +37,11 @@ jobs:
           name: fmt-patch
           path: fmt.patch
       - run: cargo clippy -p nasiko-evals --all-targets -- -D warnings
-        continue-on-error: true
       # Upstream f9ad869 already warns under a current toolchain (deprecated sentry API,
       # duplicated attribute), so the server and CLI fail only on warnings in files this PR changes.
       - name: Clippy on server and CLI, scoped to changed files
         run: |
+          set -euo pipefail
           git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF"
           changed=$(git diff --name-only FETCH_HEAD...HEAD -- server cli || git diff --name-only FETCH_HEAD HEAD -- server cli)
           cargo clippy -p nasiko-server -p nasiko --all-targets --message-format=short 2>&1 | tee clippy.txt
