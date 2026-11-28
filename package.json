@@ -1,0 +1,13 @@
+{
+  "name": "cut-in",
+  "private": true,
+  "workspaces": ["apps/web"],
+  "engines": {
+    "node": "22.23.1"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @cut-in/web",
+    "check": "npm run check --workspace @cut-in/web",
+    "build": "npm run build --workspace @cut-in/web"
+  }
+}
