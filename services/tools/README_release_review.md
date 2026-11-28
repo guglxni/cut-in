@@ -1,0 +1,16 @@
+# AgntID release-reviewer track (CI-12)
+
+Scenario: [docs/AGNTID_TRACK.md](../../docs/AGNTID_TRACK.md). Optional, and separate from the coding path.
+
+```bash
+# agntid-sdk is not on PyPI; install the pinned source
+pip install "git+https://github.com/AGNTID-AI/agntid-python.git@69556717061960ca610051076f341288412ee50d" fastmcp
+```
+
+`release_review.build_server(service)` exposes `read_report`, `evaluate_policy` and a simulated
+`stage_policy` on a fixture pointer. Register it behind the AgntID proxy, then run
+`intent_scenario.run_scenario(lambda: agntid.AgntidMCPClient(url, access_token=…), service, …)`.
+Use a fresh service and store for each run.
+
+**No real AgntID decision has been recorded.** The comparison logic is tested with a fake runtime; the
+real SDK was exercised only against the tool server with no proxy, where it makes no claim.
