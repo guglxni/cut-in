@@ -6,7 +6,7 @@ import threading
 import unittest
 from pathlib import Path
 
-from fixture import Fixture, Rejected
+from services.tools.fixture import Fixture, Rejected
 
 
 class FixtureTest(unittest.TestCase):
