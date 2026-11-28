@@ -2,6 +2,24 @@
 
 CI-02 owns the versioned records and examples. Public examples use synthetic IDs. The persisted private artifacts and redacted public views have separate schemas and permissions.
 
+## Version 1 implementation
+
+Edit the [Python wire records](../services/control/cut_in_control/replay_contracts.py) first. The exporter includes only the public registry and emits the TypeScript workspace's JSON Schema. The TypeScript decoder checks this schema at runtime. The private grader manifest remains Python-only.
+
+Use the [synthetic exchange fixture](../contracts/examples/replay-v1.json) to develop against the contracts. Compute variant identity from the version, checkpoint, base digest, ordered group IDs and normalized patch digest. Do not include mutable observations such as probe outcomes or elapsed time in that identity. Empty groups use the SHA-256 of empty patch bytes. Reject duplicate or out-of-order group IDs. Report and staging references describe evidence and decisions; their use still requires application authorization and reconciliation.
+
+Canonical JSON uses compact UTF-8, sorted ASCII keys, unchanged valid Unicode values and JavaScript-safe integers. Monetary amounts are exact nonnegative decimal strings. A settled price requires invocation, trace and ledger references. Pending, unavailable and inconsistent entries carry an explanation code and cannot carry an amount. Structural validation does not authenticate any receipt.
+
+Regenerate both public artifacts from the repository root after changing the Python records.
+
+```bash
+PYTHONPATH=services/control services/control/.venv/bin/python scripts/export_replay_schema.py
+npm run contracts:generate --workspace @cut-in/web
+npm run contracts:test --workspace @cut-in/web
+```
+
+GitHub CI verifies both generated artifacts and exercises the same public fixtures in Python and TypeScript. Later Units own persistence, private grading execution, API endpoints, Router observation and policy decisions.
+
 | Record | Required fields and interpretation |
 | --- | --- |
 | Source | Immutable source and cluster IDs, kind, rights decision, permissible locator, base/fix or agent version, content digest and disposition. |
