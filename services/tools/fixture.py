@@ -11,6 +11,7 @@ import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from services.control.cut_in_control.event_refs import EventRef, check_page
 
 SCHEMA_VERSION = 1
 
@@ -129,6 +130,18 @@ class Fixture:
         rows = self.db.execute(
             "SELECT body FROM event WHERE sequence > ? ORDER BY sequence", (after,))
         return [json.loads(body) for (body,) in rows]
+
+    def event_refs(self, after=0, limit=100) -> list[EventRef]:
+        """Public projection of this attempt's immutable private SQLite event bodies."""
+        check_page(after, limit)
+        rows = self.db.execute("SELECT sequence, body FROM event WHERE sequence > ? ORDER BY sequence LIMIT ?",
+                               (after, limit))
+        refs = []
+        for cursor, body in rows:
+            event = json.loads(body)
+            refs.append(EventRef(cursor=cursor, kind=event["type"], ref=event["event_id"],
+                                 digest="sha256:" + hashlib.sha256(body.encode()).hexdigest()))
+        return refs
 
     # Intent
 

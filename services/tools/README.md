@@ -22,3 +22,7 @@ Limits:
 `a2a_pair.run_pair` gives each revision a new conversation and fixture, grades committed effects with
 `grader.py`, and is comparable only with both arms graded and priced. **No real agent, Nasiko route or
 Router price has been used.**
+
+## Fixture evidence on the public replay cursor
+
+Each optional text arm exports `event_refs` with the shared CI-03 fields `cursor`, `kind`, `ref` and `digest`. Cursors are scoped to that attempt. The digest covers the exact stored event-body bytes. Recipients, booking details, approval contents and raw tool arguments stay in the attempt database. Existing databases use the same projection on read.

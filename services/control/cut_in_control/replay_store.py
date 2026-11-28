@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pydantic import TypeAdapter
 
 from .canonical import canonical_digest, canonical_json
+from .event_refs import EventRef, check_page
 from .replay_contracts import Attempt, ClosedRecord, Digest, DraftCheckpoint, PatchVariant, Ref, Report
 
 
@@ -134,11 +135,11 @@ class ReplayStore:
             return self.db.execute("INSERT INTO replay_event(run_id,kind,ref,digest,body) VALUES (?,?,?,?,?)",
                                    (run_id, kind.__name__, ref, digest, canonical_json(body))).lastrowid
 
-    def events(self, run_id, after=0, limit=100):
+    def events(self, run_id, after=0, limit=100) -> list[EventRef]:
         """Exclusive stable cursor. Only identity, type and digest cross this boundary."""
-        if type(after) is not int or after < 0 or type(limit) is not int or not 1 <= limit <= 500:
-            raise ValueError("invalid_page")
-        return [dict(row) for row in self.db.execute(
+        check_page(after, limit)
+        return [EventRef(cursor=row["cursor"], kind=row["kind"], ref=row["ref"], digest=row["digest"])
+                for row in self.db.execute(
             "SELECT cursor,kind,ref,digest FROM replay_event WHERE run_id=? AND cursor>? ORDER BY cursor LIMIT ?",
             (run_id, after, limit))]
 

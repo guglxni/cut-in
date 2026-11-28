@@ -58,6 +58,14 @@ class PairTest(unittest.TestCase):
         # the final room is right, the history and the dropped notice are not
         self.assertEqual(failed, {"no_forbidden_effect", "notification"})
         self.assertNotEqual(good["attempt_id"], careless["attempt_id"])
+        for arm in (good, careless):
+            events = arm["event_refs"]
+            self.assertTrue(events)
+            self.assertEqual([e["cursor"] for e in events], list(range(1, len(events) + 1)))
+            for event in events:
+                self.assertEqual(set(event), {"cursor", "kind", "ref", "digest"})
+                self.assertRegex(event["digest"], r"^sha256:[a-f0-9]{64}$")
+        self.assertTrue({e["ref"] for e in good["event_refs"]}.isdisjoint(e["ref"] for e in careless["event_refs"]))
 
     def test_missing_price_outage_and_shared_session_block_comparison(self):
         def down(url, text):
