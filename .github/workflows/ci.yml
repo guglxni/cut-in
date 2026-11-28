@@ -48,6 +48,9 @@ jobs:
   deploy-staging:
     name: Build in ACR and deploy to Azure staging
     needs: bootstrap
+    outputs:
+      smoke_runner: ${{ steps.endpoint.outputs.runner }}
+      smoke_host: ${{ steps.endpoint.outputs.host }}
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
@@ -87,4 +90,41 @@ jobs:
       - name: Install the Azure Container Apps CLI extension
         run: az extension add --name containerapp --upgrade --only-show-errors
       - name: Queue the cloud build and verify the ready revision
+        id: deploy
         run: bash scripts/deploy_azure.sh "$GITHUB_SHA"
+      - name: Resolve ingress for the HTTP smoke test
+        id: endpoint
+        env:
+          READY_REVISION: ${{ steps.deploy.outputs.revision }}
+          PRIVATE_RUNNER: ${{ vars.AZURE_SMOKE_RUNNER }}
+        run: |
+          set -euo pipefail
+          app=(--subscription "$AZURE_SUBSCRIPTION" --resource-group "$AZURE_RESOURCE_GROUP" --name "$AZURE_CONTAINER_APP_NAME")
+          host=$(az containerapp revision show "${app[@]}" --revision "$READY_REVISION" --query properties.fqdn -o tsv)
+          external=$(az containerapp show "${app[@]}" --query properties.configuration.ingress.external -o tsv)
+          [[ "$host" =~ ^[A-Za-z0-9.-]+$ ]]
+          runner="$PRIVATE_RUNNER"
+          if [[ -z "$runner" && "${external,,}" == true ]]; then runner=ubuntu-latest; fi
+          if [[ -n "$runner" ]]; then
+            [[ "$runner" =~ ^[A-Za-z0-9_.-]+$ ]]
+            printf 'host=%s\nrunner=%s\n' "$host" "$runner" >> "$GITHUB_OUTPUT"
+          else
+            echo 'Private ingress: HTTP smoke pending a runner with network access (AZURE_SMOKE_RUNNER).' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  smoke-staging:
+    name: Check deployed HTTP endpoints and browser bundle
+    needs: deploy-staging
+    if: needs.deploy-staging.outputs.smoke_runner != ''
+    runs-on: ${{ needs.deploy-staging.outputs.smoke_runner }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Probe the ready app through ingress
+        env:
+          SMOKE_HOST: ${{ needs.deploy-staging.outputs.smoke_host }}
+        run: python3 scripts/smoke_azure.py "$SMOKE_HOST"

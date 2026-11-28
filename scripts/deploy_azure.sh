@@ -94,6 +94,10 @@ for attempt in {1..36}; do
       --query 'properties.template.containers[0].image' -o tsv)
     [[ "$ready_image" == "$image" ]] || fail "Ready revision references an unexpected image."
     printf 'Commit %s\nImage %s\nReady revision %s\n' "$commit" "$image" "$revision"
+    if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+      [[ "$revision" =~ ^[a-z0-9-]+$ ]] || fail "Unexpected revision name."
+      printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+    fi
     if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
       printf '### Azure staging deployment\n\n| Commit | ACR image | Ready revision |\n| --- | --- | --- |\n| `%s` | `%s` | `%s` |\n' \
         "$commit" "$image" "$revision" >> "$GITHUB_STEP_SUMMARY"
