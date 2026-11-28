@@ -71,6 +71,7 @@ def test_retries_reopen_and_competition(tmp_path):
         assert cursor > before[0]["cursor"]
         assert store.append(run, draft) == before[0]["cursor"]
         assert store.read(run, Attempt, draft.attempt_id).result.status == "running"
+        assert store.read_at(run, before[0]["cursor"]) == draft
         with pytest.raises(Conflict, match="attempt_inputs_changed"):
             store.append(run, running.model_copy(update={"model_config_id": "other"}))
 

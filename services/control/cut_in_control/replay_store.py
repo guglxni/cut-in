@@ -142,3 +142,11 @@ class ReplayStore:
             "SELECT cursor,kind,ref,digest FROM replay_event WHERE run_id=? AND cursor>? ORDER BY cursor LIMIT ?",
             (run_id, after, limit))]
 
+    def read_at(self, run_id, cursor):
+        row = self.db.execute("SELECT kind,body FROM replay_event WHERE run_id=? AND cursor=?",
+                              (run_id, cursor)).fetchone()
+        if row is None:
+            raise KeyError(cursor)
+        kind = next(kind for kind in RECORD_IDS if kind.__name__ == row["kind"])
+        return kind.model_validate_json(row["body"])
+
