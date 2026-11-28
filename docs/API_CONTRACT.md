@@ -1,34 +1,35 @@
 # Control API and evidence contract
 
-This document proposes the first version for CI-02. Public examples use synthetic records.
+CI-02 owns the versioned records and examples. Public examples use synthetic IDs. The persisted private artifacts and redacted public views have separate schemas and permissions.
 
 | Record | Required fields and interpretation |
 | --- | --- |
-| Source | `source_id`, `kind` (session, public_commit, deployed_text, synthetic), rights status, repository/source reference, base/fix or agent version, source digest and disposition |
-| Candidate task | `task_id`, `schema_version`, `task_digest`, eligible provenance reference, visible prompt, public snapshot ID, language/adapter, frozen image, runner and bounds |
-| Grader manifest | Separate access-controlled task digest, fix reference, hidden overlay digest, assertion IDs, stability and execution policy |
-| Run | `run_id`, corpus revision, reference/candidate config IDs, runner, attempt budget, policy revision, eligibility mode and initialization status |
-| Attempt | `attempt_id`, run/task IDs, config and observed model IDs, retry index, status, grade and settled cost status, trace refs |
-| Event | Entity/run IDs, stream sequence, event type, producer, timestamp, optional causation ID and public/private payload version |
-| Cost evidence | Router row/trace reference, linked attempt, currency, exact decimal amount, status and settlement timestamp |
-| Report | Model/config IDs, corpus/runner digests, raw denominators, paired table, slice and failure views, pricing evidence, uncertainty, completeness and manifest revision |
-| Staging release | Target name, pointer revision, active config digest, proposed config digest, report/policy digests, decision status and reason IDs |
+| Source | Immutable source and cluster IDs, kind, rights decision, permissible locator, base/fix or agent version, content digest and disposition. |
+| Public task | Schema, task digest, visible prompt and snapshot, language and adapter, runner/image, attempt bounds and public probe suite ID. |
+| Private grader manifest | Associated task and canonical base, mandatory assertion IDs, private overlay and stability policy, qualification attestations and restricted reference fix digest. |
+| Probe suite | Ordered approved reproduction and preservation probes, digests of definitions, trusted test runner/image, initial qualified outcomes and rules for invalid or unstable results. |
+| Draft checkpoint | Source/task, cheap call and attempt IDs, canonical base and image, cleanly reconstructed draft digest, grouping and budget versions, eligible scope, observed model and artifact ACL. |
+| Patch variant | Checkpoint, canonically ordered group IDs, normalized applied patch and checkout digest, per-probe status, artifact provenance and sandbox timing. The empty base is represented explicitly. |
+| Selection | Probe matrix digest, selected variant digest or typed abstention, frozen rule, score, tie-break and search coverage. Selection cannot read private grader inputs. |
+| Attempt | Run/task IDs, arm (baseline, full, selected or clean), checkpoint and starting variant where relevant, scoped budget, effective model, patch relative to canonical base, terminal state, grade, pricing state and trace refs. |
+| Cost evidence | Unique Router invocation/ledger pointer, attribution to prefix or continuation, currency, exact amount, status and timestamp. |
+| Report | Exact task/runner/policy IDs, manifest of pair or triple eligibility, raw outcomes, costs and probe coverage, actual-bill and policy ledgers and uncertainty. |
+| Staging pointer | Target, active policy digest and revision, reference policy, proposal, evidence/rule digests, decision reasoning and receipt. |
 
-Keep execution and outcome independent. An attempt progresses through queued, running and terminal stages. At terminal, grade is resolved, unresolved, invalid or unavailable. A stable assertion failure is unresolved. A runner crash or incomplete grade stays invalid or unavailable as appropriate. Cost is pending, settled, unavailable or inconsistent. An observed zero price is a settled value. Use exact decimal strings in wire data and require a known currency. Prohibit grade or charge backfills without auditable revisions.
+An attempt can be queued, running or terminal. Terminal grade is resolved, unresolved, invalid or unavailable. A measured assertion failure differs from a collection failure, timeout and missing result. Cost is pending, settled, unavailable or inconsistent. Zero is valid only if observed as settled. Persist exact decimal values and explicit currency. Immutable reports can be superseded by a new revision with changed evidence.
 
-## Endpoints for implementation
+## Planned endpoints
 
 | Method and path | Behavior |
 | --- | --- |
-| `GET /healthz`, `GET /readyz` | Process liveness and configured runtime readiness |
-| `GET /api/v1/corpora/{id}` | Frozen source funnel and public task metadata |
-| `POST /api/v1/runs` | Authorized idempotent submission of an exact corpus, runner and model pair |
-| `GET /api/v1/runs/{id}` | Run progress and terminal status |
-| `GET /api/v1/runs/{id}/events` | Ordered, filtered paged read or SSE reconnect by cursor |
-| `GET /api/v1/reports/{id}` | Frozen summary and redacted task evidence links |
-| `POST /api/v1/releases/{target}/evaluate` | Evaluate policy over an exact report, returning typed reasons |
-| `POST /api/v1/releases/{target}/promote` | Authorized compare-and-set for a passing decision and expected pointer revision |
+| `GET /healthz`, `GET /readyz` | Liveness and configured service readiness. |
+| `GET /api/v1/corpora/{id}` | Frozen source and eligibility funnel, approved public task metadata. |
+| `POST /api/v1/runs` | Authorized idempotent paid submission for a configured corpus, runner and plan with explicit limits. |
+| `GET /api/v1/runs/{id}/events` | Ordered progress and evidence references with stable retry/read cursor. |
+| `GET /api/v1/checkpoints/{id}/variants` | Recorded group IDs, public probe matrix, explicit unsupported and untested states, selected variant digest. |
+| `POST /api/v1/checkpoints/{id}/variants/{variant}/verify` | Optional authorized bounded visible-probe re-run in the approved sandbox. A new result gets a new execution ID. |
+| `GET /api/v1/reports/{id}` | Evidence revision, paired/three-arm outcomes, costs, coverage, redacted links. |
+| `POST /api/v1/releases/{target}/evaluate` | Evaluate exact frozen policy and evidence. Return pass, block or insufficient evidence with typed reasons. |
+| `POST /api/v1/releases/{target}/promote` | Authorized compare-and-set of a qualifying policy and expected pointer revision. |
 
-Report and run visibility follow project identity with explicit redaction. No route serializes hidden manifests or raw prompt archives. Do not send Router keys or browser-accessible audit pointers to private resources the viewer cannot read. Return typed conflict for changed expected pointer, insufficient evidence for absent evidence, and explicit model or report mismatch. Idempotent retries preserve prior audit lineage.
-
-[Architecture](../architecture.md) · [Requirements](../REQUIREMENTS.md)
+Bind idempotency to actor, project, endpoint and canonical request. Return explicit denied, conflict, unavailable and insufficient-evidence outcomes. Use artifact ACLs and role-specific schemas to avoid exporting hidden IDs or private transcripts. A browser toggle can change a read view without enqueuing paid work or editing an immutable result. [Architecture](../architecture.md) · [Acceptance](EXPERIMENT_PROTOCOL.md)

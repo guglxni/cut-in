@@ -10,7 +10,7 @@ flowchart LR
   ACA --> Web[Browser build and health endpoints on port 8080]
 ```
 
-The bootstrap container uses no storage, provider keys, customer data or live tools. Follow the owning Unit for each new service and its network or state requirements.
+The bootstrap container uses no storage, provider keys, customer data or live tools. It hosts the report and control surfaces only. The subset probes, patch reconstruction, OpenCode and hidden grading run in separately authorized Nasiko worker sandboxes. Keep raw sessions and private grader artifacts out of the Azure image and browser. [Architecture](../architecture.md) Follow the owning Unit for each new service and its network or state requirements.
 
 ## Select an Azure target
 

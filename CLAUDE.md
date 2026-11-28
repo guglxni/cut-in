@@ -2,4 +2,4 @@
 
 @AGENTS.md
 
-Use the pinned AI-DLC v2 workflow in [docs/AIDLC.md](docs/AIDLC.md). Start `/aidlc` from the repository root with the eligible Unit, GitHub issue, requirement IDs and verification scope. Document candidate/hidden-grader separation and Router attribution for any affected replay. Follow the [GitHub workflow](docs/GITHUB_WORKFLOW.md) for scoped drafts and [Azure CLI deployment](docs/AZURE_DEPLOYMENT.md) for authorized deployments.
+Use the pinned [AI-DLC v2 workflow](docs/AIDLC.md). Start `/aidlc` at the repository root with the eligible Unit, GitHub issue, requirements and verification scope. Follow the [handoff specification](docs/PATCH_HANDOFF.md) for subset selection, identical successor controls and hidden isolation. Record the exact verified cost and grade trail, then follow the [GitHub workflow](docs/GITHUB_WORKFLOW.md) for a draft PR. Use [Azure CLI](docs/AZURE_DEPLOYMENT.md) for authorized container deployments.

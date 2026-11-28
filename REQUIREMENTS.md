@@ -1,28 +1,30 @@
 # Requirements and evidence
 
+The organizer's brief governs the submission. The core chain qualifies real Python repairs, tests partial drafts, compares successors and evaluates a staging policy. Optional lanes expand reach and have their own evidence.
+
 | ID | Requirement | Review evidence |
 | --- | --- | --- |
-| R-01 | Qualify Python pytest repositories for Nasiko replay. | Supported build inputs and pinned image. Hand-reviewed exact test/run classification on a real Python commit. |
-| R-02 | Freeze versioned and provenance-linked task, attempt, event and evidence inputs. | Canonical manifest digest and schema tests, with public/run and private/grader forms. |
-| R-03 | Execute clean, bounded candidate attempts on the same qualified corpus. | Pinned OpenCode runner, identical visible inputs and budget, independent checkouts, measured failures. |
-| R-04 | Limit candidate network to Nasiko Router and isolate hidden grading. | Recorded network policy, positive Router connectivity and grader with no network. |
-| R-05 | Attribute all model invocations to Nasiko Router and verify resolved model identity. | Settled Router ledger reconciliation, linkage and no unplanned fallback. |
-| R-06 | Evaluate deployed text A2A agents against independently observed outcomes. | Real eligible text case, fresh conversation, read/propose/approved sandbox write and outcome audit where applicable. |
-| R-07 | Guard sandbox fixture mutations with scope, resource revision, exact approval and idempotency. | Optional A2A fixture exercise for stale, denied and same-retry effects. |
-| R-08 | Compare unresolved attempts with auditable failure categories. | Mutually exclusive terminal codes, optional secondary labels, evidence references and audited sample. |
-| R-09 | Require independent hidden checks and reject flaky or leaky cases. | Repeated positive and negative controls, stable gates and frozen private overlays. |
-| R-10 | Report real cost and paired quality at the right denominator. | Complete Router rows, attempted and complete pair counts, slice summaries, intervals and exclusions. |
-| R-11 | Block an unsupported staging change without altering the active pointer. | Observed blocked path, approval and compare-and-set tests, exact release tuple. |
-| R-12 | Produce a reproducible native baseline and Python replay on real history. | Verified Nasiko version, real source-to-run report and command transcript. |
-| R-13 | Normalize an additional session source with consent and strong linkage. | Exact Codex format, immutable commit link, privacy review and ambiguous-match rejection. |
-| R-14 | Compare Aider and OpenCode with a matched model and run envelope. | Same model, versions, comparable cost attribution, clean offline independent grade. |
-| R-15 | Improve usable-task yield on the same reviewed source pool. | Full funnel and counts, independent audit of additional admissions and duplicates. |
-| R-16 | Test a predeclared task-family or escalation rule using held-out work. | Frozen arms, routing-time signals, actual Router prices and quality/coverage trade-off. |
-| R-17 | Characterize a second language adapter with explicit limitations. | One validated JavaScript or TypeScript test adapter and real source fixture if it qualifies. |
-| R-18 | Make the app reproducible and deploy the container through Azure CLI. | Locked local checks, documented ACR/Container Apps path, safe rollback and timestamped cloud evidence when run. |
-| R-19 | Deliver the organizer's submission evidence package. | Repository or PR, real report, three-minute-or-shorter demo, one-pager and approved links. |
-| R-20 | Ship through scoped AI-DLC Units with human review. | Stable issue and dependency graph, requirement IDs, exact checks and draft PR evidence. |
+| R-01 | Qualify Python and pytest repositories for Nasiko replay. | Supported layout, pinned image and commands, stable node IDs and exact classifications on real history. |
+| R-02 | Freeze versioned provenance, task, checkpoint, variant and attempt records. | Canonical digests, round trips and public views that omit private grader and source data. |
+| R-03 | Execute clean bounded OpenCode attempts and continuations. | Immutable checkout inputs, independent workdirs and report of applied limits and terminal states. |
+| R-04 | Limit reasoning and execution to approved Nasiko and sandbox boundaries. | Attempt-level Router access, no-network probe and grader execution, and no unsafe mounts. |
+| R-05 | Attribute all model invocations to Nasiko Router. | Actual model identity, complete settled trace linkage, billed retries, exactly-once accounting and explicit missing evidence. |
+| R-06 | Evaluate optional deployed text A2A on independently observed outcomes. | Authentic eligible text case, fresh sessions, actual Router prices and separate cohort. |
+| R-07 | Guard optional sandbox writes with exact scope, approval, revision and idempotency. | Denied and stale attempts, duplicate retry and permitted state change in synthetic fixtures. |
+| R-08 | Classify failures and inapplicability with auditable evidence. | Stage-specific reason codes, invalid vs measured failure, redacted evidence and review of actual runs. |
+| R-09 | Grade independently with stable hidden checks and no leakage. | Repeated native qualification, separate private overlay, full canonical-base patch applied in a fresh no-network grader. |
+| R-10 | Report paired quality, actual cost and coverage for model and handoff comparisons. | All denominators, matched grades and charges, optional policy ledger, sample and missingness limits. |
+| R-11 | Gate the exact handoff policy on adequate evidence. | Frozen rule and baseline, exact-evidence decision, preserved pointer on block, authorized compare-and-set on pass. |
+| R-12 | Reproduce native baseline and real Python runs. | Exact Nasiko version, native real source-to-report proof, qualified Python corpus and priced paired smoke. |
+| R-13 | Normalize an additional session source. | Versioned Codex format, consent, redacted input, exact commit linkage and ambiguous-match rejection. |
+| R-14 | Compare a second replay agent on the same model and conditions. | Aider and OpenCode results with matched input envelopes, grades and observed Router identity. |
+| R-15 | Improve usable-task yield without weakening qualification. | Funnel counts, visible-probe and draft eligibility, independently audited gains and false-admission controls. |
+| R-16 | Test a frozen selective-handoff policy on held-out work. | Always-cheap/always-premium controls, fallback coverage, full Router costs and paired uncertainty. |
+| R-17 | Characterize another language adapter with explicit limits. | One locked JavaScript or TypeScript shape, real regression gate and safe grader/probe separation. |
+| R-18 | Make Cut In reproducible and deploy via Azure CLI. | Locked host checks, remote ACR build to Container Apps, rollback and actual cloud smoke evidence when run. |
+| R-19 | Deliver the organizer submission package. | Repository or PR, measured report, three-minute-or-shorter video and one-pager. |
+| R-20 | Implement through reviewable AI-DLC Units. | Exact issue and blockers, scope and stage evidence, commands, limits and human-reviewed draft PR. |
+| R-21 | Select a patch subset deterministically from frozen visible tests. | Same base in every variant, bounded grouping, probe vectors, decided tie-breaks and explicit inapplicability. |
+| R-22 | Isolate the effect of inherited work on a premium successor. | Full, tested-subset and clean starting states with the same actual model, prompt and remaining budget, plus independent final grades. |
 
-Candidate context has no fix patch, hidden test patch, grader state, private source transcript, unrestricted network or shared writable working directory. Keep source rights and lineage explicit. Production data, provider credentials and unpublished case artifacts stay out of GitHub. A runtime failure never becomes a fabricated model score or free attempt.
-
-[Product scope](prd.md) · [Verification contract](docs/EXPERIMENT_PROTOCOL.md) · [GitHub Unit index](planning/README.md)
+The candidate receives no reference fix, future checkout history, hidden test artifacts, grader outputs or live credentials outside its scoped Router access. Public checks used for selection measure only the specified behavior. Their results do not count as release-quality evidence. Unsupported variants and absent prices have typed states. Keep private sessions and artifacts out of GitHub. [Product scope](prd.md) · [Handoff design](docs/PATCH_HANDOFF.md) · [Verification](docs/EXPERIMENT_PROTOCOL.md)

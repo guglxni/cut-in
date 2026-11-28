@@ -2,7 +2,7 @@
 
 **0:00–0:30.** Open a real issue and its qualified pre-fix snapshot. Show the source funnel and the issue-derived reproduction. Show an existing behavior that should stay intact.
 
-**0:30–1:20.** Load the cheap model's real draft. Show the failing preservation check. Toggle a change group and inspect the observed subset that restores it while making progress on the reproduction. If a short live probe is reliable, execute one and label its run ID. Long jobs use recorded evidence.
+**0:30–1:20.** Load the cheap model's real draft. Show the prespecified visible tests and the failing preservation check when observed. Toggle a change group and inspect the observed subset that restores it while making progress on the reproduction. If a short live probe is reliable, execute one and label its run ID. Long jobs use recorded evidence.
 
 **1:20–2:15.** Reveal results for the same stronger model from the full draft, the subset and a clean checkout. Show the exact hidden grade and settled price. An independently observed loss from preserving work is as meaningful as a gain. Show the cohort and how many tasks were eligible for the comparison.
 

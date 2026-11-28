@@ -10,6 +10,12 @@
 6. Keep the candidate workspace on a stripped base snapshot with no future history, overlay, fix or grader labels. Allowed model traffic goes only to Nasiko Router. Capture patch output and effective runner/model identity. Grade in a separate no-network container, strip candidate test edits according to the documented policy, and require every retained test.
 7. Reconcile settled attempt prices. Preserve per-stage failures and results. Freeze the cases and gate tests before selecting a useful pilot result.
 
+## Handoff-specific qualification
+
+Freeze a small visible suite from the reported issue and existing preservation tests. It is used for controlled subset search and is separate from the private grader overlay. Reproduce the pre-fix failures and passes independently and record unstable or overlapping checks. Sanitize the draft, group it by the approved rule, and materialize variants from the canonical base in fresh workdirs. Require fingerprints of applied groups, test definitions and outcomes.
+
+For the successor, apply the chosen initial patch before starting a fresh OpenCode run. Capture the final net patch against the untouched base, including inherited changes. The private grader always uses that base and the same prequalified hidden overlay. Record cold cache or consistent cache policy, exact command, boundaries, invalid variant reasons and distinct cost lineage. [Handoff specification](PATCH_HANDOFF.md)
+
 ## Coverage and negative controls
 
 Exercise missing prerequisites, failed collection, no-test fixes, flaky tests, mixed test/implementation changes, duplicate cases, missing data rights, patches that fail to apply, candidate test edits, invalid or absent prices and unexpected resolved model. Keep synthetic controls separately from the real comparison. A second tooling adapter needs its own golden fixtures and proof across the whole path.

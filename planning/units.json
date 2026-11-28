@@ -4,47 +4,60 @@
     "milestone": "M1",
     "lane": "foundation",
     "priority": "P0",
-    "title": "Bootstrap offline checks and Azure CLI deployment",
+    "title": "Bootstrap the handoff app and Azure CLI deployment path",
     "requirements": [
       "R-18",
       "R-20"
     ],
     "blocked_by": [],
-    "intent": "Establish the React/TypeScript and FastAPI workspaces with lockfiles, PR CI, health endpoints and a documented Azure CLI deployment path. Use the existing bootstrap branch as a starting point.",
-    "acceptance": [
-      "Fresh checkout builds and checks without provider credentials.",
-      "ACR cloud build publishes a commit-tagged image, then deploys its digest to a named Container App.",
-      "Report shell uses the Python replay language and no private data."
+    "design": "docs/AZURE_DEPLOYMENT.md",
+    "intent": "Establish the report and control app shell with reproducible host checks and deploy the container through Azure CLI.",
+    "scope": [
+      "Create the locked React and FastAPI foundation, credential-free checks and health/readiness.",
+      "Build in ACR and deploy the immutable digest through an explicit Azure target. Document the observed smoke path."
     ],
-    "verification": "Run clean npm and uv setup, type checks, unit and HTTP smoke, and a deliberately invalid TypeScript input. Exercise Azure CLI create/update sequencing and record a cloud smoke only if a target is authorized."
+    "boundary": "Keep patch execution and private grader artifacts in the Nasiko worker environment. This app serves control and report surfaces.",
+    "acceptance": [
+      "Clean checkout builds and verifies the shell without credentials.",
+      "Deploy command uses remote ACR build, a selected Container Apps target and managed pull identity. A cloud smoke is claimed only if executed."
+    ],
+    "verification": "Test the lockfile builds, deliberate type error, HTTP smoke and CLI create/update sequencing. Record target, image and revision for authorized cloud smoke."
   },
   {
     "id": "CI-02",
     "milestone": "M1",
     "lane": "contracts",
     "priority": "P0",
-    "title": "Define versioned replay and evidence contracts",
+    "title": "Define versioned replay, checkpoint and evidence contracts",
     "requirements": [
       "R-02",
       "R-04",
-      "R-09"
+      "R-09",
+      "R-21",
+      "R-22"
     ],
     "blocked_by": [
       "CI-01"
     ],
-    "intent": "Define separate public candidate and private grader manifests, typed run, grade and cost states, exact decimals, evidence references, and canonical digests.",
-    "acceptance": [
-      "Round-trip validated Python and TypeScript records.",
-      "Public serialization cannot emit grader-only fields or source secrets."
+    "design": "docs/API_CONTRACT.md",
+    "intent": "Set the shared public/private evidence contract for source, visible probes, cheap drafts, variants, selection and successor attempts.",
+    "scope": [
+      "Create canonical digest and exact-money types in Python and TypeScript.",
+      "Separate trusted hidden grader schemas and redact public run, variant and report views."
     ],
-    "verification": "Test malformed records, incompatible revisions, unexpected pricing inputs, missing refs and deterministic manifest hashes."
+    "boundary": "Provide types and synthetic fixtures. Runtime persistence, evaluation and browser behavior belong to later Units.",
+    "acceptance": [
+      "Canonical variants and empty base serialize consistently across languages.",
+      "Public records cannot serialize hidden inputs, secrets, private source metadata or an inferred zero charge."
+    ],
+    "verification": "Exercise deterministic hashing, duplicate and malformed group IDs, stale schema, invalid status and private serialization rejection."
   },
   {
     "id": "CI-03",
     "milestone": "M1",
     "lane": "runtime",
     "priority": "P0",
-    "title": "Persist replay evidence and staging revision state",
+    "title": "Persist attempt lineage and the versioned staging policy pointer",
     "requirements": [
       "R-02",
       "R-03",
@@ -53,19 +66,25 @@
     "blocked_by": [
       "CI-02"
     ],
-    "intent": "Implement durable run and attempt identities, read cursors, terminal evidence, and revisioned staging pointer storage. Keep artifact ACLs distinct.",
-    "acceptance": [
-      "Concurrent retry and resume preserve unique writes and stable event ordering.",
-      "A second pointer writer with a stale revision cannot overwrite the first."
+    "design": "docs/API_CONTRACT.md",
+    "intent": "Implement immutable attempt, variant and report lineage plus revisioned staging pointer state.",
+    "scope": [
+      "Store work IDs, checkpoint/variant/attempt links and redacted event cursors.",
+      "Implement idempotent writes and recoverable pointer compare-and-set."
     ],
-    "verification": "Exercise duplicate submission, ordered reconnect, partial transaction failure, process reopen and competing writers."
+    "boundary": "Keep policy judgment in CI-15 and leave evaluator artifacts in the approved private store.",
+    "acceptance": [
+      "Concurrent retries preserve the same immutable input identity and unique event order.",
+      "Stale writes cannot overwrite the recorded active policy."
+    ],
+    "verification": "Exercise duplicate submission, interrupted transaction, reopen, cursor replay and competing pointer writes."
   },
   {
     "id": "CI-04",
     "milestone": "M1",
     "lane": "fixtures",
     "priority": "P2",
-    "title": "Implement isolated tool state for optional text A2A",
+    "title": "Prepare isolated tooling state for optional deployed text A2A",
     "requirements": [
       "R-06",
       "R-07"
@@ -73,61 +92,81 @@
     "blocked_by": [
       "CI-03"
     ],
-    "intent": "Reuse draft PR #29 as a basis for a synthetic booking fixture. Provide per-attempt state, transactional proposal/commit, and bounded effects for optional deployed-text replay.",
-    "acceptance": [
-      "Stale, denied and duplicate actions do not mutate state.",
-      "Allowed actions are recorded atomically and independent namespaces do not share writes."
+    "design": "architecture.md",
+    "intent": "Review draft PR #29 as the synthetic write-boundary starting point for optional deployed text replay.",
+    "scope": [
+      "Preserve separate fixture workdirs, exact proposal/commit and duplicate suppression.",
+      "Reconcile fixture schema against shared event contracts after CI-03."
     ],
-    "verification": "Run the fixture's unit suite on the pinned runtime, including concurrent commits, retries and expansion to the approved scope; reconcile PR #29 against CI-03."
+    "boundary": "Optional deployment cohort. It never supplies code, grades or state to the Python handoff and does not use real notification or booking targets.",
+    "acceptance": [
+      "Allowed mutations are atomic and visible in the fixture evidence.",
+      "Denied, duplicate and stale attempts have no extra mutation."
+    ],
+    "verification": "Run the fixture suite on the pinned interpreter. Verify concurrency, retry and cross-attempt isolation. Leave collaborator PR history intact."
   },
   {
     "id": "CI-05",
     "milestone": "M1",
     "lane": "ingest",
     "priority": "P0",
-    "title": "Admit public fix history with provenance and exclusions",
+    "title": "Admit real Python repairs and record handoff eligibility",
     "requirements": [
       "R-01",
       "R-02",
-      "R-12"
+      "R-12",
+      "R-15"
     ],
     "blocked_by": [
       "CI-02"
     ],
-    "intent": "Select a supported public pytest repository. Collect real eligible source records, review rights and ancestry, and version source types, fingerprints and rejection reasons. Keep hidden overlays out of git.",
-    "acceptance": [
-      "At least one real candidate record has exact base/fix lineage and reported scan denominator.",
-      "Unsupported, duplicate and ambiguous records have disposition codes."
+    "design": "docs/CODING_EVALS.md",
+    "intent": "Review a public pytest corpus candidate or consented work and record the funnel to qualified tasks and potential visible probes.",
+    "scope": [
+      "Pin base and fix ancestry, source fingerprints, rights and disposition.",
+      "Document the allowed import method and identify issue-visible repro and existing preservation signals before evaluating candidates."
     ],
-    "verification": "Verify a hand-reviewed sample and end-to-end admission for a genuine regression candidate, with duplicate and missing-test controls."
+    "boundary": "Keep private overlays and reference fixes out of candidate inputs. A valid coding task can be ineligible for a handoff pilot.",
+    "acceptance": [
+      "At least one genuine repair has exact provenance and scan counts.",
+      "Unsupported, ambiguous, duplicate and no-visible-probe cases remain attributable in the funnel."
+    ],
+    "verification": "Inspect a reviewed sample, reject missing rights and duplicate sources, and independently verify one actual base/fix record."
   },
   {
     "id": "CI-06",
     "milestone": "M1",
     "lane": "grading",
     "priority": "P0",
-    "title": "Prove independent hidden grading and failure handling",
+    "title": "Prove independent canonical-base hidden grading",
     "requirements": [
       "R-04",
-      "R-09"
+      "R-09",
+      "R-22"
     ],
     "blocked_by": [
       "CI-02",
       "CI-05"
     ],
-    "intent": "Implement grading evidence adapter and guardrails for clean no-network execution, candidate patch application policy, mandatory assertion identity, and stage distinctions.",
-    "acceptance": [
-      "Known-correct, empty, and incorrect patches grade as expected.",
-      "Missing or failed collection remains distinct from an observed failed assertion."
+    "design": "docs/EXPERIMENT_PROTOCOL.md",
+    "intent": "Provide the independent grading seam for native attempts and inherited-work continuations.",
+    "scope": [
+      "Verify patch replay from a clean canonical base with a separate hidden overlay.",
+      "Separate measured assertion failure from invalid patch, collection, resource or isolation failure."
     ],
-    "verification": "Use controlled grader fixtures to check mutation of test files, missing IDs, unexpected test outcomes, no-network execution and overlay isolation."
+    "boundary": "Hidden outputs and expected fixes cannot flow back to candidates or the selector. Use fixtures until approved real grading is available.",
+    "acceptance": [
+      "Known good and bad patches produce distinct independent verdicts.",
+      "A final patch is graded with its inherited work included. Missing checks and no-network enforcement have evidence."
+    ],
+    "verification": "Exercise suffix-only vs complete patches, prohibited test edits, missing IDs, hidden artifact isolation and independent fresh runs."
   },
   {
     "id": "CI-07",
     "milestone": "M2",
     "lane": "nasiko",
     "priority": "P0",
-    "title": "Verify Nasiko workspace and two priced Router configs",
+    "title": "Verify a Nasiko workspace and two settled Router configurations",
     "requirements": [
       "R-05",
       "R-12"
@@ -135,19 +174,25 @@
     "blocked_by": [
       "CI-01"
     ],
-    "intent": "Connect an authorized eval-enabled Nasiko workspace. Verify runner access and two distinct priced configs, with resolved model and settled trace evidence.",
-    "acceptance": [
-      "Both real preflight invocations have linked Router rows and expected observed models.",
-      "Unpriced or mismatched configs surface as explicit unavailable evidence."
+    "design": "docs/INTEGRATIONS.md",
+    "intent": "Prove the real connection and price accounting for both the cheap producer and premium successor.",
+    "scope": [
+      "Confirm worker access and pinned harness with scoped Router credentials.",
+      "Submit actual preflights and record effective model and unique settled usage rows."
     ],
-    "verification": "Capture harness checks, exact config references, real Router evidence and a missing price or wrong-model negative control."
+    "boundary": "Keep secrets in the authorized workspace. Do not run paid work from ordinary PR CI.",
+    "acceptance": [
+      "Two distinct effective models reconcile to settled Router rows.",
+      "Wrong-model, fallback or missing-price outputs have explicit unavailable states."
+    ],
+    "verification": "Capture approved CLI/API preflights, actual charges, model identifiers and a mismatched or absent pricing control."
   },
   {
     "id": "CI-17",
     "milestone": "M2",
     "lane": "coding",
     "priority": "P0",
-    "title": "Run the native Nasiko coding baseline on real work",
+    "title": "Run the pinned native Nasiko coding baseline on real work",
     "requirements": [
       "R-03",
       "R-04",
@@ -158,19 +203,25 @@
       "CI-02",
       "CI-07"
     ],
-    "intent": "Reproduce the organizer's supported native source-to-report workflow using approved real source inputs. Pin server, runner and images and identify extension seams.",
-    "acceptance": [
-      "Native qualification, attempt, hidden grade and settled cost are observable.",
-      "Document the exact native case source, sandbox and tool versions."
+    "design": "docs/INTEGRATIONS.md",
+    "intent": "Verify the supported native workflow from real input to report and identify where Python, patch capture and continuation extend it.",
+    "scope": [
+      "Record the linked case, runner, image, sandbox boundary, grade and exact settled cost.",
+      "Review the pinned source seams for batch inputs, raw patch output and model attribution."
     ],
-    "verification": "Run nasiko eval tasks, runs create and report against the verified dataset; retain evidence from each stage and describe any unavailable baseline inputs."
+    "boundary": "Keep native baseline behavior intact. Acceptance does not infer pytest or checkpoint support from a supported baseline run.",
+    "acceptance": [
+      "Native qualification, actual paid attempt and hidden grade are observable.",
+      "The exact native command path and versions are reproducible."
+    ],
+    "verification": "Run the documented Nasiko task, run and report commands against an authorized dataset and record the actual result or blocker."
   },
   {
     "id": "CI-18",
     "milestone": "M2",
     "lane": "coding",
     "priority": "P0",
-    "title": "Extend native evaluation to a pinned Python pytest layout",
+    "title": "Qualify one Python pytest layout with separate visible and hidden checks",
     "requirements": [
       "R-01",
       "R-04",
@@ -182,23 +233,30 @@
       "CI-06",
       "CI-17"
     ],
-    "intent": "Implement pytest project detection, deterministic test/fix splitting, bounded build/test spec, node ID extraction and repeated stable gate support in Nasiko.",
-    "acceptance": [
-      "At least one real Python fix qualifies with stable FAIL_TO_PASS and PASS_TO_PASS evidence.",
-      "Missing, flaky, ambiguous and unsupported fixtures yield typed rejections."
+    "design": "docs/CODING_EVALS.md",
+    "intent": "Extend native test detection, patch splitting and repeated gating to a pinned Python/pytest repository layout.",
+    "scope": [
+      "Normalize pytest IDs and build/run commands. Classify stable regression and preservation signals.",
+      "Support a distinct credible visible probe manifest for handoff without weakening native task acceptance."
     ],
-    "verification": "Run negative adapter fixtures and repeat real base and fix checks. Record native Rust tests, fmt, check and clippy for the exact patch."
+    "boundary": "Only the chosen supported layout. Keep the visible probe and hidden overlay sources separate.",
+    "acceptance": [
+      "A known genuine Python fix qualifies under stable FAIL_TO_PASS and PASS_TO_PASS checks.",
+      "Flaky, overlapping and unsupported inputs have typed reasons."
+    ],
+    "verification": "Run native format, check and Clippy plus repeated real base/fix tests and falsifying unsupported and leakage fixtures."
   },
   {
     "id": "CI-08",
     "milestone": "M2",
     "lane": "replay",
     "priority": "P0",
-    "title": "Run a real paired Python replay through Nasiko",
+    "title": "Run and reconcile the real paired Python baseline",
     "requirements": [
       "R-03",
       "R-04",
       "R-05",
+      "R-10",
       "R-12"
     ],
     "blocked_by": [
@@ -207,62 +265,83 @@
       "CI-07",
       "CI-18"
     ],
-    "intent": "Execute one complete matched run on the frozen Python dataset with two priced models and the same OpenCode runner. Keep distinct attempt state and normalized artifacts.",
-    "acceptance": [
-      "Two actual candidate attempts run against fresh equivalent inputs.",
-      "Grade, source, harness and model evidence match each attempt and Router charges reconcile."
+    "design": "docs/EXPERIMENT_PROTOCOL.md",
+    "intent": "Run the same real qualified Python task through both priced configurations and produce the baseline evidence used by the showcase.",
+    "scope": [
+      "Use independent clean OpenCode starts, matching task inputs and a canonical-base grade.",
+      "Publish actual prices, grade and source/runner lineage. Preserve invalid outcomes."
     ],
-    "verification": "Run the frozen pair, verify clean isolated grading and capture rerun/timeout behavior with explicit unavailable pricing or invalid execution."
+    "boundary": "This implements the from-scratch comparison. The bounded draft selector and premium continuation belong to CI-09 and CI-25.",
+    "acceptance": [
+      "At least one real Python task has two actual independently graded model attempts and settled Router evidence.",
+      "A retry, timeout or misattribution remains visible in evidence."
+    ],
+    "verification": "Execute the frozen paired smoke and reconcile run ids, task/image, model and charges. Verify missing and duplicate price handling."
   },
   {
     "id": "CI-09",
     "milestone": "M2",
-    "lane": "ingest",
-    "priority": "P1",
-    "title": "Add a reproducible corpus import and review command",
+    "lane": "replay",
+    "priority": "P0",
+    "title": "Build the deterministic visible patch-subset worker",
     "requirements": [
       "R-02",
-      "R-12",
-      "R-15"
+      "R-04",
+      "R-08",
+      "R-21"
     ],
     "blocked_by": [
-      "CI-05",
-      "CI-17"
+      "CI-03",
+      "CI-18"
     ],
-    "intent": "Create an operator CLI for dry-run intake and explicit approval of commit lists or reviewed corpus manifests. Emit the admission funnel and failure details.",
+    "design": "docs/PATCH_HANDOFF.md",
+    "intent": "Materialize and probe bounded patch variants from one canonical base, then select a tested subset using only visible evidence.",
+    "scope": [
+      "Validate patch paths, group dependencies and strictly limit draft size and at most three groups.",
+      "Run up to eight fresh no-network variants, record probe vectors and apply the frozen selection and tie-break rule.",
+      "Implement typed ineligibility for conflicting patches, flaky or missing probes, unchanged base and full-only selections."
+    ],
+    "boundary": "No premium model calls, hidden input or grading. The worker uses the approved Nasiko batch environment.",
     "acceptance": [
-      "Repeated import with an identical fingerprint is idempotent.",
-      "Dry run exposes unsupported and duplicate inputs without launching a paid run."
+      "The same frozen inputs produce the same grouping, results and selected digest under stable probes.",
+      "Empty, full, interacting, invalid and incomplete cases are covered without consulting hidden evidence."
     ],
-    "verification": "Run a public-history import twice and compare hashes, then exercise malformed manifests, unsupported roots and rights rejection."
+    "verification": "Use synthetic fixtures for regression flip, dependent groups, tie, missing and invalid probes. Run one eligible real draft matrix when available and record all variant hashes."
   },
   {
     "id": "CI-10",
     "milestone": "M2",
     "lane": "grading",
     "priority": "P0",
-    "title": "Classify failed attempts with redacted source evidence",
+    "title": "Classify replay, variant and evidence failures by stage",
     "requirements": [
       "R-08",
       "R-09",
-      "R-10"
+      "R-10",
+      "R-21"
     ],
     "blocked_by": [
       "CI-08"
     ],
-    "intent": "Define a failure taxonomy for admission, gate, runner, patch application, independent test outcomes, model identity and price. Attach first evidence and optional secondary factors.",
-    "acceptance": [
-      "One primary code is derived for each known terminal failure.",
-      "Evidence links are authorized, consistently redacted and reviewable."
+    "design": "docs/API_CONTRACT.md",
+    "intent": "Publish an auditable taxonomy that differentiates measured assertions, subset ineligibility, invalid retries and uncertain price.",
+    "scope": [
+      "Map one primary terminal reason and optional secondary evidence.",
+      "Validate that statuses cross from native worker to redacted views consistently."
     ],
-    "verification": "Test competing failure conditions, missing event data and unknown causes; manually audit a sample of actual run failures."
+    "boundary": "Classification does not infer a cause beyond observed evidence. Do not expose grader-only inputs.",
+    "acceptance": [
+      "Cases, variants and attempts retain distinct missing, failed and unsupported states.",
+      "The same terminal evidence yields the same reason and permitted references."
+    ],
+    "verification": "Exercise competing errors, limits, unstable probes, unknown state and redaction. Audit real replay failures when observed."
   },
   {
     "id": "CI-12",
     "milestone": "M3",
     "lane": "policy",
     "priority": "P2",
-    "title": "Apply Nasiko authorization to optional text A2A tools",
+    "title": "Authorize optional deployed text fixture actions through Nasiko",
     "requirements": [
       "R-06",
       "R-07"
@@ -271,19 +350,25 @@
       "CI-04",
       "CI-07"
     ],
-    "intent": "Use a documented Nasiko A2A or MCP path with an explicitly scoped synthetic fixture tool. Resolve actor identity and approvals in the trusted service.",
-    "acceptance": [
-      "Allowed fixture action has a linked trace and authorization outcome.",
-      "Denied, stale or unauthorized action leaves state unchanged."
+    "design": "docs/INTEGRATIONS.md",
+    "intent": "Use a documented Nasiko A2A or MCP path for one scoped, optional text-agent mutation.",
+    "scope": [
+      "Bind the allowed fixture action to server-verified identity and active revision.",
+      "Correlate action receipt, policy and actual Router trace."
     ],
-    "verification": "Exercise allow, deny and unavailable policy against the authorized sandbox and reconcile the signed-in identity and mutation receipt."
+    "boundary": "Optional text proof uses only synthetic tooling state and remains independent of coding model results.",
+    "acceptance": [
+      "Allowed and denied paths are observed with correct receipts.",
+      "A stale or absent scope preserves fixture state."
+    ],
+    "verification": "Verify authorization and denial in the approved sandbox. Match action and trace lineage and report missing external evidence."
   },
   {
     "id": "CI-13",
     "milestone": "M3",
     "lane": "replay",
     "priority": "P2",
-    "title": "Replay a deployed text A2A case with independent outcome checks",
+    "title": "Run an independently graded optional text A2A pair",
     "requirements": [
       "R-03",
       "R-05",
@@ -295,218 +380,293 @@
       "CI-06",
       "CI-12"
     ],
-    "intent": "Implement fresh exact-version Nasiko A2A runs using isolated fixture snapshots and record expected state independently from conversation replies.",
-    "acceptance": [
-      "Both arms use distinct sessions and independently checked outcomes.",
-      "Reference and candidate Router price evidence remain distinct from coding metrics."
+    "design": "docs/INTEGRATIONS.md",
+    "intent": "Replay a scoped text conversation using faithful, independent state and expected effects.",
+    "scope": [
+      "Create fresh sessions and distinct scoped fixture namespaces.",
+      "Grade from durable outcomes and reconcile each arm's price."
     ],
-    "verification": "Run success and negative fixture controls, then an authorized text case if eligible input is available. Verify denial/effect distinction and independent state checks."
+    "boundary": "A2A uses a separate intake, runner and report denominator. It does not gate the coding demo.",
+    "acceptance": [
+      "Exact agent versions and state are recorded for both runs.",
+      "Independent checks score actual committed effects and kept constraints."
+    ],
+    "verification": "Run positive and denied controls and an eligible authorized text pair if available."
   },
   {
     "id": "CI-14",
     "milestone": "M3",
     "lane": "report",
     "priority": "P0",
-    "title": "Publish an auditable paired quality and cost report",
+    "title": "Report paired model quality, handoff readiness and Router prices",
     "requirements": [
       "R-05",
       "R-08",
-      "R-10"
+      "R-10",
+      "R-21",
+      "R-22"
     ],
     "blocked_by": [
       "CI-08",
       "CI-10"
     ],
-    "intent": "Aggregate observed settled Router prices and independently graded matched cases. Add sample, failure and family views with exact denominators.",
-    "acceptance": [
-      "Report exposes all four paired outcomes, observed model, cost per task and unavailable states.",
-      "Duplicates, wrong model and missing costs cannot create a favorable reported savings."
+    "design": "docs/EVAL_MATH.md",
+    "intent": "Normalize real paired results and provide the shared report contract for future matched handoffs.",
+    "scope": [
+      "Expose source and price coverage, paired counts, failure evidence and comparison scope.",
+      "Keep three-arm records, operational estimates and actual experiment billing as distinct views."
     ],
-    "verification": "Reconcile one real report against attempt/Router rows and assert zero denominator, missing-pair and incorrect attribution fixtures."
+    "boundary": "No claims for unrun continuations. CI-25 populates the report with paid handoff evidence.",
+    "acceptance": [
+      "Actual Python price attribution reconciles and report preserves missing prices.",
+      "Synthetic continuation fixtures validate exact triple input, ledger and coverage semantics."
+    ],
+    "verification": "Verify the real paired run against ledger rows. Test duplicate amounts, wrong model, zero denominators, invalid variants and incomplete triples."
   },
   {
     "id": "CI-11",
     "milestone": "M3",
     "lane": "frontend",
     "priority": "P0",
-    "title": "Build the interactive evidence and model loss dashboard",
+    "title": "Build the patch explorer and matched-branch evidence UI",
     "requirements": [
       "R-08",
       "R-10",
-      "R-19"
+      "R-19",
+      "R-21",
+      "R-22"
     ],
     "blocked_by": [
       "CI-14"
     ],
-    "intent": "Render source funnel, paired cells, task families, failure reasons and exact evidence provenance. Implement an accessible browser route for drilling into the work a cheaper model lost.",
-    "acceptance": [
-      "Keyboard and pointer reach the same drill-down and filters.",
-      "Synthetic, recorded real and live run status are explicitly identified."
+    "design": "DESIGN.md",
+    "intent": "Deliver a keyboard-accessible change toggle, visible probe matrix, three premium branch evidence and staging result panel.",
+    "scope": [
+      "Use immutable checkpoint/hash links and clear observed, untested, invalid and new-run states.",
+      "Implement the ordinary paired fallback view and expose exact case and price lineage."
     ],
-    "verification": "Verify tab/focus flow, empty or missing pairs, failure explorer links, sample view and recorded real report rendering."
+    "boundary": "Toggling stored evidence is read-only. Only an authorized, separately labeled action may request a fresh probe.",
+    "acceptance": [
+      "Keyboard and pointer select the same stored subset with unambiguous statuses.",
+      "The same report can show three visible branch rows and their independent grade and cost evidence."
+    ],
+    "verification": "Test focus and label order, matrix interaction, useful/invalid/empty variants, unavailable prices and the dry fallback view."
   },
   {
     "id": "CI-15",
     "milestone": "M3",
     "lane": "release",
     "priority": "P0",
-    "title": "Implement an evidence-bound staging model switch gate",
+    "title": "Gate an exact handoff policy on independently measured evidence",
     "requirements": [
       "R-10",
-      "R-11"
+      "R-11",
+      "R-16"
     ],
     "blocked_by": [
       "CI-03",
       "CI-14"
     ],
-    "intent": "Freeze gate policy and candidate tuple. Evaluate completeness, risk, paired quality and cost. Permit a pointer change only with authorization and expected revision.",
-    "acceptance": [
-      "Incomplete or blocked verdict leaves the durable active pointer intact.",
-      "Only an exact passing evidence tuple permits an authorized atomic change."
+    "design": "docs/EVAL_MATH.md",
+    "intent": "Evaluate an exact staging policy against its frozen reference, held-out report, risk bounds and configured coverage.",
+    "scope": [
+      "Bind selection and fallback config, budget, model tuple and source/report digests.",
+      "Require authorization and expected pointer revision for qualified staging changes."
     ],
-    "verification": "Exercise complete pass, critical regression, stale policy, mismatched model, absent cost, unauthenticated request and competing promotion."
+    "boundary": "A single real mechanism case can demonstrate a hold. Policy rollout requires appropriate independently measured cohort evidence.",
+    "acceptance": [
+      "Missing, invalid or out-of-scope evidence leaves the previous pointer intact.",
+      "An authorized qualifying policy uses the expected revision and produces an audit receipt."
+    ],
+    "verification": "Test critical regression, insufficient coverage, wrong price/model, stale policy and two concurrent promotions. Show an observed or labeled controlled hold."
   },
   {
     "id": "CI-25",
     "milestone": "M3",
     "lane": "research",
     "priority": "P0",
-    "title": "Test patch subsets for model handoff and measure held-out outcomes",
+    "title": "Run the matched full, selected and clean premium continuations",
     "requirements": [
-      "R-10",
-      "R-16"
+      "R-03",
+      "R-04",
+      "R-05",
+      "R-09",
+      "R-16",
+      "R-21",
+      "R-22"
     ],
     "blocked_by": [
+      "CI-09",
       "CI-14"
     ],
-    "intent": "Capture a bounded cheap OpenCode draft, evaluate subsets with frozen visible probes and compare the same premium successor from the tested subset, full draft and clean base. Use independently graded real attempts and report eligibility. Evaluate a frozen all-cohort policy against premium from the start once sufficient data exists.",
-    "acceptance": [
-      "A qualified real case has a reproducible subset matrix and three premium branches with matched post-checkpoint limits, independent grades and settled Router costs.",
-      "Selection cannot read any hidden grader input, and incomplete or unsupported variants produce explicit inapplicability states.",
-      "Reports separate real experiment charges, hypothetical policy spend, probe resources and any claim made on the wider held-out cohort."
+    "design": "docs/PATCH_HANDOFF.md",
+    "intent": "Demonstrate on one qualified real draft whether the same premium successor benefits from tested partial work.",
+    "scope": [
+      "Wire an optional canonical initial patch into fresh batch runs, preserving default callers.",
+      "Execute full, proper subset and clean starts using identical observed premium config, prompt and remaining bounds.",
+      "Grade each final net patch from the untouched base and report the paid experiment and eligibility."
     ],
-    "verification": "Exercise two interacting groups, no eligible subset and an already valid full draft with synthetic controls. Run a real qualified case and record snapshot/variant hashes, exact runner limits and price evidence. Compare a predeclared policy against the end-to-end baseline on a frozen holdout and report insufficient evidence if applicable.",
-    "design": "docs/PATCH_HANDOFF.md"
+    "boundary": "The subset worker belongs to CI-09. Do not tune choices on hidden results or infer broad policy savings from a pilot. CI-24 tests the held-out policy.",
+    "acceptance": [
+      "One eligible real pilot has complete distinct state, observed model, hidden grades and settled prices for all three arms, or a recorded limitation bounds the claimed result.",
+      "Equivalent states and unsupported checkpoints remain explicitly ineligible."
+    ],
+    "verification": "Exercise unchanged native callers, equal-state and missing receipts. Record exact matrix, patch digests, controls, attempts and prices for the real pilot."
   },
   {
     "id": "CI-16",
     "milestone": "M3",
     "lane": "demo",
     "priority": "P0",
-    "title": "Deliver the real Python replay report and three-minute demo",
+    "title": "Deliver the real patch-handoff report and three-minute demo",
     "requirements": [
       "R-10",
       "R-11",
-      "R-19"
+      "R-19",
+      "R-21",
+      "R-22"
     ],
     "blocked_by": [
       "CI-11",
       "CI-15",
       "CI-25"
     ],
-    "intent": "Record the authorized source funnel, stable qualification, the interactive patch-subset check, matched paid successor runs and the staging decision. Write the one-page submission and label any fallback or control.",
-    "acceptance": [
-      "Report contains real source and run counts, observed priced results and a bounded conclusion.",
-      "A blocked staging transition is observed and video is at most three minutes.",
-      "The demo traces a real cheap draft into the three controlled premium variants, or shows observed ineligibility and the paired baseline with measured results."
+    "design": "docs/DEMO.md",
+    "intent": "Record the complete organizer package with a genuine patch, interactive subset evidence, premium starts and staging verdict.",
+    "scope": [
+      "Show source funnel, frozen visible tests, independent grade and paid lineage.",
+      "Write the one-pager and pin the exact reproducible report; separate a labeled negative control or paired-only fallback."
     ],
-    "verification": "Re-run from README with chosen IDs, check evidence rights, verify preserved pointer with actual run or labeled negative control and time the final recording."
+    "boundary": "Only real measured results support claims. A case with no valid subset may show a limit and the actual paired baseline rather than a fabricated handoff.",
+    "acceptance": [
+      "Video runs at most three minutes, with one defensible measured conclusion.",
+      "The package links exact evidence and explains whether the mechanism and rollout thresholds were met."
+    ],
+    "verification": "Dry-run the exact timed narrative with recorded real evidence, verify source rights and pricing round-trip, and capture staging pointer before and after."
   },
   {
     "id": "CI-19",
     "milestone": "M4",
     "lane": "ingest",
     "priority": "P1",
-    "title": "Add reviewed Codex session intake and exact commit linkage",
+    "title": "Import consented Codex fixes with exact source linkage",
     "requirements": [
       "R-02",
-      "R-13"
+      "R-13",
+      "R-15"
     ],
     "blocked_by": [
       "CI-05",
       "CI-17"
     ],
-    "intent": "Support a versioned Codex session format. Redact sensitive data and link eligible work to exact commit ancestry with auditable confidence rules.",
-    "acceptance": [
-      "A consented real session links to an exact commit.",
-      "Ambiguous, unsupported and unconsented records are quarantined."
+    "design": "docs/CODING_EVALS.md",
+    "intent": "Extend source reach beyond public-history and native intake while preserving comparable privacy and source counting.",
+    "scope": [
+      "Normalize one documented Codex schema and provide a reviewed dry import path.",
+      "Verify ancestry, redaction and whether issue-visible probes can be authored without using hidden outcomes."
     ],
-    "verification": "Exercise format drift, redaction, duplicate import, branch changes and false linkage with reviewed fixtures and one consented record."
+    "boundary": "Do not sync private source without authorization. Session-backed and history-only counts stay distinct.",
+    "acceptance": [
+      "A real consented session links to an exact commit and immutable disposition.",
+      "Ambiguous, duplicate and unconsented input is excluded from benchmarks."
+    ],
+    "verification": "Exercise format drift, duplicates, missing rights, ambiguous branch linkage and one eligible real session."
   },
   {
     "id": "CI-20",
     "milestone": "M4",
     "lane": "ingest",
     "priority": "P1",
-    "title": "Measure a linkage or screening yield improvement",
+    "title": "Measure admission and probe-eligibility yield on a frozen source pool",
     "requirements": [
       "R-09",
       "R-13",
-      "R-15"
+      "R-15",
+      "R-21"
     ],
     "blocked_by": [
-      "CI-09",
+      "CI-05",
       "CI-19"
     ],
-    "intent": "Compare a prespecified improved linker or reviewer on the same frozen source pool. Count each stage and independently audit gained cases.",
-    "acceptance": [
-      "Report includes baseline and candidate funnel counts for the same intake.",
-      "Audit new admissions and publish unresolved and false-admission counts."
+    "design": "docs/EXPERIMENT_PROTOCOL.md",
+    "intent": "Measure whether one approved intake or review change increases valid cases and visible-probe eligibility.",
+    "scope": [
+      "Freeze one source pool and baseline. Count scanned, linked, qualified and probe-eligible records.",
+      "Audit accepted additions and retain newly failing or ambiguous cases."
     ],
-    "verification": "Freeze the pool and reviewed labels, run both methods and independently inspect all claimed gains or a declared sample."
+    "boundary": "No using hidden results to select source or altering the held-out pool after observing gains.",
+    "acceptance": [
+      "Baseline and adjusted funnels share the same reviewed input.",
+      "New valid admissions and false positives are independently audited."
+    ],
+    "verification": "Run both methods, compare exact counts, inspect rights and hidden-test overlap for the new additions."
   },
   {
     "id": "CI-21",
     "milestone": "M4",
     "lane": "coding",
     "priority": "P1",
-    "title": "Compare Aider and OpenCode on the same routed model",
+    "title": "Compare Aider and OpenCode with equivalent verified inputs",
     "requirements": [
       "R-03",
       "R-04",
       "R-05",
-      "R-14"
+      "R-14",
+      "R-22"
     ],
     "blocked_by": [
       "CI-08",
       "CI-17"
     ],
-    "intent": "Add one Aider adapter with equivalent inputs, limits, environment, network controls and output capture. Isolate native differences.",
-    "acceptance": [
-      "Both runners use the same observed model, dataset and grading rules.",
-      "Cost and outcome comparison records runner versions, failures and remaining confounds."
+    "design": "docs/CODING_EVALS.md",
+    "intent": "Add a second runner under the same verified model and compare from the same canonical inputs.",
+    "scope": [
+      "Use pinned Aider and OpenCode with equal prompt, action bounds and sandbox envelope.",
+      "Exercise initial-patch compatibility as a distinct matched comparison when both support it."
     ],
-    "verification": "Run matched same-model cases with both agents and verify patch-only output, isolated grading and complete Router attribution."
+    "boundary": "Report runner behavior separately. Avoid confounding the core same-harness handoff experiment.",
+    "acceptance": [
+      "Both runners use the same observed priced model and receive independent grades.",
+      "Unsupported starting states and runner differences remain explicit."
+    ],
+    "verification": "Verify patch capture and no-network grading, run one same-model pair and reconcile prices before any runner handoff claim."
   },
   {
     "id": "CI-22",
     "milestone": "M4",
     "lane": "coding",
     "priority": "P1",
-    "title": "Qualify a JavaScript or TypeScript test adapter",
+    "title": "Qualify a locked JavaScript or TypeScript runner with test separation",
     "requirements": [
       "R-01",
       "R-04",
       "R-09",
-      "R-17"
+      "R-17",
+      "R-21"
     ],
     "blocked_by": [
       "CI-06",
       "CI-18"
     ],
-    "intent": "Support one locked npm layout and one test runner. Implement deterministic test splitting and stable report parsing. Use the Python adapter seams.",
-    "acceptance": [
-      "A chosen real JS/TS task qualifies or yields a reproducible typed limitation.",
-      "The added adapter preserves hidden test and isolated grading boundaries."
+    "design": "docs/CODING_EVALS.md",
+    "intent": "Carry the native qualification interfaces into one named npm and test-runner layout.",
+    "scope": [
+      "Add deterministic test split and stable results parsing with one locked project.",
+      "Keep optional visible probes outside the hidden grader artifacts."
     ],
-    "verification": "Validate stable suite IDs, npm workspace/unsupported layout cases and positive plus negative regression controls, then run a real smoke."
+    "boundary": "Do not claim broad language coverage from one fixture or apply new language behavior to Python without verification.",
+    "acceptance": [
+      "One real JS/TS task qualifies or produces a reproducible typed limitation.",
+      "Fixtures retain safe test split and isolated grading."
+    ],
+    "verification": "Run detection test cases, repeated real positive and negative cases and an unsupported layout rejection."
   },
   {
     "id": "CI-23",
     "milestone": "M4",
     "lane": "ingest",
     "priority": "P2",
-    "title": "Admit authentic deployed text conversations for A2A evals",
+    "title": "Qualify an authentic deployed text case as a separate cohort",
     "requirements": [
       "R-02",
       "R-06",
@@ -516,62 +676,84 @@
       "CI-05",
       "CI-13"
     ],
-    "intent": "Normalize one authorized Nasiko conversation source. Bind agent config, stage, time and actual independent outcome. Reject unreconstructible cases.",
-    "acceptance": [
-      "At least one authentic eligible text conversation produces a frozen task with verifiable expected outcome.",
-      "Agent cohort report remains distinct from coding aggregates."
+    "design": "docs/INTEGRATIONS.md",
+    "intent": "Admit one authorized actual text conversation to the optional A2A evaluation lane.",
+    "scope": [
+      "Capture exact agent/workspace source, expected state and rights.",
+      "Assign clean case and attempt lineage and report separately from coding results."
     ],
-    "verification": "Test rights, malformed or duplicate imports, missing state and one real A2A pair with attributable Router charges where approved."
+    "boundary": "No private conversation is exposed in GitHub or candidate fixtures. This optional lane cannot evidence coding handoff quality.",
+    "acceptance": [
+      "An authentic eligible interaction yields a frozen independently checkable outcome.",
+      "Unobservable or unapproved cases have explicit disposition."
+    ],
+    "verification": "Verify redaction, duplicate and incomplete outcome controls and observe a real priced A2A pair when approved."
   },
   {
     "id": "CI-24",
     "milestone": "M5",
     "lane": "research",
     "priority": "P1",
-    "title": "Measure paired uncertainty and repeated-run stability",
+    "title": "Evaluate a frozen handoff policy on repeated held-out tasks",
     "requirements": [
       "R-09",
-      "R-10"
+      "R-10",
+      "R-16",
+      "R-22"
     ],
     "blocked_by": [
       "CI-14",
-      "CI-18"
+      "CI-25"
     ],
-    "intent": "Implement source-clustered pairing, raw discordance, small-sample uncertainty and repeat reliability with complete denominators.",
+    "design": "docs/EVAL_MATH.md",
+    "intent": "Determine whether a tested-subset handoff policy is viable across the whole frozen cohort.",
+    "scope": [
+      "Freeze selector, applicability, fallback, reference, strength/power assumptions and exact cost accounting.",
+      "Compare always-cheap, always-premium and policy outcomes when available, including sunk drafts and ineligible fallback."
+    ],
+    "boundary": "Count source clusters, not variant rows. A paid mechanism pilot or favorable matched slice cannot imply rollout quality.",
     "acceptance": [
-      "Statistics reproduce from frozen counts and seeds.",
-      "Tiny samples, no valid pairs and unavailable repeats are labeled consistently."
+      "Report eligibility, raw paired counts, model costs, repeated stability and uncertainty for the declared population.",
+      "Underpowered, incomplete or failed evidence cannot produce a promotion recommendation."
     ],
-    "verification": "Verify hand-derived examples, clustered permutations/bootstrap, missing pair bounds and a real repeated-run report."
+    "verification": "Run metrics negative controls and a predeclared held-out comparison. Record scope, seeds, fallback, budget and the honest conclusion."
   },
   {
     "id": "CI-26",
     "milestone": "M5",
     "lane": "research",
     "priority": "P1",
-    "title": "Audit cohort contamination and report robustness",
+    "title": "Audit handoff leakage, inapplicability and report sensitivity",
     "requirements": [
       "R-09",
       "R-10",
-      "R-15"
+      "R-15",
+      "R-16",
+      "R-21"
     ],
     "blocked_by": [
       "CI-20",
       "CI-24"
     ],
-    "intent": "Inspect public-history familiarity, splitter or prompt leakage, repeated source clusters and missing pairs. Apply frozen report sensitivity checks.",
-    "acceptance": [
-      "A documented audit challenges report conclusions with alternate eligible subsets and missingness bounds.",
-      "Derived results retain source clusters and original evidence."
+    "design": "docs/RESEARCH.md",
+    "intent": "Stress assumptions behind the subset and policy result without modifying the original decision.",
+    "scope": [
+      "Audit checkpoint source, public-history familiarity, visible/hidden overlap and ineligible drafts.",
+      "Evaluate predeclared missingness and leave-one-cluster-out results."
     ],
-    "verification": "Run reviewed leak controls and compare the primary report with predeclared leave-one-cluster-out and missingness analyses."
+    "boundary": "Sensitivity analysis stays attached to original evidence. Unreviewed changes to the rubric need a new version and run.",
+    "acceptance": [
+      "Audit reports leakage or uncertainty findings with provenance.",
+      "Result identifies cases or slices which change the operational conclusion under allowed assumptions."
+    ],
+    "verification": "Run synthetic leak detectors and reviewed sensitivity checks. Record input hashes, audit verdicts and any scope downgrade."
   },
   {
     "id": "CI-27",
     "milestone": "M5",
     "lane": "operations",
     "priority": "P1",
-    "title": "Harden Azure operation, backups and model pointer rollback",
+    "title": "Verify Azure operation and independent image and policy rollback",
     "requirements": [
       "R-11",
       "R-18"
@@ -580,19 +762,25 @@
       "CI-03",
       "CI-15"
     ],
-    "intent": "Document an authorized Azure CLI build and revision smoke. Add bounded logging, redacted trace references, state snapshot restore and identity/RBAC checks.",
-    "acceptance": [
-      "Cloud deployment is built in ACR and uses a managed identity and image digest.",
-      "Container revision and staging pointer rollback are separately tested and documented."
+    "design": "docs/AZURE_DEPLOYMENT.md",
+    "intent": "Harden the authorized control/report hosting and evidence recovery path.",
+    "scope": [
+      "Build remotely with ACR, deploy by digest and verify Container Apps health with managed pull identity.",
+      "Document private Nasiko worker boundary, snapshot restore and separately audited policy rollback."
     ],
-    "verification": "Exercise credential-free unit checks, restore/retry failures and approved Azure deployment and rollback evidence; record blockers explicitly."
+    "boundary": "No generated patches execute on the report host. Authorization is required for paid resources and staging updates.",
+    "acceptance": [
+      "Cloud image, commit, revision and smoke are recorded when deployed.",
+      "Report image rollback and policy pointer rollback are tested separately and preserve lineage."
+    ],
+    "verification": "Run host checks and restore/retry failure scenarios. For approved cloud, record build/digest, revision, smoke and rollback evidence."
   },
   {
     "id": "CI-28",
     "milestone": "M5",
     "lane": "operations",
     "priority": "P2",
-    "title": "Package a reproducible release and focused Nasiko contribution",
+    "title": "Package the measured result and scoped Nasiko contribution",
     "requirements": [
       "R-12",
       "R-18",
@@ -603,11 +791,17 @@
       "CI-16",
       "CI-27"
     ],
-    "intent": "Package the verified core report and a review-ready minimal Nasiko adapter patch. Include extra tracks only if qualified and separately documented.",
-    "acceptance": [
-      "Submission links reproduce the measured core run.",
-      "Upstream patch identifies verified changes, license, reproducible checks and limitations."
+    "design": "docs/SUBMISSION.md",
+    "intent": "Publish a reproducible release package and a focused reviewed native patch when approved.",
+    "scope": [
+      "Pin exact repo, Nasiko, corpus and evidence versions and list every runnable verification step.",
+      "Prepare the standalone submission and optional upstream changes for pytest or batch lineage."
     ],
-    "verification": "Inspect artifact rights, rerun core checks and report generation, and prepare fork or upstream draft only with the required approval."
+    "boundary": "No automatic publication of private artifacts or external PRs. Optional evidence is labeled by separate cohort.",
+    "acceptance": [
+      "The package reproduces the core run and discloses coverage and unverified claims.",
+      "Any upstream patch closes a known seam and records native checks and license."
+    ],
+    "verification": "Re-run exact core commands, verify sharing rights and hashes and attach the approved evidence and one-pager."
   }
 ]

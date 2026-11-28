@@ -3,6 +3,8 @@
 | Source | Design translation | Evidence to verify |
 | --- | --- | --- |
 | [SWE-bench](https://arxiv.org/abs/2310.06770) | Derive tasks from actual code history and use independently applied regression and preservation tests. | Base failure, fixed pass, isolated patch-grade and clear task prompts. Public-source familiarity remains a limitation. |
+| [Delta debugging](https://www.st.cs.uni-saarland.de/papers/tse2002/tse2002.pdf) | Compare controlled code-change subsets under the same environment. | Stable probe vectors and explicit invalid or interacting groups. |
+| [Handoff Debt](https://arxiv.org/abs/2606.02875) | Measure the effort of taking over a repair. Our controlled variable is the inherited code. | Matched successors, priced stages and run bounds. |
 | [Nasiko Replay Evals](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/EVALS.md) | Reuse native harvest, screening, repeated gating, OpenCode, and Router prices. Extend the language detection boundary. | Repeatable pytest support and native baseline run. |
 | [AgentRx](https://arxiv.org/abs/2602.02475) | Attach stable failure codes and trace references to the first observed failing stage. Use review for uncertain diagnoses. | Independent review of labels and trace references. Failure categories do not by themselves establish root cause. |
 | [τ-bench](https://arxiv.org/abs/2406.12045) | Measure repeated success and grade an optional deployed text agent against durable state, then preserve false/unsafe behavior in the event record. | Source-clustered all-k reliability and independent outcomes. |

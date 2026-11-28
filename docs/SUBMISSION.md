@@ -1,18 +1,22 @@
 # Talk-N-Ops submission
 
-The supplied organizer document is the authoritative brief. Deliver the following.
+Use the supplied problem statement as the event's authority. The submission extends Nasiko to Python and pytest and evaluates whether a stronger model benefits from a tested subset of weaker work.
 
-- **Repository or PR.** Prefer a focused pull request against Nasiko for the reusable adapter. A fork or a standalone repository is acceptable if it runs against Nasiko. Provide exact commits, tool versions, checks and reproduction commands.
-- **Real results.** Include source counts and types, linked and qualified counts, attempts, the resolved rate and actual Router cost per task for each model. Identify the observed models, corpus revision, coverage, missing evidence and sample limitations. Give one evidence-backed conclusion.
-- **Demo.** Three minutes or less, from real source work to report and staging decision.
-- **One page.** State the chosen direction and changes, how grading prevents leakage and handles flakiness, what still fails and any limits on replication.
+## Deliverables
 
-| Criterion | Weight | Submission evidence |
+- **Repository or PR.** Prefer a focused Nasiko contribution for reusable pytest or batch-input changes. A fork or standalone repo that runs against Nasiko is valid. Pin the server, runner, images and exact companion commit. Include reproducible commands.
+- **Measured report.** Show input type and count, source funnel, qualified cases, valid drafts, eligible triples, actual hidden results and settled prices. Report model baseline and conditional handoff evidence distinctly. Include a one-line conclusion that follows from the covered cohort.
+- **Demo.** Keep it under or at three minutes. Show a real source, a saved cheap patch, one change toggle and the three successor outcomes with posted charges if qualified. Show the real limitation if no subset qualifies. Label controls.
+- **One page.** State the choice, what was built, how visible selection and hidden grading are separated, exactly what was measured, what still fails, coverage and a reproduction link.
+
+| Criterion | Weight | Evidence |
 | --- | --- | --- |
-| Reach | 25% | Supported Python layout and real qualification, plus only demonstrated extensions |
-| Trustworthy results | 25% | Frozen hidden grader, independent containers, stable tests and honest uncertainty |
-| Real numbers | 20% | Two actual priced models on reported source work and auditable denominators |
-| Engineering quality | 20% | Tests, clean implementation, README run, strict Rust checks for upstream code |
-| Demo and clarity | 10% | Short source-to-report walkthrough with accessible evidence |
+| Reach | 25% | Verified Python layout and real pytest qualification. Optional improvements need their own data. |
+| Trustworthy results | 25% | No-leak isolation, stabilized tests, matched successor, controlled charges and honest intervals. |
+| Real numbers | 20% | Authentic completion history, paid model baselines, priced premium continuations and explicit unknowns. |
+| Engineering quality | 20% | Readable code, tests, reproducible README, scoped upstream checks and deployment steps. |
+| Demo and clarity | 10% | Patch toggle, matched result reveal, clear price basis and recorded staging decision. |
 
-Bonus proof can include a rejected harmful switch and a surprising measured slice. Use event-authored code, authorized sources and approved sharing. Keep unpublished session data and provider secrets private. Upstream Nasiko contributions use Apache-2.0. [Demo](DEMO.md) · [Evaluation protocol](EXPERIMENT_PROTOCOL.md)
+Bonus proof can show a blocked handoff policy or a measured result where retaining or discarding changes surprises the team. Include actual report and grade evidence. Reviewer and rewrite model calls also go through the Router. Declare existing libraries and code dates. Review the rights to publish traces, patches and source metadata. Upstream Nasiko contributions use Apache-2.0.
+
+[Demo](DEMO.md) · [Experiment protocol](EXPERIMENT_PROTOCOL.md) · [Handoff research and design](PATCH_HANDOFF.md)

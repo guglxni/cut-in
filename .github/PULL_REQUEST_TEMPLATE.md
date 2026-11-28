@@ -2,11 +2,11 @@
 
 Closes #<issue>
 
-- Unit and requirement IDs
+- Unit, blockers and requirement IDs
 - AI-DLC workflow or manual stage record
-- Design and scope boundary
+- Scope and ownership boundary
 
-## Evidence
+## Verification
 
 | Command or scenario | Observed result | Redacted evidence |
 | --- | --- | --- |
@@ -14,9 +14,11 @@ Closes #<issue>
 
 ## Review
 
-- [ ] Scope and open blockers checked
-- [ ] Positive and negative cases exercised
-- [ ] Candidate/hidden-grade access and priced Router evidence reviewed where applicable
-- [ ] Operational effects, staging verdict and rollback recorded where applicable
+- [ ] Positive and negative checks exercised.
+- [ ] Real, synthetic and unavailable evidence labeled.
+- [ ] Candidate artifacts, visible probes and hidden grading isolated where applicable.
+- [ ] Handoff arms, effective model and remaining limits verified where applicable.
+- [ ] Router charges reconciled and cohort or coverage reported where applicable.
+- [ ] Exact staging policy, rollback or cloud effects documented where applicable.
 
-Record unverified checks and decisions requested.
+Record specific unverified checks and maintainer decisions.

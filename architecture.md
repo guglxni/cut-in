@@ -1,51 +1,50 @@
 # Cut In architecture
 
-Nasiko runs evaluation jobs, coding attempts and the LLM Router. Cut In qualifies Python cases, normalizes evidence for the report, and owns a staging model pointer. CI uses host checks. Cut In's Docker image is built in Azure Container Registry and deployed via the Azure CLI to Azure Container Apps.
+Nasiko runs qualification, coding attempts and Router billing. Cut In adds Python support and evaluates which parts of a cheap draft the stronger agent should inherit. The report API runs in Azure Container Apps. Agent code and probes run in separate approved Nasiko worker sandboxes.
 
 ```mermaid
 flowchart LR
-  S[Consented sessions or public commit history] --> I[Source admission and pytest adapter]
-  I --> Q[Nasiko repeated base and fix gate]
-  Q --> C[Candidate-visible frozen task]
-  Q --> H[Private grader overlay]
-  C --> R[Fresh Nasiko OpenCode attempts]
-  R -->|Model calls| N[Nasiko LLM Router]
-  R -->|Patch| G[Fresh isolated grader]
+  S[Real fix history] --> Q[Nasiko repeated pytest qualification]
+  Q --> V[Visible task and probe manifest]
+  Q --> H[Private hidden grader manifest]
+  V --> R[Bounded cheap OpenCode draft]
+  R --> P[Fresh no-network subset probes]
+  P --> T[Select a tested patch variant]
+  R --> F[Premium from full draft]
+  T --> A[Premium from tested subset]
+  V --> C[Premium from clean base]
+  F --> G[Fresh offline hidden grade]
+  A --> G
+  C --> G
   H --> G
-  N --> E[Settled cost evidence]
+  N[Nasiko Router ledger] --> E[Immutable report]
+  R -->|Model calls| N
+  F --> N
+  A --> N
+  C --> N
   G --> E
-  E --> B[Paired report and loss drill-down]
-  B --> P[Staging policy and compare-and-set]
+  P --> E
+  E --> D[Patch explorer and staging policy]
 ```
 
-## Build boundary
+## Services
 
-| Component | Initial path | Contract |
+| Component | Initial implementation | Trust boundary |
 | --- | --- | --- |
-| Nasiko extension | Fork or focused upstream PR, based on a reviewed commit | Native evaluator detection, gate and batch support. Record supported paths in test fixtures. |
-| Web | `apps/web` | React, accessible filtering and evidence navigation. Render resolved, unresolved, invalid and unavailable distinctly. |
-| Control | `services/control` | FastAPI, versioned request/response models, persistent evaluation/evidence state and staging pointer. |
-| Optional text A2A | `services/tools` and adapters | Authorized isolated fixture tools, canonical text conversation input, independent grader. |
-| Report ingestion | Control with Nasiko adapter | Treat run manifests and transcripts as data. Preserve provenance and explicit unknown states. |
-| Operational runtime | ACR remote build and Azure Container Apps | Commit-addressed source archive, digest-addressed deployment, separate secure state services. |
+| Native Nasiko extension | pytest spec/split/gate and optional initial patch in batch run | Trusted worker reconstructs immutable inputs and validates paths. OpenCode receives visible state and scoped Router access. |
+| Subset worker | Canonical group and variant materialization with frozen visible probes | Separate fresh workdir per variant. Candidate draft cannot change the runner or probe definitions. Network disabled. |
+| Grader | Native hidden grading from canonical base | Private manifest and fixed/reference artifacts stay isolated. Apply the final net patch and hidden overlay in a fresh no-network container. |
+| Control API at `services/control` | Attempt, variant, evidence adapter, immutable report and staging revision | No execution of generated code. Store authorized references and typed provenance. |
+| Browser at `apps/web` | Probe matrix, three-start comparison, trace drill-down and release decision | Typed redacted views. Matrix selection is read-only. Live probe execution has an explicit permission and its own run ID. |
+| Optional deployed text A2A | `services/tools` and Nasiko agent adapter | Independent cohort, limited synthetic state, explicit user and tool authorization. |
+| Azure deployment | ACR remote build and digest-addressed Azure Container Apps revision | Separate from batch runners. Managed identity pulls the report/API image, with read-only evidence exposure where configured. |
 
-The public task manifest records the base, issue, adapter, runner and work bounds. The private manifest records the reference fix digest, hidden overlay, test IDs and replay acceptance. A candidate gets a clean base populated from a snapshot without source history or grader mounts. Candidate patches are artifacts and are never applied to the shared checkout. The grader receives the candidate patch only after the attempt and uses a separate environment and test policy.
+## Artifact lineage
 
-Install dependencies into controlled images ahead of qualification. Publish immutable runner and test image digests to the evidence manifest. Use namespaced run outputs and input digests for deduplication. No evaluator can overwrite an existing verdict in place. New evidence creates a new report revision. Read views may filter without mutating the frozen run.
+The public task binds the canonical base, visible prompt, probe manifest and execution limits. Intake retains the private source and reference context separately. Checkpoint identity combines the cheap attempt, canonical patch and grouping version. A variant's identity combines ordered groups, patch and verified input versions. A retry recreates the same inputs in a clean checkout and appends a new execution record. Never replace a prior decision silently.
 
-## Patch handoff experiment
+For the three premium arms hold model, neutral prompt, tool envelope and remaining budget fixed. Use the canonical full operation patch from the untouched base for grading, including inherited changes. Passing only a suffix diff would give the grader the wrong code state. Verify observed model and cost for every charged step. Use stable aliases and references for sharing, with raw sessions and hidden artifacts retained under private access.
 
-An optional initial patch on the Nasiko batch input lets a fresh OpenCode run start from a reconstructed checkout. A bounded worker evaluates canonical subsets of a cheap draft with the frozen visible probe suite. Store subset hashes and statuses separately from the independent hidden grade. Candidate processes receive the same neutral task prompt and one starting state. The report and staging policy bind to the exact checkpoint, model configs and evidence manifests. [Implementation and evaluation design](docs/PATCH_HANDOFF.md)
+## Release authority
 
-## Authority
-
-- Admission operators can approve source provenance and import policies. Runners can read task inputs and call the Router with attempt-scoped configuration. Graders can read their overlay and write verdicts.
-- Cut In stores redacted evidence references and calculated aggregates. Nasiko Router remains the authority on model identity and priced usage. Treat suspected duplicates and unlinked events as unavailable until reconciled.
-- Only an authenticated maintainer can apply a passing recommendation. Test with a staging pointer and independent concurrent writes. The pointer stores exactly the reviewed revision and advances atomically.
-- Optional text A2A uses Nasiko direct-agent routing and an explicit fixture identity. Clone state into each attempt. Capture process failure, authorization and durable outcome independently from the model's reply.
-
-## Operational assumptions
-
-The app image serves the report and control API. Nasiko evaluation workers need an authorized batch runtime that enforces the required sandbox isolation. Connect to an approved Nasiko workspace first. Treat self-hosting Nasiko's worker stack in Azure as a separate design that must prove native sandbox and identity behavior. Use Azure CLI for Cut In deployments. Run live price and deployment verification only against approved targets.
-
-[API contract](docs/API_CONTRACT.md) · [Nasiko integration](docs/INTEGRATIONS.md) · [Azure deployment](docs/AZURE_DEPLOYMENT.md)
+Only a maintainer can apply a qualifying frozen handoff policy. The policy declaration includes its selector, applicability, fallback and reference behavior. The staged record binds its digest, exact candidate and reference, corpus, budget, report and evidence digests. A write checks authorization and expected pointer revision atomically. Application image rollback and policy pointer rollback are recorded separately. [Contracts](docs/API_CONTRACT.md) · [Handoff protocol](docs/PATCH_HANDOFF.md) · [Azure](docs/AZURE_DEPLOYMENT.md)

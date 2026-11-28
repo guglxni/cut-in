@@ -1,46 +1,25 @@
 # Evaluation mathematics and decision rules
 
-## Denominators
+## Variant selection
 
-A source work item is the analysis unit. Repeats, multiple attempts, duplicate imports and derived variants of the same fix stay in the same cluster. Freeze the cohort before comparing models. Report source type, the count scanned and admitted, and which stage rejected each input. Count session-linked and history-only intake separately.
+For each valid variant S, let P(S) be 1 when every required visible preservation probe passes and 0 when a required preservation probe fails. Keep missing, invalid and flaky statuses outside this binary score. Let R(S) count the visible reproduction probes that failed on the clean base and pass on S. Eligible subsets have complete evidence, P(S)=1 and R(S)>0. Select the variant maximizing R(S), then minimizing changed line count under the frozen representation, then comparing canonical ordered group IDs. Freeze search completeness and tie-handling before runs. The draft holds at most three change groups in the first implementation. A proper nonempty subset excludes the empty and full variants.
 
-For arm a and case i, Y(i,a) is 1 when the mandatory independently graded tests all pass, and 0 when they yield a measured unresolved result. An invalid or unavailable grade has no Y. Report resolved / valid grades, valid / scheduled, resolved / scheduled as a conservative operational rate, and cost coverage. When relying on complete pairs, display who dropped out and include a worst-case missingness bound.
+The selection estimates visible reproduction and preservation behavior for the specific variants. Independently grade each premium output against the untouched base and frozen private overlay.
 
 ## Pairing and uncertainty
 
-For complete pairs let n11 denote both models passing, n10 reference only, n01 candidate only, and n00 neither. Let n be their sum.
+A source task is the analysis unit. Repeats, variant trials and near-duplicate imports sharing a source stay together. For each arm a and case i, Y(i,a) is 1 when all mandatory hidden checks pass, and 0 for an observed behavioral failure. Invalid or unavailable grades have no Y. Report valid/scheduled, resolved/valid, resolved/scheduled, eligible-triple coverage and priced-complete coverage.
 
-```text
-reference_rate = (n11 + n10) / n
-candidate_rate = (n11 + n01) / n
-paired_delta = (n01 - n10) / n
-baseline_match = n11 / (n11 + n10)
-```
+For a binary comparison let n11 mean both pass, n10 reference only, n01 candidate only and n00 neither. Let n be their sum. Reference rate is (n11+n10)/n, candidate rate is (n11+n01)/n, paired difference is (n01−n10)/n, and baseline match is n11/(n11+n10). Show exact counts for selective vs full, selective vs restart and operational policy vs premium from the start. A zero denominator yields unavailable.
 
-A rate with a zero denominator is undefined. Publish all four counts. For simple independent proportions use a Wilson interval with the declared confidence level. For paired differences resample source clusters while retaining arms and all repeats together, and record the seed and number of resamples. A percentile bootstrap may be misleading on tiny samples or no observed disagreement. At small n publish raw discordance and retain an insufficient-evidence verdict as required by the frozen policy. An exact paired test on prespecified binary outcomes can use discordance with the binomial null. A nonsignificant result alone does not establish noninferiority.
+For the triple condition report joint coverage and show full vs selected vs clean outcomes per source. Retain raw pair counts and paired differences. For a simple independent proportion use a Wilson interval if helpful. For paired uncertainty, resample source clusters retaining all arms and repetitions and record seed, confidence and sample counts. Tiny samples or few discordances require the raw table and an appropriately limited claim. If D is the sum of observed signed paired outcomes and m of N scheduled cases lack a pair, a conservative full-schedule range is [(D−m)/N, (D+m)/N].
 
-For one planned binary result per arm and N scheduled source clusters, signed deltas for missing pairs are bounded by -1 and +1. If D is the sum of observed pair deltas and m=N-n, a conservative schedule-level range is [(D-m)/N, (D+m)/N]. Tighten the range only when a known arm grade supplies a valid bound on the missing arm. Report slices as exploratory unless declared before the held-out run.
+For repeated trials, estimated all-k reliability is choose(s,k)/choose(r,k) for r observed trials and s successes with r≥k. Report valid trial counts and missingness separately. [τ-bench reliability measure](https://arxiv.org/abs/2406.12045)
 
-For repeated planned trials, the estimated chance that all k distinct sampled trials pass is choose(s,k)/choose(r,k) for r observed grades and s passes, r ≥ k. Show the contributing case count and report invalid runs separately. At least one success uses a different calculation. [τ-bench reliability](https://arxiv.org/abs/2406.12045)
+## Costs and operations
 
-## Cost
+Let B(i) be the exact settled charge for the shared cheap draft. Let T(i,a) be the total unique settled charge for one continuation. For an evaluated after-draft path the per-case policy cost is B(i)+T(i,a). A clean restart after the checkpoint pays the sunk draft. Always-premium pays only its own end-to-end calls. Actual experiment spend includes B(i) once plus all distinct measured continuations and billed retries. Repeated prefixes have their own evidence IDs. Report preparation/reviewer and probe CPU/wall-clock costs separately. Use exact decimal money and known currency. Unsettled, duplicate or unbound rows cannot become zero.
 
-For each arm sum exact settled Nasiko Router charges using unique priced evidence IDs and verified trace-to-attempt linkage. Record the currency and price scope. Include failed, retried and aborted billed calls when attributable. Record preflight, corpus rewrite/reviewer and staging decision overhead separately from the per-attempt cost denominator. Show unmatched charges and their status. Never infer a zero from an absent row.
+Absolute cost per task uses the declared cohort, including all attributed paid calls required by that policy. Cost per resolved divides total complete policy costs by resolved cases. Relative savings are 1−candidate/reference on the same accounting cohort with positive known reference costs. Conditional eligible-triple savings are scoped to that subset and cannot represent ineligible work. Report the share of drafts actionable, invalid and not applicable. [Router attribution](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/TOKEN_ATTRIBUTION.md)
 
-```text
-cost_per_attempt = settled_attempt_cost / count(price_complete_attempts)
-cost_per_resolved_task = settled_cost_on_matched_cohort / count(resolved_on_cohort)
-savings_at_matched_usage = 1 - candidate_cohort_cost / reference_cohort_cost
-```
-
-A model comparison uses the same price-complete matched case set and repeated-run policy. Display counts and missingness. The savings comparison is unavailable with a zero reference cost, unknown currency or incomplete required matched pricing. Cost for an arm with no resolved tasks remains disclosed. [Router attribution](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/TOKEN_ATTRIBUTION.md)
-
-## Patch handoff comparisons
-
-On eligible checkpoints compute paired grade and price differences for selected subset vs full draft and selected subset vs clean restart. Hold the successor configuration and remaining budget fixed. Report pair coverage, eligibility and the all-cohort comparison of a frozen policy against premium from the start. A suffix comparison charges the shared cheap draft once per hypothetical policy and omits it from a difference only when both arms used the same prefix. The experiment ledger counts that actual prefix once across siblings. Report probe compute and elapsed time separately. [Protocol and ledger semantics](PATCH_HANDOFF.md)
-
-## Gate
-
-Freeze required sample and coverage, maximum tolerable quality loss d, critical assertions and cost requirement. Bind every verdict to the exact pair, corpus, runner, budget and evidence digest. An observed critical regression blocks. Insufficient provenance, grade, pricing, model identity or cohort coverage yields an insufficient-evidence verdict. Passing requires the prespecified lower quality bound to exceed or meet -d and the prespecified cost requirement. Approvals and release pointer updates use an authorized atomic compare-and-set. Any threshold changes create a new policy revision.
-
-[Experiment protocol](EXPERIMENT_PROTOCOL.md) · [Research](RESEARCH.md)
+Freeze acceptable quality loss, minimum coverage, budget and critical failures before evaluating held-out policy. Compare exact config and report digests. A missing required price, wrong model, nonqualifying quality or critical regression holds the active pointer. A valid recommendation can be staged with authorization and compare-and-set. [Protocol](EXPERIMENT_PROTOCOL.md) · [Research](RESEARCH.md)

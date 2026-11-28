@@ -11,18 +11,25 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = "guglxni/cut-in"
 VERSION = "2026-03-10"
 MILESTONES = {
-    "M1": "M1 Foundation and source admission",
-    "M2": "M2 Python and priced native replay",
-    "M3": "M3 Decision report and submission",
+    "M1": "M1 Foundation and trusted evidence",
+    "M2": "M2 Python baseline and subset selection",
+    "M3": "M3 Matched handoff and judge demo",
     "M4": "M4 Reach extensions",
-    "M5": "M5 Experiments and operations",
+    "M5": "M5 Policy validation and release operations",
 }
 PREVIOUS_MILESTONES = {
-    "M1": "M1 Foundation and authentic case",
-    "M2": "M2 Voice, checkpoints and priced replay",
-    "M3": "M3 Policy, release gate and demo",
-    "M4": "M4 Native coding and additional sources",
-    "M5": "M5 Research and operations",
+    "M1": ("M1 Foundation and authentic case", "M1 Foundation and source admission"),
+    "M2": ("M2 Voice, checkpoints and priced replay", "M2 Python and priced native replay"),
+    "M3": ("M3 Policy, release gate and demo", "M3 Decision report and submission"),
+    "M4": ("M4 Native coding and additional sources",),
+    "M5": ("M5 Research and operations", "M5 Experiments and operations"),
+}
+MILESTONE_DESCRIPTIONS = {
+    "M1": "Bootstrap, provenance and artifact contracts, source intake and independent grading.",
+    "M2": "Verify real priced Python replay. Build and test the frozen visible-probe subset selector.",
+    "M3": "Compare the same premium successor from full, selected and clean starts. Show the evidence and stage an exact policy.",
+    "M4": "Verify optional sources, runner, language, yield and deployed text extensions with separate evidence.",
+    "M5": "Validate the held-out policy, audit limitations, verify Azure operations and prepare the reproducible package.",
 }
 TITLE_ID = re.compile(r"^\[(CI-\d+)\]")
 PAGES = "?per_page=100&state=all"
@@ -62,8 +69,12 @@ def load_units():
             raise ValueError(f"Invalid milestone at {unit['id']}")
         if not unit["requirements"] or set(unit["requirements"]) - requirements:
             raise ValueError(f"Invalid requirement at {unit['id']}")
-        if not isinstance(unit["acceptance"], list) or not all(unit["acceptance"]):
-            raise ValueError(f"Missing acceptance criteria at {unit['id']}")
+        for field in ("scope", "acceptance"):
+            items = unit[field]
+            if not isinstance(items, list) or not items or not all(items):
+                raise ValueError(f"Missing {field} at {unit['id']}")
+        if not (ROOT / unit["design"]).is_file():
+            raise ValueError(f"Invalid design link at {unit['id']}")
         seen.add(unit["id"])
     return units
 
@@ -84,33 +95,44 @@ def ensure_labels(units):
 
 
 def ensure_milestones(*, reconcile):
-    existing = {item["title"]: item["number"] for item in api("milestones" + PAGES, paginate=True)}
+    existing = {item["title"]: item for item in api("milestones" + PAGES, paginate=True)}
+    numbers = {}
     for milestone, title in MILESTONES.items():
-        previous = PREVIOUS_MILESTONES[milestone]
-        if previous in existing:
-            if title in existing or not reconcile:
-                raise RuntimeError(f"Review and reconcile existing milestone: {previous}")
-            number = existing.pop(previous)
-            api(f"milestones/{number}", method="PATCH", data={"title": title})
-            existing[title] = number
-        if title not in existing:
-            existing[title] = api("milestones", method="POST", data={"title": title})["number"]
-    return {key: existing[title] for key, title in MILESTONES.items()}
+        matching = [existing[name] for name in (title, *PREVIOUS_MILESTONES[milestone]) if name in existing]
+        if len(matching) > 1 or (matching and matching[0]["title"] != title and not reconcile):
+            raise RuntimeError(f"Review existing milestone before reconciling: {title}")
+        fields = {"title": title, "description": MILESTONE_DESCRIPTIONS[milestone]}
+        if not matching:
+            numbers[milestone] = api("milestones", method="POST", data=fields)["number"]
+            continue
+        current = matching[0]
+        patch = {key: value for key, value in fields.items() if value != current.get(key)}
+        if reconcile and patch:
+            api(f"milestones/{current['number']}", method="PATCH", data=patch)
+        numbers[milestone] = current["number"]
+    return numbers
 
 
 def issue_body(unit, issues, *, docs_ref):
     requirements = ", ".join(unit["requirements"])
     dependencies = ", ".join(f"#{issues[key]['number']} ({key})" for key in unit["blocked_by"])
+    scope = "\n".join(f"- {part}" for part in unit["scope"])
     criteria = "\n".join(f"- [ ] {criterion}" for criterion in unit["acceptance"])
     docs = f"https://github.com/{REPO}/blob/{docs_ref}"
-    design = f"\n- **Design:** [Implementation specification]({docs}/{unit['design']})" if "design" in unit else ""
     return f"""## Intent
 
 {unit['intent']}
 
 - **Milestone:** {MILESTONES[unit['milestone']]}
 - **Traceability:** {requirements} in [REQUIREMENTS.md]({docs}/REQUIREMENTS.md)
-- **Blocked by:** {dependencies or "None"}{design}
+- **Blocked by:** {dependencies or "None"}
+- **Design:** [Implementation specification]({docs}/{unit['design']})
+
+## Scope
+
+{scope}
+
+**Boundary:** {unit['boundary']}
 
 ## Acceptance criteria
 
@@ -120,6 +142,8 @@ def issue_body(unit, issues, *, docs_ref):
 ## Verification
 
 {unit['verification']}
+
+Record the exact command, version, result, and authorized evidence references in the PR. Mark unrun checks and incomplete prices or grades explicitly.
 
 ## AI-DLC execution
 
@@ -162,6 +186,31 @@ def sync_dependencies(units, issues, *, reconcile):
         api(endpoint, method="POST", data={"issue_id": blocker})
         added += 1
     return added, removed
+
+
+def render_index(units, issues):
+    index = [
+        "# GitHub Unit index",
+        "",
+        "[Live issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](../PLAN.md) · [AI-DLC](../docs/AIDLC.md)",
+        "",
+        "Issue numbers and owners are stable. Fetch native status and blockers before starting work. CI-09 owns visible subset selection, CI-25 owns matched continuations, and CI-16 records the experiment and staging evidence.",
+        "",
+        "P0 denotes the submission path. P1 and P2 extend reach and robustness.",
+        "",
+        "| Unit | Milestone | Priority | Issue | Blocked by |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for unit in sorted(units, key=lambda item: item["id"]):
+        issue = issues[unit["id"]]
+        dependencies = ", ".join(
+            f"[{key}]({issues[key]['html_url']})" for key in unit["blocked_by"]
+        ) or "–"
+        index.append(
+            f"| {unit['id']} | {unit['milestone']} | {unit['priority']} | "
+            f"[#{issue['number']} {unit['title']}]({issue['html_url']}) | {dependencies} |"
+        )
+    return "\n".join(index) + "\n"
 
 
 def seed(units, *, reconcile, docs_ref):
@@ -215,28 +264,7 @@ def seed(units, *, reconcile, docs_ref):
         print(f"{key} {issues[key]['html_url']}", flush=True)
 
     added, removed = sync_dependencies(units, issues, reconcile=reconcile)
-
-    index = [
-        "# GitHub Unit index",
-        "",
-        "[Live issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](../PLAN.md) · [AI-DLC](../docs/AIDLC.md)",
-        "",
-        "Issue numbers and owners are stable across the Nasiko replay pivot. Fetch native status and blockers before starting work. P0 denotes the submission path. P1 and P2 extend reach and robustness.",
-        "",
-        "| Unit | Milestone | Priority | Issue | Blocked by |",
-        "| --- | --- | --- | --- | --- |",
-    ]
-    for unit in sorted(units, key=lambda item: item["id"]):
-        issue = issues[unit["id"]]
-        title = unit["title"]
-        dependencies = ", ".join(
-            f"[{key}]({issues[key]['html_url']})" for key in unit["blocked_by"]
-        ) or "–"
-        index.append(
-            f"| {unit['id']} | {unit['milestone']} | {unit['priority']} | "
-            f"[#{issue['number']} {title}]({issue['html_url']}) | {dependencies} |"
-        )
-    (ROOT / "planning/README.md").write_text("\n".join(index) + "\n")
+    (ROOT / "planning/README.md").write_text(render_index(units, issues))
     print(f"{len(units)} Units, {changed} updated issues, {added} new edges, {removed} stale edges removed", flush=True)
 
 

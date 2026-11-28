@@ -37,7 +37,7 @@ A CLI-linked GitHub Project is a separate view of the same issue set. Use the [l
 
 `python3 scripts/seed_github.py` validates requirements and blocker order without mutations. `python3 scripts/seed_github.py --apply` creates missing Units, native dependencies, labels, milestones and the issue index. Preserve existing issue numbers, owners, discussion and status. Read existing remote data before retrying.
 
-For the approved Nasiko scope revision, the maintainer can publish the revised docs and explicitly reconcile the open Units against the reviewed plan ref. This mode updates titles, bodies, planning labels, milestone names and native edges. It keeps custom labels. Use a published Git SHA for stable links while the plan PR is in review.
+For an approved revision of the Nasiko handoff plan, the maintainer can publish the revised docs and explicitly reconcile the open Units against the reviewed plan ref. This mode updates titles, bodies, planning labels, milestone names and native edges. It keeps custom labels. Use a published Git SHA for stable links while the plan PR is in review.
 
 ```bash
 python3 scripts/seed_github.py
@@ -45,6 +45,7 @@ python3 scripts/seed_github.py --apply --reconcile --docs-ref <published-plan-sh
 python3 scripts/sync_github_board.py --apply
 ```
 
+- Use the native graph to distinguish starting requirements. CI-09 owns subset selection, CI-25 owns continuations, and CI-16 depends on the pilot. See [the delivery plan](../PLAN.md).
 - Human-defined labels: `aidlc:unit`, `priority:p0` through `p2`, and `lane:*`.
 - Milestones reflect delivery phases M1–M5.
 - Move a Unit to Todo when its blockers are complete and it is ready to start.

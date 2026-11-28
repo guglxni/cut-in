@@ -1,25 +1,23 @@
 # Experiment protocol
 
-## Admission and freeze
+Freeze the eligible input, task cluster and intended claims before model runs. Review the case population separately for public fix history, consented sessions and optional deployed text cases. Synthetic controls remain in verification records. Preserve each disposition in the funnel.
 
-Record the allowed source, source type, rights, linkage method, base/fix commit or agent version, candidate-visible prompt and snapshot. Approve a real source before benchmarking. Keep ambiguous, redacted-away and unsupported records in the funnel with a reason. Dedicated synthetic cases provide positive and negative controls. Keep them out of real cohort metrics.
+## Qualify source and probes
 
-Freeze corpus membership, source cluster, language, test classification, hidden overlay digest, runner version, image, constraints, configs, cache policy, time/turn budget and decision thresholds. Split development/holdout by source cluster before choosing a switch rule. Candidate-side tools see only approved visible artifacts.
+1. Record rights, lineage and visible issue. Distinguish scanned, linked, screened, native-qualified, probe-qualified, draft-eligible and triple-complete counts. Duplicate source tasks and derived variants share a cluster.
+2. Repeatedly gate the pre-fix snapshot, base with hidden tests and fixed state with the same overlay. Require stable FAIL_TO_PASS and PASS_TO_PASS evidence and document exclusion, isolation and retry policy.
+3. Freeze visible reproductions based on public issue behavior and already-existing preservation tests. Check expected base outcomes and stability. Do not derive these probes from unpublished grader assertions. Use trusted tests outside the draft's write paths. A distinct hidden manifest determines final success.
+4. Pin model configs, environments, harness, prompt, grouping constraints, exact cap and approved fallback. Freeze all data after development checks and before holdout. Cloud app and evaluator runtime are separate.
 
-## Qualification and replay
+## Real baseline and handoff
 
-1. Repeatedly build and test clean base, base plus hidden overlay, and fixed state plus overlay under controlled dependencies. Retain observed stable FAIL_TO_PASS and PASS_TO_PASS checks. Record invalid or inconsistent gate results. Drop uncertain cases or isolate a documented unstable check under the frozen policy.
-2. Check candidate output patch handling separately from grading. Verify model traffic passes only through Nasiko Router. Run candidate grading in new network-disabled containers and record the policy. Prove an empty/bad patch fails and the correct fix passes. Synthetic tests verify parser, ID, leak and retry behavior.
-3. Verify both priced configs and effective model identity with actual Router evidence. Use paired case inputs and budgets. Keep attempt workdirs, streams and manifests separate. Capture terminal grade, reason and artifact pointers.
-4. Reconcile unique priced rows for each attempt and all model calls. Timeout on unsettled evidence with an explicit unavailable status. Build complete paired tables and classify fallout. [Math](EVAL_MATH.md)
-5. Evaluate the staging verdict on the same evidence. Exercise policy denial, missing evidence, stale pointer and one valid transition on a local reference/staging target. Confirm pointer state before and after. Preserve confidential grader outputs.
+- First show two actual priced model attempts from scratch on a qualified Python case with Nasiko Router and independent grading. Record exact prompt, model/harness, effective limits and trace IDs.
+- Capture one bounded cheap draft. Materialize all approved subsets from the same base, run the visible tests in independent workdirs and apply the deterministic selector. Record all invalid, missing and unsupported states. Repeated probes must agree under the frozen policy.
+- Create independent premium full, selected and clean continuations. Keep the same observed model, neutral prompt, runner and time/action limit. Randomize or interleave order when feasible, recording seed and cache policy. Each terminal artifact is a net patch relative to the canonical base.
+- Grade all final patches privately and reconcile all ledger rows before linking results. Use controlled examples to exercise unsafe paths, invalid patches, persistent failures and identical variants. Separately label actual, simulated and unavailable results.
 
-## Follow-on comparisons
+## Policy comparison
 
-For a second runner, lock the same actual model and case envelope. For classification or escalation, freeze allowed routing-time signals and compare always-reference, always-candidate and escalation on held-out clusters. Include all verification charges. For the text A2A track, freeze its independent expected effects and access scopes. Report deployed-agent outcomes as a distinct cohort.
+Freeze applicability, fallback, guard timings, baseline and a holdout cohort. Count unsalvageable and ineligible cases in the all-cohort comparison. Compare always-cheap, uninterrupted premium and the chosen handoff policy where feasible. The actual experiment bill and hypothetical policy bills are distinct calculations over the same observed charges, with prefix usage counted once in each. Report compute and elapsed time independently. Source-cluster repeats support uncertainty. A safe default cannot be inferred from a single run. [Math](EVAL_MATH.md)
 
-## Evidence package
-
-Export intake funnel, frozen config/corpus identity, qualification and candidate run IDs, exact priced evidence and run command versions. Include paired counts, confidence method, invalid/missing counts, comparison scope, and current/previous staging revision. Share reviewed redacted logs only. Report a smoke as a smoke and leave unexecuted stages pending.
-
-[PRD](../prd.md) · [Python replay](CODING_EVALS.md) · [Submission](SUBMISSION.md)
+Exercise a staging pass, observed blocker or labeled negative control, missing evidence and stale pointer. Verify state before and after. Share redacted evidence, exact reproduction IDs and a limitation statement with the run. [Handoff design](PATCH_HANDOFF.md) · [Submission](SUBMISSION.md)

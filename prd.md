@@ -1,47 +1,43 @@
 # Cut In product requirements
 
-Cut In answers a concrete release question for teams using coding agents. Which parts of a repair should a cheaper model do, and when should a stronger model take over? Cut In extends Nasiko replay to Python repositories and measures whether the successor inherits the full draft, a tested subset, or clean code.
+Cut In tests which parts of a cheap coding model's patch are worth keeping. A maintainer can compare the same stronger model finishing a real Python repair from the full cheap draft, a tested subset and clean code. It uses the Nasiko runtime, independent hidden grading and actual Router charges to evaluate whether that handoff is worth deploying.
 
-## Product and user
+## User and job
 
-An engineering lead selects a repository, an eligible set of completed fixes, and two priced Nasiko Router configurations. Cut In shows how many source records became runnable tasks, where each model won or lost, cost per task, and whether the candidate clears a predeclared release threshold. The maintainer can drill from a decision to the task's public provenance and the failed requirement class.
+A Python team has completed fixes, a pytest repository and an existing coding-agent budget. Its maintainer wants to save on premium inference while retaining reliable output. Cut In answers two questions. How often does a cheap draft contain changes that improve visible behavior safely? Does a stronger model finish more reliably or at lower spend from those changes under the same remaining budget?
 
-The first user is a Python maintainer with a pytest project and completed fixes. A public Python repository's genuine fix-and-test history is a valid first corpus. Session-backed cases link the session to the commit. History-only cases declare that source and report scanned commits in their own denominator. Synthetic samples test the pipeline and are excluded from headline results.
+Accept genuine public history and consented, linked sessions with separately reported denominators. Headline results must be based on actual completed work. Private materials remain private. Synthetic inputs are useful for control checks and development.
 
-## Showcase
+## Product flow
 
-A judge selects a real partial patch, toggles a change group, and compares the observed behavior of its patch variants. The test matrix shows which changes fix a visible reproduction and which risk existing behavior. Reveal the same stronger model's continuations from the full patch, the selected subset, and a clean base. Report independent hidden grades and settled charges. Use the staging gate to hold or apply an exact policy with adequate evidence.
+1. **Admit real work.** Record scope, exact base and fix, rights and reasons that scanned inputs did not qualify. Preserve linker or selection provenance.
+2. **Prepare independent measurements.** Extend Nasiko's repeat qualification to pytest. Freeze visible reproduction and preservation probes, plus a private hidden suite with distinct tests or variants. The candidate never receives the reference fix or hidden expectations.
+3. **Capture one cheap draft.** Run bounded OpenCode through Nasiko Router and record a normalizable patch with start state, model and price lineage.
+4. **Test change groups.** Try up to eight variants from at most three groups. Inspect the frozen visible tests that pass or fail. Select a nonempty useful tested subset under the published deterministic rule or display an explicit inapplicable state.
+5. **Replay three premium starts.** Run full draft, selected subset and clean base with the same observed premium model, prompt and remaining limits. Compare independent hidden outcomes and settled charges. Present the effect scope and unavailable results.
+6. **Decide.** Evaluate the measured policy and fallback against continuous premium with a wider cohort and frozen rules. A staging proposal shows why the active pointer stayed or changed.
 
-The demo uses a browser and terminal. Recorded real runs power the branch comparison. Label a fresh probe with its own run ID. If no valid subset was recovered, show why and use the real paired model report as the submission baseline. [Demo script](docs/DEMO.md) · [Handoff specification](docs/PATCH_HANDOFF.md)
+## Judge-facing feature
 
-## Core journey
+The judge toggles a change group to inspect the observed probe outcome for that exact variant. The browser traces the resulting workspace into a successor and pairs its hidden grade with the Router bill. Show a measured win, loss or inconclusive result. If no eligible real draft yields a proper subset, show the funnel reason alongside the actual paired Python baseline. A controlled rejection can demonstrate the safety gate with a clear label. [Demo](docs/DEMO.md) · [Design](docs/PATCH_HANDOFF.md)
 
-1. **Admit.** Select eligible real work. Record source rights, base and fix commits, input provenance, and a reason for every rejection. Separate test changes from the implementation. Produce an issue from source-visible behavior and review it for replayability and leakage.
-2. **Qualify.** Run each hidden test suite repeatedly on the base and fixed snapshots in separate restricted containers. Retain stable FAIL_TO_PASS and PASS_TO_PASS tests. Freeze the task, image, runner, budget and grader manifest before candidate execution.
-3. **Replay.** Submit the same case set, runner and budget to two priced configurations through the Nasiko LLM Router. Record observed model identity and actual settled price rows linked to each attempt.
-4. **Grade.** Apply the candidate patch to a clean base plus the private test overlay in a fresh no-network container. Require all retained assertions. Distinguish a valid behavioral failure from an unusable execution or missing cost.
-5. **Decide.** Compare complete paired evidence, summarize failures by class, and show sample limitations. Evaluate a frozen policy for the exact model, corpus and configuration. Stage a change through compare-and-set with an audit record.
+## Brief alignment
 
-A handoff trial extends steps 3–5. Save the cheap draft at a bounded attempt boundary, apply controlled change subsets against the clean base, and choose using only the frozen visible probes. Evaluate the alternative starting states with one identical premium config. [Handoff specification](docs/PATCH_HANDOFF.md)
+| Organizer direction | Scope |
+| --- | --- |
+| More languages | Required Python and pytest support with repeatable gated source. One JS/TS layout after the core if qualified. |
+| Better reports | Core matched replay, exact subset evidence, honest costs and promotion results. |
+| More session sources | Optional consented Codex input with verified exact linkage. |
+| More replay agents | Optional Aider comparison with the same observed model, inputs and hidden grade. |
+| More usable tasks | Optional measured improvements to linkage or review yield without reducing trust. |
+| Deployed agents | Optional text-only A2A replay using Nasiko, independently reported. |
 
-## Organizer alignment
+## Launch evidence
 
-| Organizer direction | Delivery plan | Evidence |
-| --- | --- | --- |
-| More languages | Core Python and pytest adapter, supported layout stated explicitly. Probe npm test support after the core. | Real Python fix and tests through admission, gate, replay and grading |
-| Better reports | Core paired report and release gate with a handoff evidence view. | Paired report, actual Router charges, saved decision and unchanged pointer for a blocked switch |
-| More session sources | Extend Nasiko's source adapter for one supported Codex schema after the core. OpenCode ingestion follows only if justified. | Real consented source to exact commit, redaction and negative controls |
-| More replay agents | Compare Aider and the existing OpenCode runner on the same observed model and cases. | Controlled runner comparison with identical grading and price accounting |
-| More usable tasks | Measure a linkage or screening improvement on the same frozen candidate pool. | Admission funnel, manually reviewed additions, false admission checks |
-| Deployed agents | Optional separate track for text A2A conversation replays using a safe fixture and Nasiko native controls. | Real eligible interaction, frozen expected outcome, fresh run and paired Router prices |
+- Reproducible paired baseline on real Python work and actual model costs.
+- One reproducible cheap-draft matrix and three matched premium results on an eligible real case to claim demonstration of handoff.
+- Source funnel, qualified/eligible/complete counts, exact prices and scoped conclusions. Any release recommendation requires a held-out policy and controls.
+- Reviewable repository, real report, one-pager and three-minute-or-shorter video.
+- Azure CLI build and deployment documentation and approved cloud smoke when runtime implementation reaches that milestone.
 
-## Acceptance
-
-- A documented public commit or consented session produces a qualified Python task and two actual routed candidate attempts with fresh grading.
-- A public patch, hidden-test overlay, rubric and evidence references have separate access paths. Candidate execution cannot read the fix or hidden tests. Grader execution has zero network.
-- The report includes source and task counts, eligible pair counts, resolved rates, cost per task per model, exact denominators, and one concise conclusion supported by the run.
-- The showcase records an actual cheap draft, visible probe matrix and three matched premium continuations for one eligible real case. Broader economics require a frozen cohort and predeclared thresholds.
-- Incomplete price, model mismatch and out-of-scope evidence are visible and block promotion. The gate records the current and proposed configs, policy digest, evidence digest, reasons and resulting pointer revision.
-- Reproducible instructions, a three-minute-or-shorter recording and a one-page submission are available for the exact recorded run.
-
-Only the supplied Talk-N-Ops problem statement governs scope and judging. Write submission code during the event. Declare existing upstream libraries and which work was done when. All model calls, including rewriting and reviewer calls, use Nasiko Router. Output and report sharing require reviewed data rights. A single-case smoke establishes plumbing. Comparative recommendations need documented support and explicit uncertainty. [Requirements](REQUIREMENTS.md) · [Experiment protocol](docs/EXPERIMENT_PROTOCOL.md) · [Delivery plan](PLAN.md)
+Follow the supplied Talk-N-Ops problem statement. Write submission code during the event and disclose dependencies and dates. All model calls use Nasiko Router. [Requirements](REQUIREMENTS.md) · [Milestones](PLAN.md)

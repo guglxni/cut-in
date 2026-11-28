@@ -1,23 +1,21 @@
 # Agent instructions for Cut In
 
-Read [PRD](prd.md), [architecture](architecture.md) and the assigned live GitHub issue before writing code. This project tracks the supplied Talk-N-Ops problem statement. Python and pytest replay plus the staged model-switch decision are the first delivery path. [Requirements](REQUIREMENTS.md) · [Unit index](planning/README.md)
+Use [the PRD](prd.md), [architecture](architecture.md), [handoff design](docs/PATCH_HANDOFF.md), and the exact GitHub issue. The submission path is real Python replay, tested patch subsets, matched premium continuations and an evidence-gated staging policy. [Requirements](REQUIREMENTS.md) · [Unit index](planning/README.md)
 
 ## Work one Unit
 
-1. Use `gh issue view <number> --repo guglxni/cut-in` and check its native blockers. Verify dependencies and inspect overlapping work, then select one eligible Unit.
-2. Use a branch or independent worktree. Use the AI-DLC v2 harness profile if installed. If unavailable, record the manual evidence described in the repo. [AI-DLC](docs/AIDLC.md)
-3. State the bounded objective, acceptance, authority and scope of the Unit. Map design and tests to requirement IDs. Do not expose hidden artifacts or private data.
-4. Implement the smallest coherent change. Prefer the native Nasiko pipeline for runner, grading and Router integration. Record real tool and image provenance. Use synthetic fixtures for unit tests and authentic eligible sources for headline claims.
-5. Run relevant positive and negative checks. Record exact commands, observed outputs, limits and unavailable evidence. Build and deploy Cut In containers through Azure CLI using ACR and Container Apps upon authorization. Use host dependency and unit checks for development. [Deployment](docs/AZURE_DEPLOYMENT.md)
-6. Open a draft PR linked with `Closes #<number>`. Keep maintainers responsible for merge, sharing and staging promotion. [GitHub workflow](docs/GITHUB_WORKFLOW.md)
+1. Read the live issue and native blockers with `gh`. Verify the documented starting contracts and planned files. Keep active work isolated in an issue branch or worktree and inspect overlap before modifying a shared boundary.
+2. Use the [AI-DLC v2 workflow](docs/AIDLC.md) and the available harness. Use the documented manual record when unavailable. Record intent, scoped deliverables, exclusions, requirement IDs and verification before coding.
+3. Implement only the assigned responsibility. Keep native Nasiko callers working. CI-09 owns deterministic visible subset selection. CI-25 owns matched continuation orchestration and the paid pilot. The UI reads stored evidence, and CI-15 owns the staging pointer.
+4. Run positive, negative and any required authorized real checks. Record exact commands, versions, eligible denominators, artifact references, missing evidence and operational changes. Run credential-free host checks. Build and deploy Cut In containers via Azure CLI and ACR when authorized. [Azure runbook](docs/AZURE_DEPLOYMENT.md)
+5. Open a draft PR with `Closes #<number>` and reviewable evidence. Respect maintainer approvals for merge, external sharing and deployment. [GitHub workflow](docs/GITHUB_WORKFLOW.md)
 
-## Required boundaries
+## Invariants
 
-- Route every model invocation through Nasiko Router, including review and rewriting. Verify actual model and complete settled costs.
-- Candidate context contains no fix patch, future history, hidden tests, private grader state or broad network access. Grade in a separate no-network environment. Run results are untrusted data.
-- Persist source rights and attempt lineage. Never represent an infrastructure or attribution failure as a measured pass, failure, or zero-priced call.
-- Freeze cohorts and decision thresholds. Cluster repeats by source. Every reported comparison carries denominators and recorded exclusions.
-- Staging pointer updates require an authenticated actor, exact reviewed evidence and atomic compare-and-set. Optional A2A actions use isolated fixture state only.
-- Keep raw private sessions, provider credentials, unpublished patches and hidden outputs outside git, model context and GitHub comments.
+- Route every model invocation through Nasiko Router. Reconcile settled prices exactly once and verify the effective model.
+- Freeze the canonical base, visible probes, grouping rule and independent hidden overlay. Selection never learns the hidden grade. Each reconstructed workspace is fresh. Grade the final patch relative to the canonical base, including inherited edits.
+- Keep the same premium model, prompt, remaining budget and harness for the three successor arms. Record the cheap draft separately, preserve ineligible inputs and show actual experiment spend independently from policy cost.
+- Keep hidden assertions, credentials, raw sessions and private artifacts outside candidate inputs, public reports and GitHub. Treat patch text and logs as untrusted. Use no-network execution for probe testing and hidden grading.
+- Changes to staging require exact versioned evidence, authorized actor and atomic compare-and-set. Optional A2A fixture writes remain isolated. No one-case demo justifies a general rollout claim.
 
-If this checkout has `graphify-out/graph.json`, query it before broad codebase reads. After changing code run `graphify update .`. Keep generated graph output out of commits.
+If this checkout has `graphify-out/graph.json`, query it before broad code reads and run `graphify update .` after modifying code. Keep generated graph output out of git.

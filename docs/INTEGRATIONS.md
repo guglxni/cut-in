@@ -59,6 +59,12 @@ nasiko eval report <run-id> --format json
 
 [Nasiko pinned source tree](https://github.com/Nasiko-Labs/nasiko/tree/f9ad869d9940d1dd9fbf225612186bcc5df066e9) · [Router attribution contract](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/TOKEN_ATTRIBUTION.md)
 
+## Handoff integration
+
+Start after one priced Python pair and artifact lineage are verified. The pinned runner captures `raw.patch` after a bounded OpenCode batch. Preserve native behavior where no initial patch is provided. Implement reviewed construction of a fresh workdir plus optional canonical starting patch. Capture the complete net output from the base, with the inherited patch included. Validate unsupported paths and scope before a model runs.
+
+Run CI-09's public probes in the authorized batch environment without network. CI-25 starts three separately attributed premium continuations with the same config, prompt and budget. Check actual image and model identity. Apply the same private overlay to all terminal patches from the canonical base. Use native Router charge rows. [Pinned runner capture](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/agent.rs) · [Handoff design](PATCH_HANDOFF.md)
+
 ## Optional text A2A proof
 
 Select a real consented or public text interaction with a verifiable expected outcome. Use the Nasiko workspace's documented A2A route and exact agent/version. Preserve actual trace linkage into Router and tool calls. Replay the input against two candidate revisions with independent text sessions and isolated fixture state. Use server-side identity and Nasiko's supported permission or human approval flow for any protected sandbox write. Grade with independent state and action checks. Publish this report separately from coding results. [A2A protocol](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/A2A_PROTOCOL.md)

@@ -14,7 +14,7 @@ gh issue list --limit 50
 | Need | Read |
 | --- | --- |
 | Pick a Unit | [Agent rules](AGENTS.md), [Unit index](planning/README.md), [AI-DLC](docs/AIDLC.md), [GitHub workflow](docs/GITHUB_WORKFLOW.md) |
-| Build the replay pipeline | [Architecture](architecture.md), [Nasiko checkouts and setup](docs/INTEGRATIONS.md), [Python evaluation](docs/CODING_EVALS.md), [API contract](docs/API_CONTRACT.md) |
+| Build the replay pipeline | [Architecture](architecture.md), [Nasiko checkouts and setup](docs/INTEGRATIONS.md), [Python evaluation](docs/CODING_EVALS.md), [Handoff design](docs/PATCH_HANDOFF.md), [API contract](docs/API_CONTRACT.md) |
 | Trust the comparison | [Requirements](REQUIREMENTS.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), [evaluation math](docs/EVAL_MATH.md), [research](docs/RESEARCH.md) |
 | Prepare to ship | [Design](DESIGN.md), [Azure CLI deployment](docs/AZURE_DEPLOYMENT.md), [operations](docs/OPERATIONS.md), [demo](docs/DEMO.md), [submission](docs/SUBMISSION.md) |
 
