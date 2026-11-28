@@ -96,13 +96,13 @@ def launch_isolated(command, **kwargs):
     return subprocess.run(command, **kwargs)
 
 
-def run_agent(runner, repo, envelope, network, initial_patch="", launch=launch_isolated):
+def run_agent(runner, repo, envelope, network, initial_patch="", launch=launch_isolated, layout=PYTEST):
     """`envelope` = {base, prompt, image, model_config, wall_seconds, max_steps}."""
     if initial_patch:
         # the inherited patch obeys the same policy as any candidate, before an agent sees it
         with tempfile.TemporaryDirectory() as check:
             checkout(repo, envelope["base"], check)
-            if apply_candidate(check, initial_patch, PYTEST):
+            if apply_candidate(check, initial_patch, layout):
                 raise InvalidPatch("initial_patch_edits_tests")
     with tempfile.TemporaryDirectory() as scratch:
         tree, io = Path(scratch) / "tree", Path(scratch) / "io"

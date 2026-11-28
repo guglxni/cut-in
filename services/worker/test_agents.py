@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from services.testing import make_repo
+from services.worker.layouts import NODE
 from services.worker.agents import RUNNERS, compare, docker_command, run_agent, script
 from services.worker.test_grading import patch_from
 from services.worker.workspace import InvalidPatch, checkout
@@ -76,6 +77,9 @@ class EnvelopeTest(unittest.TestCase):
             with self.assertRaises(InvalidPatch):
                 run_agent("aider", repo, envelope, "router-only",
                           patch_from(repo, base, files), launch)
+        with self.assertRaises(InvalidPatch):
+            run_agent("opencode", repo, envelope, "router-only",
+                      patch_from(repo, base, {"package.json": "{}\n"}), launch, layout=NODE)
 
     def test_no_claim_without_observed_model_and_price(self):
         repo, (base,) = make_repo(self, {"a.txt": "one\n"})

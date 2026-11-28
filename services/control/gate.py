@@ -104,6 +104,10 @@ def judge(policy, report):
         return out("insufficient_evidence", mismatched)
 
     cases = report.get("cases") or []
+    if any(not isinstance(case, dict) or not {"case_id", "cluster_id"} <= case.keys()
+           or not all(isinstance(case.get(arm), dict) for arm in ("candidate", "reference"))
+           for case in cases):
+        return out("insufficient_evidence", ["malformed_report"])
     # A verified critical failure blocks even if the rest of the evidence is incomplete.
     if any(case["candidate"].get("critical") for case in cases):
         return out("block", ["critical_regression"])

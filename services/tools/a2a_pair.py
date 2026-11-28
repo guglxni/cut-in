@@ -6,7 +6,6 @@ revision's tool server at this arm's fixture and returns its A2A URL. This repor
 it is never mixed with coding results.
 """
 
-import hashlib
 import json
 import re
 import uuid
@@ -14,12 +13,9 @@ from decimal import Decimal, localcontext
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+from services.common import digest
 from services.tools.fixture import Fixture
 from services.tools.grader import grade
-
-
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
 def send_message(url, text, token=None, timeout=120):
