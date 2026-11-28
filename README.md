@@ -19,9 +19,9 @@ Promotion runs through an <b>AgntID</b>-checked tool.
 </p>
 
 <a href="https://drive.google.com/drive/folders/1G-c3ulF68l9PVMNTALRO_Gddl4csfWfz">
-  <img alt="Demo video: Nasiko Evals with Python tasks, from sessions to the Decision step. Opens the demo folder on Google Drive." src="docs/evidence/native-ui/after-light.png" width="820">
+  <img alt="Animated walkthrough of Nasiko Evals with Cut In: four sessions are ticked, a mixed Python and Rust dataset is built, two models are compared, and the Decision step says there is not enough evidence because no attempt has a router price." src="docs/evidence/native-ui/walkthrough.gif" width="860">
 </a>
-<p><sub>Click the image or the red button to open the demo video (Google Drive). A 17-second silent capture of the same flow is <a href="docs/evidence/native-ui/walkthrough.mp4">in the repository</a>.</sub></p>
+<p><sub>Plays in place: Sessions → Dataset → Compare → Decision, on Nasiko's mock data. <b>Click it, or the red button, for the full demo video with narration (Google Drive).</b> <a href="docs/evidence/native-ui/walkthrough.mp4">MP4 of this clip</a>.</sub></p>
 
 <h4>Built with</h4>
 
@@ -103,6 +103,8 @@ On <your repo> (Python, <T> verified tasks from <S> sessions):
 ## See it
 
 ### Demo video
+
+![Animated walkthrough: Sessions, Dataset, Compare and Decision on Nasiko's mock data](docs/evidence/native-ui/walkthrough.gif)
 
 <a href="https://drive.google.com/drive/folders/1G-c3ulF68l9PVMNTALRO_Gddl4csfWfz"><img alt="Open the demo video on Google Drive" src="https://img.shields.io/badge/Open_the_demo_video_on_Google_Drive-EA4335?style=for-the-badge&logo=googledrive&logoColor=white"></a>
 
