@@ -8,7 +8,7 @@ Cut In is a software-only evaluation project built around [Nasiko](https://githu
 
 ![Flowchart showing a qualified Python repair, a cheap draft, visible subset testing, three premium starts, independent grades and settled Router charges.](docs/diagrams/replay-flow.svg)
 
-A replay starts with real fix history and a frozen pre-fix checkout. Visible probes test whether a patch variant restores the reported behavior while preserving existing behavior. The selector specification allows up to eight variants from three change groups.
+A replay starts with real fix history and a frozen pre-fix checkout. Visible probes test whether a patch variant restores the reported behavior while preserving existing behavior. The worker groups a draft by changed file and tests up to eight subsets in fresh checkouts. It abstains when the probe matrix is incomplete.
 
 Each premium continuation uses the same model, prompt, runner and remaining budget. A separate, offline test suite grades the final patch from the canonical base. Nasiko Router supplies attributable model charges. The report shows the outcome, cost and evidence coverage for each start. A single case demonstrates the mechanism. A frozen, held-out cohort supports a broader staging recommendation.
 
@@ -33,7 +33,7 @@ The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app s
 | Release gate, read-only review and evidence packaging | Controlled reports exercise stage, hold, retry, rollback and refusals. [Code review and acceptance evidence](docs/security-review.md) |
 | Nasiko config and settled-usage verifier | Merged and tested offline. The paid workspace preflight is pending. [CI-07](https://github.com/guglxni/cut-in/pull/47) |
 | Azure staging CI/CD | GitHub Actions builds in ACR and deploys by digest once staging is configured. [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
-| Patch-subset testing and three priced continuations | Planned. [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
+| Patch-subset testing and three priced continuations | The worker has a controlled matrix. A real model checkpoint and measured premium continuations remain pending. [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
 
 [Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md)
 
