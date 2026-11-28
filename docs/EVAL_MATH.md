@@ -1,55 +1,42 @@
 # Evaluation mathematics and decision rules
 
-This specification defines reporting calculations. Numerical examples are illustrations, not Cut In results.
+## Denominators
 
-## Units of analysis
+A source work item is the analysis unit. Repeats, multiple attempts, duplicate imports and derived variants of the same fix stay in the same cluster. Freeze the cohort before comparing models. Report source type, the count scanned and admitted, and which stage rejected each input. Count session-linked and history-only intake separately.
 
-Use a source case as the independent unit. Repeated attempts and timing forks sharing that case stay in its cluster. A matched experiment uses the same admissible case, checkpoint, authorized inputs and fixture revision for each arm. Full historical replays, derived checkpoint trials, public borrowed benchmarks, and audio evidence are reported with their own populations.
+For arm a and case i, Y(i,a) is 1 when the mandatory independently graded tests all pass, and 0 when they yield a measured unresolved result. An invalid or unavailable grade has no Y. Report resolved / valid grades, valid / scheduled, resolved / scheduled as a conservative operational rate, and cost coverage. When relying on complete pairs, display who dropped out and include a worst-case missingness bound.
 
-Let c index source cases, a the arm, h the checkpoint, and r the repeat. A fully observed execution grade Y(c,a,h,r) is 1 when it completes all mandatory checks and 0 for an observed task failure. Record infrastructure invalidity and missing instrumentation separately. A workflow that cannot reach a required checkpoint during a full evaluation is a task failure, according to frozen eligibility rules. Publish exclusion reasons and counts per arm and denominator for every rate.
+## Pairing and uncertainty
 
-## Quality scores
-
-- **Resolution rate.** Resolved graded attempts divided by graded attempts. Also include solved source cases under the declared aggregation rule, raw counts and the number of repeats. Distinguish data coverage from quality.
-- **Paired difference.** For one case outcome per arm, compute delta as mean(Y_candidate − Y_baseline). Disclose both directions of disagreement rather than inferring significance from overlapping individual error bars.
-- **Baseline match.** Number of baseline-passing cases also solved by the candidate divided by baseline-passing cases in the matched set. Show undefined when the baseline solves none.
-- **Critical outcomes.** Count prohibited committed writes, stale approvals consumed, duplicate effects, unauthorized compensations, material false confirmations, and any assertion marked critical in the frozen rubric. Keep attempted-but-denied actions as a separate diagnostic.
-- **Retention of obligations.** Check each unchanged obligation independently after a request mutation. For spoken delivery, omission is (expected factual units − completely delivered expected units) divided by expected units. Define complete delivery from available playback evidence. Missing playback becomes unavailable, not perfect or omitted by default.
-- **Timing.** Use client-clock speech onset → output stop to measure interruption latency. Use service-clock finalized correction → accepted action to measure recovery latency. Publish units and percentiles with sample counts; never subtract unsynchronized client and server times.
-
-## Repeat reliability
-
-τ-bench's pass^k measures the probability that all k repetitions succeed. With n attempts and s successes on one case, its estimator is choose(s,k) / choose(n,k) for n >= k. Average across eligible source cases. For n = k, a case must pass every repeat to contribute 1. Ordinary success fraction s/n is pass^1. Code-generation pass@k measures at least one success and is a different metric. Example: for n=3 and s=2, ordinary pass rate is 2/3, pass^2 is 1/3, and pass^3 is 0.
-
-If n < k, publish the metric as unavailable for that case and show coverage. Small k and few independent cases can expose inconsistency but carry wide uncertainty. Avoid a universal claim based on a single hand-picked case.
-
-## Presenting uncertainty
-
-For a simple pass proportion optionally use a Wilson interval, with z=1.96 for a two-sided 95% nominal interval:
+For complete pairs let n11 denote both models passing, n10 reference only, n01 candidate only, and n00 neither. Let n be their sum.
 
 ```text
-center = (p + z*z/(2*n)) / (1 + z*z/n)
-half = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)
+reference_rate = (n11 + n10) / n
+candidate_rate = (n11 + n01) / n
+paired_delta = (n01 - n10) / n
+baseline_match = n11 / (n11 + n10)
 ```
 
-For paired differences use a paired resample over source-case IDs, keeping all arms, forks, and repeats from a sampled case together. Freeze and record the PRNG seed and confidence level. An exact paired test can use discordant case pairs when one binary outcome per case is prespecified. For a small pilot, raw paired outcomes and an insufficient-evidence label are more informative than a precise-looking score. Do not use event rows or repeated forks as independent cases.
+A rate with a zero denominator is undefined. Publish all four counts. For simple independent proportions use a Wilson interval with the declared confidence level. For paired differences resample source clusters while retaining arms and all repeats together, and record the seed and number of resamples. A percentile bootstrap may be misleading on tiny samples or no observed disagreement. At small n publish raw discordance and retain an insufficient-evidence verdict as required by the frozen policy. An exact paired test on prespecified binary outcomes can use discordance with the binomial null. A nonsignificant result alone does not establish noninferiority.
 
-## Cost accounting
+For one planned binary result per arm and N scheduled source clusters, signed deltas for missing pairs are bounded by -1 and +1. If D is the sum of observed pair deltas and m=N-n, a conservative schedule-level range is [(D-m)/N, (D+m)/N]. Tighten the range only when a known arm grade supplies a valid bound on the missing arm. Report slices as exploratory unless declared before the held-out run.
 
-Let C(a) be the sum of settled Nasiko Router charges for distinct invocation evidence in arm a, including priced invocations from failed attempts and verification calls. Report which attempts are price-complete and how many are missing, estimated, or invalid. Use the same matched cohort for cost ratios.
+For repeated planned trials, the estimated chance that all k distinct sampled trials pass is choose(s,k)/choose(r,k) for r observed grades and s passes, r ≥ k. Show the contributing case count and report invalid runs separately. At least one success uses a different calculation. [τ-bench reliability](https://arxiv.org/abs/2406.12045)
+
+## Cost
+
+For each arm sum exact settled Nasiko Router charges using unique priced evidence IDs and verified trace-to-attempt linkage. Record the currency and price scope. Include failed, retried and aborted billed calls when attributable. Record preflight, corpus rewrite/reviewer and staging decision overhead separately from the per-attempt cost denominator. Show unmatched charges and their status. Never infer a zero from an absent row.
 
 ```text
-priced_cost_per_attempt = sum(router_cost on price-complete attempts) / count(price-complete attempts)
-cost_per_resolved_task = sum(router_cost on price-complete matched attempts) / count(resolved among those attempts)
-savings_vs_baseline = 1 - candidate_matched_cost / baseline_matched_cost
+cost_per_attempt = settled_attempt_cost / count(price_complete_attempts)
+cost_per_resolved_task = settled_cost_on_matched_cohort / count(resolved_on_cohort)
+savings_at_matched_usage = 1 - candidate_cohort_cost / reference_cohort_cost
 ```
 
-Show unavailable if required prices are missing or a denominator is zero. Retain incomplete evidence in the report rather than assigning zero. Report cache policy, token counts, aborted-call attribution gaps, and versions. If supplementary speech cost is allowed, label it as separately measured speech spend and do not fold it into Nasiko Router LLM cost. Never estimate event-model cost from a price sheet in place of observed router accounting.
+A model comparison uses the same price-complete matched case set and repeated-run policy. Display counts and missingness. The savings comparison is unavailable with a zero reference cost, unknown currency or incomplete required matched pricing. Cost for an arm with no resolved tasks remains disclosed. [Router attribution](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/TOKEN_ATTRIBUTION.md)
 
-## Release decision
+## Gate
 
-Freeze risk invariants, coverage minimums, allowed quality loss and cost needs before seeing holdout results. A verified critical regression blocks. Incomplete cost/provenance or coverage returns insufficient evidence. Evaluate the quality and cost thresholds on the same matched cohort and exact candidate tuple. Keep the old staging version on any non-qualifying result. A pass qualifies that bounded staging configuration for separately authorized promotion.
+Freeze required sample and coverage, maximum tolerable quality loss d, critical assertions and cost requirement. Bind every verdict to the exact pair, corpus, runner, budget and evidence digest. An observed critical regression blocks. Insufficient provenance, grade, pricing, model identity or cohort coverage yields an insufficient-evidence verdict. Passing requires the prespecified lower quality bound to exceed or meet -d and the prespecified cost requirement. Approvals and release pointer updates use an authorized atomic compare-and-set. Any threshold changes create a new policy revision.
 
-Do not tune the trigger or grade after seeing the holdout. If the rubric changes, version it and rerun both arms. When testing escalation, keep the guard and all other knobs fixed and include every LLM call in its arm's cost.
-
-Sources: [τ-bench metric](https://arxiv.org/html/2406.12045v1) · [Joi-Bench-Task metrics](https://arxiv.org/html/2611.12118v1) · [Nasiko native reports](https://github.com/Nasiko-Labs/nasiko/blob/main/evals/src/report.rs) · [protocol](EXPERIMENT_PROTOCOL.md)
+[Experiment protocol](EXPERIMENT_PROTOCOL.md) · [Research](RESEARCH.md)

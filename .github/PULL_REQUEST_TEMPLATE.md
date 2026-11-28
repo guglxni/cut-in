@@ -2,25 +2,21 @@
 
 Closes #<issue>
 
-- Unit: CI-XX
-- Requirement IDs:
-- AI-DLC intent / stage evidence:
+- Unit and requirement IDs
+- AI-DLC workflow or manual stage record
+- Design and scope boundary
 
-## Change
-
-Summarize the behavior and scope. Explain any contract, migration, data or authorization differences.
-
-## Verification
+## Evidence
 
 | Command or scenario | Observed result | Redacted evidence |
 | --- | --- | --- |
 | | | |
 
-## Release and review
+## Review
 
-- [ ] Linked issue and acceptance criteria reviewed
-- [ ] Failure and retry behavior checked, where applicable
-- [ ] Private artifacts and model/grader separation verified
-- [ ] Rollback or operational effects documented, where applicable
+- [ ] Scope and open blockers checked
+- [ ] Positive and negative cases exercised
+- [ ] Candidate/hidden-grade access and priced Router evidence reviewed where applicable
+- [ ] Operational effects, staging verdict and rollback recorded where applicable
 
-Unverified items or decision requested:
+Record unverified checks and decisions requested.

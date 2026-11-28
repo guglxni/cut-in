@@ -35,7 +35,15 @@ A CLI-linked GitHub Project is a separate view of the same issue set. Use the [l
 
 ## Backlog maintenance
 
-`python3 scripts/seed_github.py` validates and prints the local plan without mutations. `python3 scripts/seed_github.py --apply` creates missing Units, native dependencies, labels, milestones and the issue index. Existing statuses are preserved. Read existing remote data before retrying. Work from stable Unit IDs and record documented scope changes instead of duplicating a Unit. Do not run this bootstrap against another repository.
+`python3 scripts/seed_github.py` validates requirements and blocker order without mutations. `python3 scripts/seed_github.py --apply` creates missing Units, native dependencies, labels, milestones and the issue index. Preserve existing issue numbers, owners, discussion and status. Read existing remote data before retrying.
+
+For the approved Nasiko scope revision, the maintainer can publish the revised docs and explicitly reconcile the open Units against the reviewed plan ref. This mode updates titles, bodies, planning labels, milestone names and native edges. It keeps custom labels. Use a published Git SHA for stable links while the plan PR is in review.
+
+```bash
+python3 scripts/seed_github.py
+python3 scripts/seed_github.py --apply --reconcile --docs-ref <published-plan-sha>
+python3 scripts/sync_github_board.py --apply
+```
 
 - Human-defined labels: `aidlc:unit`, `priority:p0` through `p2`, and `lane:*`.
 - Milestones reflect delivery phases M1–M5.

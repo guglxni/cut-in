@@ -1,28 +1,8 @@
 # Cut In
 
-Cut In turns real agent work into replay tests. Speak a correction, move it across a tool's commit boundary, and inspect the fresh branches. The application shows the conversation, authorization decisions, mutations, and measured Nasiko Router cost that support a model or agent release decision.
+Cut In extends Nasiko's private evaluation workflow to Python and turns the results into a release decision. Run two priced models on the same real fixes. Inspect the work the cheaper model loses, then use the evidence to stage or block a switch.
 
-This repository currently contains product and engineering plans. Implementation progresses through the linked GitHub Units. Setup and verification commands marked as planned become runnable in the corresponding Unit.
-
-## Start here
-
-| Need | Read |
-| --- | --- |
-| Product scope and judging criteria | [PRD](prd.md), [requirements](REQUIREMENTS.md), [proposal](PROPOSAL.md) |
-| System design and run data | [Architecture](architecture.md), [API and events](docs/API_CONTRACT.md), [design](DESIGN.md) |
-| Dependency checkout and integration | [Upstream repos and setup](docs/INTEGRATIONS.md), [coding evals](docs/CODING_EVALS.md), [operations](docs/OPERATIONS.md) |
-| Research and rigorous measurement | [Research](docs/RESEARCH.md), [evaluation math](docs/EVAL_MATH.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md) |
-| Pick up work or open a PR | [Plan](PLAN.md), [AGENTS.md](AGENTS.md), [AI-DLC](docs/AIDLC.md), [GitHub workflow](docs/GITHUB_WORKFLOW.md) |
-| Prepare the demo or submission | [Demo](docs/DEMO.md), [submission](docs/SUBMISSION.md) |
-
-## GitHub
-
-- [Repository](https://github.com/guglxni/cut-in)
-- [Issues](https://github.com/guglxni/cut-in/issues)
-- [Repository-linked delivery board](https://github.com/users/guglxni/projects/3/views/1)
-- [Issue index and dependency map](planning/README.md)
-
-Clone with GitHub CLI:
+The planned Talk-N-Ops submission is a real pytest replay, a priced comparison, and a functional staging gate. Start with the [PRD](prd.md) and [delivery plan](PLAN.md). The [issue board](https://github.com/users/guglxni/projects/3/views/1) tracks implementation.
 
 ```bash
 gh auth status
@@ -31,4 +11,11 @@ cd cut-in
 gh issue list --limit 50
 ```
 
-The repo is private. Use consented or public artifacts for anything that may later be shared. Keep raw sessions, secrets, hidden graders and provider credentials outside git. This is a self-hosted/replay-first plan. The demo and eval targets are isolated fixtures, never real production tools.
+| Need | Read |
+| --- | --- |
+| Pick a Unit | [Agent rules](AGENTS.md), [Unit index](planning/README.md), [AI-DLC](docs/AIDLC.md), [GitHub workflow](docs/GITHUB_WORKFLOW.md) |
+| Build the replay pipeline | [Architecture](architecture.md), [Nasiko checkouts and setup](docs/INTEGRATIONS.md), [Python evaluation](docs/CODING_EVALS.md), [API contract](docs/API_CONTRACT.md) |
+| Trust the comparison | [Requirements](REQUIREMENTS.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), [evaluation math](docs/EVAL_MATH.md), [research](docs/RESEARCH.md) |
+| Prepare to ship | [Design](DESIGN.md), [Azure CLI deployment](docs/AZURE_DEPLOYMENT.md), [operations](docs/OPERATIONS.md), [demo](docs/DEMO.md), [submission](docs/SUBMISSION.md) |
+
+This repo is private. Follow the linked Unit before running commands that require pending code. Keep credentials, private sessions and hidden tests outside git. Use an approved Nasiko workspace for real runs and Azure CLI for Cut In container deployment.

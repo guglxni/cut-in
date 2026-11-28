@@ -1,28 +1,9 @@
 # Cut In proposal
 
-## Problem and contribution
+A model comparison looks safe at the aggregate until you click through to the tasks it loses. Cut In tests a cheaper coding model on repairs from the team's own Python repository, then attaches that evidence to a staging decision.
 
-A transcript can say a voice agent handled a correction well while a pending write commits the old request. A final-state test can also miss a transient wrong write or a misleading confirmation. Cut In gives operators an inspectable replay across a consequential boundary and turns the outcome into evidence for model and code releases.
+Nasiko already provides session harvest, task screening, repeated test gating, sandboxed OpenCode replay and authoritative Router accounting. Extend its evaluator to recognize a specific pytest layout and qualify the real fix/test split. Use Cut In to show how admissions decrease across the funnel, where candidate outcomes differ, what each attempt costs, and which evidence blocks or permits a switch.
 
-The test is grounded in real work. The user adds a derivative spoken correction at a recorded checkpoint; the application stages an independent continuation and grades action history, final state, authorization and playback. Cheap and premium models compare end to end through Nasiko. A subsequent cost experiment evaluates a policy that uses the premium model selectively at revised writes.
+The demonstration starts on a source commit and ends with the model config still held or explicitly changed in staging. Clicking a task family exposes the losses concealed by an average and links the decision to recorded grading and price evidence. Score candidates from isolated hidden tests and count infrastructure failures separately. An actual disagreement is an earned finding. A controlled rejection example is explicitly labeled.
 
-## Why this fits
-
-Talk-N-Ops gives the highest weight to reach, trustworthy results and real data. The workflow brings deployed conversational agents into Nasiko's eval scope. Reviewable provenance, deterministic assertions and router receipts back the result. Native Codex, pytest and second-harness adapters expand reach when their observed results are ready.
-
-AgntID's real-world use case category fits one meaningful boundary. A valid call can write the current proposal. A stale or out-of-scope proposal is rejected in the sandbox. A real audit event explains the authorization outcome and a state log proves what happened. Both presentations use the same product and authorized fixture infrastructure.
-
-## Alternatives
-
-| Option | Strength | What Cut In needs |
-| --- | --- | --- |
-| Plain model leaderboard | Fast to demonstrate | No action-time correctness or state recovery evaluation |
-| Voice application with no eval layer | Visually clear | No controlled comparison or historical task evidence |
-| Reuse the full research harness | Lots of coverage | Event-day integration depends on provider, licensing, and counterfactual adapters |
-| Stage before/after replay and share grading | One judge interaction yields a meaningful test | Requires explicit state checkpoints and protected writes |
-
-The design uses the last path. Research adaptation and exact limitations are in [docs/RESEARCH.md](docs/RESEARCH.md). See [architecture](architecture.md) and the [experiment protocol](docs/EXPERIMENT_PROTOCOL.md).
-
-## Demo outcome
-
-A judge's recorded correction can move across Commit. Both branches may end in the same state. The ordered writes and playback show whether the path was correct. A staging release gate links to the exact evidence behind a rollout block, a qualified candidate, or insufficient evidence.
+This direction expands reach to pytest teams, preserves Nasiko's scoring boundary, and uses an exact evidence package for the organizer's deployment-gate bonus. Additional session sources, runners, language support and deployed text A2A evaluations are subsequent slices in [the plan](PLAN.md).

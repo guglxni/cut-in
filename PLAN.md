@@ -1,35 +1,26 @@
-# Full implementation plan
+# Cut In delivery plan
 
-[Live issue index](planning/README.md) · [Unit source](planning/units.json) · [Requirements](REQUIREMENTS.md)
+## Order of work
 
-The milestone gates below decide readiness. The GitHub dependency graph defines implementation order. P0 is the event vertical slice, P1 expands the product, and P2 packages or upstreams verified work. Architecture decisions and new requirements belong in PRs or Units.
+| Milestone | Outcome | Completion evidence |
+| --- | --- | --- |
+| M1 Foundation and source admission | Bootstrap, contracts, evidence persistence, provenance and grading seam. Optional fixture work can proceed under its own dependencies. | Clean setup, schema rejection cases and a reviewed source record |
+| M2 Python and priced native replay | Approved Nasiko workspace, native baseline, Python adapter and paired replay. Optional import and classification work follows the same envelope. | Repeated gate logs, real Python pair, Router ledger and failed case causes |
+| M3 Decision report and submission | Browser evidence, precise release gate and runnable judge flow. Text A2A adapter work stays independent. | Completed pair report, applied/blocked gate evidence and submission artifacts |
+| M4 Reach extensions | Extra session ingest, yield, runner comparison, optional text A2A corpus and second language adapter. | Measured coverage and audited adaptations |
+| M5 Experiments and operations | Repeated measurement, held-out routing, reproducible hosting and focused upstream contribution. | Frozen reports, recovery verification and reviewed contribution path |
 
-| Gate | Units | Start condition | Exit evidence |
-| --- | --- | --- | --- |
-| M1 Foundation | CI-01–CI-06 | Toolchain available | Reproducible checkout, schemas, independent fixture state, one authentic admitted case, checker positive/negative controls |
-| M2 Voice and replay | CI-07–CI-11 | Relevant M1 units | Two priced A2A configurations, actual fresh continuations with independent fixture state, recorded interruption and accessible timeline |
-| M3 Authorization, release and demo | CI-12–CI-16 | Replay and checks available | Real AgntID decision, approval/compensation, linked report, status-changing staging gate, evidence pack |
-| M4 Native eval expansion | CI-17–CI-23 | Base Nasiko replay and genuine commit or session evidence | Python gate, Codex source and audited yield, matched OpenCode/Aider results, hosted call importer |
-| M5 Research and operation | CI-24–CI-28 | Valid baseline runs | Reliability, cost escalation, controlled audio, staging operations, verified upstream/report package |
+Follow the native dependencies in the [Unit index](planning/README.md). IDs remain stable across revised titles. The core order is CI-01, CI-02, then a coordinated pass through CI-05, CI-06, CI-07 and CI-17. CI-18 qualifies Python. CI-08 runs the paired Python job, CI-10 attributes failures, CI-14 exposes evidence, CI-15 evaluates a staging switch, and CI-16 records it. CI-11 owns the interactive report. CI-03 provides durable state for CI-15. Prioritize passing this chain before starting reach extensions.
 
-## Work sequence
+## Demo timebox
 
-1. Launch the first router-priced two-arm smoke as soon as the minimal agent exists. It can run while the runner and voice controls are implemented.
-2. Build exactly one replayable action domain first. Implement the correct before/after state transitions and tests before animating the comparison. Freeze a real case in parallel with the public synthetic demo fixture.
-3. Implement AgntID for one fixture write and the Nasiko approval contract. Confirm exact API configuration against the event environment. Treatment of optional provider-backed intent evaluation is gated by the Nasiko router rule.
-4. Compose voice, A2A, fixture replay, grading and evidence into one end-to-end run. Capture reproduction instructions, real numbers and a blocked staging release. Keep both organizer's submission storyboards in [DEMO.md](docs/DEMO.md).
-5. Start native coding replay after proving one real baseline task. The language adapter, session importer and second harness can be separate PRs after that common baseline. Couple a voice incident to a code task only when source evidence links them.
-6. Run repeat reliability and selective escalation on frozen matched sets. Add richer ElevenLabs audio studies, versioning and ingestion as measurable surfaces. Refresh runbook and upstream PRs last.
+1. Confirm two priced Nasiko configurations and one genuine Python source record. Debug infrastructure early and preserve the exact run artifacts.
+2. Finish the negative and positive grading controls, then execute both models on the same initially qualified cases. Reserve enough time for additional cases and settled Router records.
+3. Capture inputs, funnel and case failures with their actual sample sizes. Report insufficient evidence where applicable. Demonstrate a blocked staging change using an observed case or a labeled negative control.
+4. Produce the required one-pager and video. Seek an upstream PR for the reusable adapter when the full local proof passes. [Demo](docs/DEMO.md) · [Submission](docs/SUBMISSION.md)
 
-## Ownership and gates
+## Scope decision
 
-- One agent or human owns a Unit at a time. Different Units can proceed when all dependencies are satisfied and their file boundaries are coordinated. Shared contracts, migrations and runtime gateways get explicit coordination.
-- Start with CI-01. Read [AGENTS.md](AGENTS.md), use [AI-DLC v2](docs/AIDLC.md), and open draft PRs with issue and requirement links.
-- Unit completion requires observed verification, not a description of future tests. A maintained report lists uncovered milestones and unavailable evidence.
-- Do not mark a Unit Done by editing status alone. Merge after maintainer review and successful relevant checks. GitHub's closing keywords close the Unit when the PR lands.
+The source of truth is the supplied Talk-N-Ops document. Python replay and the release decision are the submission path. Text A2A, additional sources/runners/languages and research are separate evidence tracks. Existing draft fixture work can support the optional text A2A direction. It is outside the Python critical path.
 
-## Scope cut decisions
-
-When time runs short, preserve the full M1–M3 evidence path before broadening supported domains. For M4, claim individual directions only after their measured acceptance tests. For M5, an exploratory result should keep its small cohort and uncertainty visible. Keep public submission assets and private real-work evidence separate.
-
-[Repository workflow](docs/GITHUB_WORKFLOW.md) · [Submission](docs/SUBMISSION.md)
+[Agent rules](AGENTS.md) · [AI-DLC](docs/AIDLC.md) · [GitHub workflow](docs/GITHUB_WORKFLOW.md)

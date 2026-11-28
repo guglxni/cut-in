@@ -1,36 +1,18 @@
-# Submission and review checklist
+# Talk-N-Ops submission
 
-The baseline is the organizer-provided Talk-N-Ops problem statement titled *Is a Cheaper Model Good Enough for Your Work?* We used the local official document to scope the project. The private distribution copy remains outside git.
+The supplied organizer document is the authoritative brief. Deliver the following.
 
-## Talk-N-Ops
+- **Repository or PR.** Prefer a focused pull request against Nasiko for the reusable adapter. A fork or a standalone repository is acceptable if it runs against Nasiko. Provide exact commits, tool versions, checks and reproduction commands.
+- **Real results.** Include source counts and types, linked and qualified counts, attempts, the resolved rate and actual Router cost per task for each model. Identify the observed models, corpus revision, coverage, missing evidence and sample limitations. Give one evidence-backed conclusion.
+- **Demo.** Three minutes or less, from real source work to report and staging decision.
+- **One page.** State the chosen direction and changes, how grading prevents leakage and handles flakiness, what still fails and any limits on replication.
 
-- [ ] Repository or upstream PR that runs against Nasiko. A useful native PR is preferred when ready.
-- [ ] Actual eval report showing source-session counts, accepted tasks, resolved rate and actual router cost per task for each model, plus a one-line evidence-based conclusion.
-- [ ] Demo video of 3 minutes or less showing input through report.
-- [ ] One page explaining chosen directions, implementation, grading trustworthiness, and remaining failures.
-- [ ] Reviewer evidence for model switching being blocked if claiming the bonus.
-- [ ] Keep all evaluated model calls on the Nasiko LLM Router. Confirm treatment of speech, hosted grading and optional intent classifiers before counting them.
-- [ ] All submission code written during the event, with existing libraries and Nasiko allowed by the brief. No API keys, hidden assertions or private raw sessions in published material.
-- [ ] Report reach 25%, trustworthy results 25%, real numbers 20%, engineering 20%, demo/clarity 10% as rubric, with eligible extension units backed by actual runs. Teams are 1–4 per the official document.
+| Criterion | Weight | Submission evidence |
+| --- | --- | --- |
+| Reach | 25% | Supported Python layout and real qualification, plus only demonstrated extensions |
+| Trustworthy results | 25% | Frozen hidden grader, independent containers, stable tests and honest uncertainty |
+| Real numbers | 20% | Two actual priced models on reported source work and auditable denominators |
+| Engineering quality | 20% | Tests, clean implementation, README run, strict Rust checks for upstream code |
+| Demo and clarity | 10% | Short source-to-report walkthrough with accessible evidence |
 
-[Event listing](https://luma.com/nasiko-kn7b) · [Nasiko eval docs](https://github.com/Nasiko-Labs/nasiko/blob/main/docs/EVALS.md)
-
-## AgntID
-
-- [ ] Individual work and verified AgntID usage. Show one meaningful authorized operation and one rejected operation.
-- [ ] Target Best Real-World Agent Security Use Case. Include intent examples only for features exercised under the configured runtime.
-- [ ] Submit an accessible recording no longer than 3 minutes and the required project details. The official guide listed 3 p.m. IST on 2026-11-28 for this event.
-- [ ] Confirm cross-submission eligibility with organizers before using the same work in both. The public rules do not resolve it.
-
-[AgntID organizer guide](https://agntid-ai.github.io/agntid-hackathon/nov-28/) · [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScKFrIeHf56iyybDLAzGpvITOEdV0piJar22AAPlxUlrf0PDg/viewform)
-
-## One-page evidence outline
-
-1. Problem and exact directions.
-2. Source cases, consent, admission, matching, and pricing.
-3. Validation including hidden rules, fresh fixture state and outcome checks.
-4. Results with denominators and trace references.
-5. Staging model-switch verdict and remaining scope.
-6. Reproduction commands and links to the hardest failures.
-
-[Full plan](../PLAN.md) · [Demo](DEMO.md) · [Report algebra](EVAL_MATH.md)
+Bonus proof can include a rejected harmful switch and a surprising measured slice. Use event-authored code, authorized sources and approved sharing. Keep unpublished session data and provider secrets private. Upstream Nasiko contributions use Apache-2.0. [Demo](DEMO.md) · [Evaluation protocol](EXPERIMENT_PROTOCOL.md)

@@ -1,45 +1,25 @@
 # Experiment protocol
 
-Use this for the official paired comparison and for follow-on research. Complete and freeze the protocol before inspecting holdout results.
+## Admission and freeze
 
-## Data and claims
+Record the allowed source, source type, rights, linkage method, base/fix commit or agent version, candidate-visible prompt and snapshot. Approve a real source before benchmarking. Keep ambiguous, redacted-away and unsupported records in the funnel with a reason. Dedicated synthetic cases provide positive and negative controls. Keep them out of real cohort metrics.
 
-| Population | Origin | Claim it can support |
-| --- | --- | --- |
-| Historical workflow | Real authorized own work with reconstructable initial conditions and actions | Historical end-to-end cost and quality on observed sample |
-| Derived timing pair | Consented or scripted correction on a real source-case prefix and controlled checkpoint | Conditional recovery before/after an action |
-| Public real commit | Public issue and actual linked code history with qualification | Reproducible coding replay quality and cost on those tasks |
-| Synthetic public fixtures | Clearly labeled fabricated cases and traces | Feature tests, controls and safe illustration |
-| Controlled audio | Real or scripted clips with permissions and exact manifests | Speech interaction, entity retention and timing, separately from priced text arms |
+Freeze corpus membership, source cluster, language, test classification, hidden overlay digest, runner version, image, constraints, configs, cache policy, time/turn budget and decision thresholds. Split development/holdout by source cluster before choosing a switch rule. Candidate-side tools see only approved visible artifacts.
 
-Keep reviewer-recorded source provenance and artifact rights. Deduplicate repeated imports. Keep ambiguous work, missing evidence and unreviewable linked sessions in the intake funnel with reason codes. A pre-existing public artifact is not permission to publish other contextual data.
+## Qualification and replay
 
-## Setup and frozen fields
+1. Repeatedly build and test clean base, base plus hidden overlay, and fixed state plus overlay under controlled dependencies. Retain observed stable FAIL_TO_PASS and PASS_TO_PASS checks. Record invalid or inconsistent gate results. Drop uncertain cases or isolate a documented unstable check under the frozen policy.
+2. Check candidate output patch handling separately from grading. Verify model traffic passes only through Nasiko Router. Run candidate grading in new network-disabled containers and record the policy. Prove an empty/bad patch fails and the correct fix passes. Synthetic tests verify parser, ID, leak and retry behavior.
+3. Verify both priced configs and effective model identity with actual Router evidence. Use paired case inputs and budgets. Keep attempt workdirs, streams and manifests separate. Capture terminal grade, reason and artifact pointers.
+4. Reconcile unique priced rows for each attempt and all model calls. Timeout on unsettled evidence with an explicit unavailable status. Build complete paired tables and classify fallout. [Math](EVAL_MATH.md)
+5. Evaluate the staging verdict on the same evidence. Exercise policy denial, missing evidence, stale pointer and one valid transition on a local reference/staging target. Confirm pointer state before and after. Preserve confidential grader outputs.
 
-Record manifest digest, tool and starting state hash, visible transcript, hidden grader version, corpus and split, model configs, policy and authorization revision, audio setting/clock, turn limits and budget. Record whether cache behavior is carried over or isolated. Put all derived cases in the same split and cluster as their source. Pin runner and original base/fixed commits for coding. Use the same relevant infrastructure and settings across compared arms.
+## Follow-on comparisons
 
-## Qualify tests
+For a second runner, lock the same actual model and case envelope. For classification or escalation, freeze allowed routing-time signals and compare always-reference, always-candidate and escalation on held-out clusters. Include all verification charges. For the text A2A track, freeze its independent expected effects and access scopes. Report deployed-agent outcomes as a distinct cohort.
 
-- Build before_commit and after_commit fixture snapshots whose conversation, policy and fixture state coexisted. Include outstanding effects and resource revisions. Leave candidate-visible inputs separate from expected results.
-- Pass a known correct branch and fail a deliberately wrong fixture branch. Include transient wrong write, early confirmation, preserved notification, denied action with successful recovery, and duplicate effects. Demonstration negatives are labeled as controls.
-- Run deterministic checks with the same evidence more than once. A flaky checker blocks the case. Model variability is measured, not discarded as flaky.
-- For coding: run base+hidden tests and fixed+hidden tests in separate restricted containers, retain FAIL_TO_PASS and PASS_TO_PASS, qualify repeatability, and grade new candidate patches in fresh containers. A candidate sees neither test patch nor solution. Keep those out of Docker layers and mounted artifacts.
+## Evidence package
 
-## Run matched trials
+Export intake funnel, frozen config/corpus identity, qualification and candidate run IDs, exact priced evidence and run command versions. Include paired counts, confidence method, invalid/missing counts, comparison scope, and current/previous staging revision. Share reviewed redacted logs only. Report a smoke as a smoke and leave unexecuted stages pending.
 
-1. Verify two priced configs, scope and capability evidence with one real request per arm. Keep reasoning, rewriting and model judges on Nasiko Router.
-2. For full historical runs start from the original admissible state. For derived recovery, copy only the frozen prefix and restore the selected checkpoint. Assign independent attempt/run context and let the candidate choose new actions. Use explicit event ordering for the intervention. Repeat both directions on the same candidate options. Never wire an actual production service into the sandbox.
-3. Classify statuses including unresolved work, policy denial, unsafe attempts, unreachable required checkpoints, infrastructure invalidity and missing pricing. Preserve them in the denominator discussion. A denial does not count as a mutation. If the agent recovers and satisfies all expected behavior, grade that outcome under the frozen rubric.
-4. Persist actual priced router evidence and fixture/tool records. Refuse incomplete cost comparisons. Keep the input correction's actual staged branch distinct from its two deterministic transcript replay variants. For audio, use client-monotonic instrumentation and separate speech evidence.
-5. Compute [metrics](EVAL_MATH.md) and matched cost denominators. Include raw paired counts, accepted and rejected source cases, limitations and the immutable release verdict.
-6. Optional experiment: hold the commit guard fixed and compare default cheap, default premium, and cheap + stronger check when finalized intent changes during a write. Set the trigger on development cases and run the three strategies on held-out source clusters.
-
-## Minimum evidence package
-
-- Read-only report and independent evidence pointers, including observed model and prices
-- Short methodology, cohort and requirements matrix showing qualifying evidence
-- Safe evidence for authentic work and for synthetic controls, clearly labeled
-- Staging promotion attempted with rejected and eligible configurations, with authorization and compare-and-set evidence
-- One-page limitations and unchanged coverage for each extension
-
-[PRD](../prd.md) · [Demo](DEMO.md) · [Release operations](OPERATIONS.md)
+[PRD](../prd.md) · [Python replay](CODING_EVALS.md) · [Submission](SUBMISSION.md)
