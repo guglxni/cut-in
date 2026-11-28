@@ -1,0 +1,194 @@
+"""Seed the Cut In repository's native backlog. Re-runs preserve existing issue status."""
+
+import argparse
+import json
+import re
+import subprocess
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = "guglxni/cut-in"
+VERSION = "2026-03-10"
+MILESTONES = {
+    "M1": "M1 Foundation and authentic case",
+    "M2": "M2 Voice, checkpoints and priced replay",
+    "M3": "M3 Policy, release gate and demo",
+    "M4": "M4 Native coding and additional sources",
+    "M5": "M5 Research and operations",
+}
+TITLE_ID = re.compile(r"^\[(CI-\d+)\]")
+PAGES = "?per_page=100&state=all"
+
+
+def api(path, *, method=None, data=None, paginate=False):
+    command = ["gh", "api", "-H", f"X-GitHub-Api-Version: {VERSION}", f"repos/{REPO}/{path}"]
+    if method:
+        command += ["--method", method]
+    if paginate:
+        command += ["--paginate", "--slurp"]
+    if data is not None:
+        command += ["--input", "-"]
+    result = subprocess.run(
+        command,
+        input=json.dumps(data) if data is not None else None,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode:
+        raise RuntimeError(f"{' '.join(command)}\n{result.stderr.strip()}")
+    value = json.loads(result.stdout) if result.stdout.strip() else None
+    if paginate:
+        return [item for page in value for item in page]
+    return value
+
+
+def load_units():
+    units = json.loads((ROOT / "planning/units.json").read_text())
+    seen = set()
+    for unit in units:
+        if unit["id"] in seen or set(unit["blocked_by"]) - seen:
+            raise ValueError(f"Invalid topological order at {unit['id']}")
+        if unit["milestone"] not in MILESTONES:
+            raise ValueError(f"Invalid milestone at {unit['id']}")
+        seen.add(unit["id"])
+    return units
+
+
+def ensure_labels(units):
+    colors = {
+        "aidlc:unit": ("7057ff", "AI-DLC implementation Unit"),
+        "priority:p0": ("b60205", "Vertical-slice priority"),
+        "priority:p1": ("d4c5f9", "Full-product follow-up"),
+        "priority:p2": ("c5def5", "Upstream and publication"),
+    }
+    for lane in sorted({unit["lane"] for unit in units}):
+        colors[f"lane:{lane}"] = ("1d76db", f"Cut In {lane} work")
+    existing = {item["name"] for item in api("labels?per_page=100", paginate=True)}
+    for name, (color, description) in colors.items():
+        if name not in existing:
+            api("labels", method="POST", data={"name": name, "color": color, "description": description})
+
+
+def ensure_milestones():
+    existing = {item["title"]: item["number"] for item in api("milestones" + PAGES, paginate=True)}
+    for title in MILESTONES.values():
+        if title not in existing:
+            existing[title] = api("milestones", method="POST", data={"title": title})["number"]
+    return {key: existing[title] for key, title in MILESTONES.items()}
+
+
+def issue_body(unit, issues):
+    requirements = ", ".join(unit["requirements"])
+    dependencies = ", ".join(f"#{issues[key]['number']} ({key})" for key in unit["blocked_by"])
+    return f"""## Intent
+
+{unit['intent']}
+
+- **Milestone:** {MILESTONES[unit['milestone']]}
+- **Traceability:** {requirements} in [REQUIREMENTS.md](https://github.com/{REPO}/blob/main/REQUIREMENTS.md)
+- **Blocked by:** {dependencies or "None"}
+
+## Acceptance criteria
+
+- [ ] {unit['acceptance']}
+- [ ] The PR maps the change to the requirements above and reports verification, limitations and evidence that can be safely shared.
+
+## Verification
+
+{unit['verification']}
+
+## AI-DLC execution
+
+1. Initialization and inception: check blockers and repo context, write the bounded objective, scope, non-goals and acceptance evidence.
+2. Construction: record the functional design and relevant nonfunctional constraints, then implement the smallest scoped change. Run the offline tests and the named integration checks.
+3. Operation: attach redacted evidence, update docs or rollback notes affected by the change, and open a draft PR with `Closes #<this issue>`. Send for review when checks pass. Maintainers make merge and promotion decisions.
+
+See [AI-DLC workflow](https://github.com/{REPO}/blob/main/docs/AIDLC.md) and [system architecture](https://github.com/{REPO}/blob/main/architecture.md).
+"""
+
+
+def existing_issues():
+    issues = {}
+    for issue in api("issues" + PAGES, paginate=True):
+        unit_id = TITLE_ID.match(issue["title"])
+        if "pull_request" in issue or unit_id is None:
+            continue
+        key = unit_id.group(1)
+        if key in issues:
+            raise RuntimeError(f"Duplicate issue for {key}; resolve it before seeding")
+        issues[key] = issue
+    return issues
+
+
+def seed(units):
+    api("planning-statuses")
+    ensure_labels(units)
+    milestones = ensure_milestones()
+    issues = existing_issues()
+    for unit in units:
+        key = unit["id"]
+        if key not in issues:
+            issues[key] = api(
+                "issues",
+                method="POST",
+                data={
+                    "title": f"[{key}] {unit['title']}",
+                    "body": issue_body(unit, issues),
+                    "labels": ["aidlc:unit", f"lane:{unit['lane']}", f"priority:{unit['priority'].lower()}"],
+                    "milestone": milestones[unit["milestone"]],
+                    "status": "Backlog" if unit["blocked_by"] else "Todo",
+                },
+            )
+        print(f"{key} {issues[key]['html_url']}", flush=True)
+
+    for unit in units:
+        if not unit["blocked_by"]:
+            continue
+        number = issues[unit["id"]]["number"]
+        endpoint = f"issues/{number}/dependencies/blocked_by"
+        current = {issue["id"] for issue in api(f"{endpoint}?per_page=100", paginate=True)}
+        for blocker in unit["blocked_by"]:
+            database_id = issues[blocker]["id"]
+            if database_id not in current:
+                api(endpoint, method="POST", data={"issue_id": database_id})
+
+    index = [
+        "# GitHub Unit index",
+        "",
+        "[Live issues](https://github.com/guglxni/cut-in/issues) · [Plan](../PLAN.md) · [AI-DLC](../docs/AIDLC.md)",
+        "",
+        "This index records stable requirement, milestone and issue links. Read live issue status on GitHub.",
+        "",
+        "| Unit | Milestone | Priority | Issue | Blocked by |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for unit in units:
+        issue = issues[unit["id"]]
+        title = unit["title"]
+        dependencies = ", ".join(
+            f"[{key}]({issues[key]['html_url']})" for key in unit["blocked_by"]
+        ) or "–"
+        index.append(
+            f"| {unit['id']} | {unit['milestone']} | {unit['priority']} | "
+            f"[#{issue['number']} {title}]({issue['html_url']}) | {dependencies} |"
+        )
+    (ROOT / "planning/README.md").write_text("\n".join(index) + "\n")
+    print(f"Verified issue identities and populated dependency edges for {len(units)} Units", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--apply", action="store_true", help="write to the Cut In GitHub repository")
+    args = parser.parse_args()
+    units = load_units()
+    if args.apply:
+        seed(units)
+    else:
+        for unit in units:
+            print(unit["id"], unit["milestone"], unit["title"])
+
+
+if __name__ == "__main__":
+    main()
