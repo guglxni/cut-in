@@ -14,13 +14,25 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
       - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
-      - run: cargo clippy -p nasiko-evals -p nasiko-server -p nasiko --all-targets -- -D warnings
+      - run: cargo clippy -p nasiko-evals --all-targets -- -D warnings
+      # Upstream f9ad869 already warns under a current toolchain (deprecated sentry API,
+      # duplicated attribute), so the server and CLI fail only on warnings in files this PR changes.
+      - name: Clippy on server and CLI, scoped to changed files
+        run: |
+          git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF"
+          changed=$(git diff --name-only FETCH_HEAD...HEAD -- server cli || git diff --name-only FETCH_HEAD HEAD -- server cli)
+          cargo clippy -p nasiko-server -p nasiko --all-targets --message-format=short 2>&1 | tee clippy.txt
+          for file in $changed; do
+            if grep -E "^$file:[0-9]+:[0-9]+: (warning|error)" clippy.txt; then exit 1; fi
+          done
       - run: cargo test -p nasiko-evals
       - run: cargo test -p nasiko-server --lib evals
       - run: cargo test -p nasiko --lib eval
@@ -34,6 +46,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ui/package.json
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: 24
