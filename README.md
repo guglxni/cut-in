@@ -4,11 +4,11 @@
 
 ### Is a cheaper model good enough for *your* work?
 
-Our answer to the **Talk-N-Ops AI Buildathon** problem statement: Nasiko's replay evals now work on **Python** repositories, report **which model is good enough with honest error bars**, and **block a model switch that would make results worse**, using the router's own cost.
+Cut In extends Nasiko’s replay evals to Python. It compares two models on a team’s own tasks, reports uncertainty and settled Router costs, and gates a switch. The release-review fixture uses the AgntID SDK.
 
 <p>
   <a href="https://github.com/Nasiko-Labs/nasiko"><img alt="Built on Nasiko" src="https://img.shields.io/badge/Built_on_Nasiko-111827?style=for-the-badge"></a>
-  <a href="docs/AGNTID_NASIKO_GATEWAY.md"><img alt="Guarded by AgntID" src="https://img.shields.io/badge/Guarded_by_AgntID-6d28d9?style=for-the-badge"></a>
+  <a href="docs/AGNTID_NASIKO_GATEWAY.md"><img alt="AgntID SDK" src="https://img.shields.io/badge/AgntID_SDK-6d28d9?style=for-the-badge"></a>
   <a href="docs/SUBMISSION.md"><img alt="Talk-N-Ops Buildathon" src="https://img.shields.io/badge/Talk--N--Ops_Buildathon-ea580c?style=for-the-badge"></a>
 </p>
 
@@ -28,13 +28,15 @@ Our answer to the **Talk-N-Ops AI Buildathon** problem statement: Nasiko's repla
 </p>
 
 <p>
-  <a href="#-see-it"><img alt="▶ See it" src="https://img.shields.io/badge/%E2%96%B6_See_it-0b7285?style=for-the-badge"></a>
-  <a href="#-ui-components"><img alt="🧩 UI components" src="https://img.shields.io/badge/%F0%9F%A7%A9_UI_components-2f9e44?style=for-the-badge"></a>
-  <a href="#%EF%B8%8F-how-it-works"><img alt="⚙️ How it works" src="https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_How_it_works-5f3dc4?style=for-the-badge"></a>
-  <a href="#-run-it-locally"><img alt="🚀 Run it" src="https://img.shields.io/badge/%F0%9F%9A%80_Run_it-c2255c?style=for-the-badge"></a>
+  <a href="#see-it"><img alt="▶ See it" src="https://img.shields.io/badge/%E2%96%B6_See_it-0b7285?style=for-the-badge"></a>
+  <a href="#ui-components"><img alt="🧩 UI components" src="https://img.shields.io/badge/%F0%9F%A7%A9_UI_components-2f9e44?style=for-the-badge"></a>
+  <a href="#how-it-works"><img alt="⚙️ How it works" src="https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_How_it_works-5f3dc4?style=for-the-badge"></a>
+  <a href="#run-it-locally"><img alt="🚀 Run it" src="https://img.shields.io/badge/%F0%9F%9A%80_Run_it-c2255c?style=for-the-badge"></a>
 </p>
 
 </div>
+
+<a name="problem-fit"></a>
 
 ## 🎯 The problem, and how Cut In solves it
 
@@ -51,37 +53,39 @@ On <your repo> (Python, <T> verified tasks from <S> sessions):
 
 | The brief asks for | What Cut In does | Where |
 | --- | --- | --- |
-| **Direction 1: more languages.** *"Detect build and test commands for Python (pytest)… and separate test files from the fix, so repositories in those languages can become datasets."* | Detects one well-defined Python shape (`pyproject.toml` or `setup.py`, `tests/`, and a uv, Poetry or pip lock) and picks the interpreter. Splits tests from the fix with the repository's own rules, scopes each run to the task's test modules, and reads pytest results exactly as SWE-bench does. | `evals/src/spec.rs`, `testlog.rs`, `harvest.rs`, `server/src/evals/build.rs` · [#54](https://github.com/guglxni/cut-in/issues/54) [#55](https://github.com/guglxni/cut-in/issues/55) [#56](https://github.com/guglxni/cut-in/issues/56) |
+| **Direction 1: more languages.** *"Detect build and test commands for Python (pytest)… and separate test files from the fix, so repositories in those languages can become datasets."* | Detects one well-defined Python shape (`pyproject.toml` or `setup.py`, `tests/`, and a supported lock with pytest 7 or 8) and picks the interpreter. Splits tests from the fix with the repository's own rules, scopes each run to the task's test modules, and preserves pytest node IDs and checks supported outcomes against SWE-bench. | `evals/src/spec.rs`, `testlog.rs`, `harvest.rs`, `server/src/evals/build.rs` · [#54](https://github.com/guglxni/cut-in/issues/54) [#55](https://github.com/guglxni/cut-in/issues/55) [#56](https://github.com/guglxni/cut-in/issues/56) |
 | **Direction 3: reports you can act on.** *"Confidence that holds up with few tasks… a recommended model."* | A **Decision** step on the Evals page and `nasiko eval gate`. Both pair two models on the same tasks, give the resolved-rate change with a 95% bootstrap range, and state the saving. When the data can't support a conclusion, they say *not enough evidence* and why. | `evals/src/switch.rs`, `ui/shared/features/src/evals/` · [#59](https://github.com/guglxni/cut-in/issues/59) [#60](https://github.com/guglxni/cut-in/issues/60) |
-| **Bonus:** *"an eval that blocks a deploy or a model switch that would make results worse."* | `nasiko eval gate` exits **1** on a worse switch, so a deploy script stops. The switch itself is a tool call that needs a passing gate for that exact run **and** an AgntID-authorized task. | `cli/src/commands/eval/remote.rs`, `services/tools/release_review.py` · [#62](https://github.com/guglxni/cut-in/issues/62) |
-| **Trustworthy results (25%):** *"grading that can't be gamed, flaky tests handled, honest error bars, no leaked answers."* | Hidden tests run in a fresh **no-network** container. An agent's edits to tests **and to test-runner files** (`conftest.py`, `pyproject.toml`, lock files, `.pth`) are removed before grading. Repeated gate runs drop flaky tests. An unpriced attempt counts as *insufficient evidence*, never as free. | `spec.rs` `protected_paths`, `gate.rs`, `services/worker/` |
+| **Bonus:** *"an eval that blocks a deploy or a model switch that would make results worse."* | `nasiko eval gate` exits **1** on a worse switch, so a deploy script stops. The SDK-tested promotion tool requires a passing gate for that exact run and an AgntID-authorized task. Live Nasiko registration and approval receipts are tracked in #61 and #62. | `cli/src/commands/eval/remote.rs`, `services/tools/release_review.py` · [#62](https://github.com/guglxni/cut-in/issues/62) |
+| **Trustworthy results (25%):** *"grading that can't be gamed, flaky tests handled, honest error bars, no leaked answers."* | Hidden tests run in a fresh **no-network** container. The grader strips edits to tests. An edit to a protected runner file such as `conftest.py`, `pyproject.toml`, a lock file or a `.pth` file invalidates the entire candidate patch. Repeated gate runs drop flaky tests. An unpriced attempt counts as *insufficient evidence*, never as free. | `spec.rs` `protected_paths`, `gate.rs`, `services/worker/` |
 | **Real numbers (20%):** *"run end to end on real data; the conclusion follows from the numbers."* | Every cost is the Nasiko Router's settled figure. The run on real Python sessions is the next step. | [#57](https://github.com/guglxni/cut-in/issues/57) |
-| **Engineering quality (20%):** *tests, clean code, `cargo fmt`, `cargo check`, `cargo clippy` with zero warnings.* | Every change ships with unit tests. CI runs `cargo fmt`, Clippy with `-D warnings`, the evals tests and the UI test suite. The work goes upstream as a pull request against `Nasiko-Labs/nasiko`, as the brief prefers. | [#71](https://github.com/guglxni/cut-in/issues/71) |
+| **Engineering quality (20%):** *tests, clean code, `cargo fmt`, `cargo check`, `cargo clippy` with zero warnings.* | Native CI checks formatting, runs Clippy with warnings denied for the reviewed crates, and exercises the evals and UI changes. The upstream proposal and maintainer handoff are tracked in #71. | [#71](https://github.com/guglxni/cut-in/issues/71) |
 | **Demo and clarity (10%):** *a judge understands the result in three minutes.* | One screen gives the verdict, its range, the saving and the reasons. [Walkthrough](docs/evidence/native-ui/walkthrough.mp4) | [Demo plan](docs/DEMO.md) |
 
 *Beyond the brief:* Cut In also asks which of a cheap model's changes a stronger model should keep. It tests a draft's change groups and compares the stronger model finishing from the **full draft**, a **tested subset** or a **clean checkout** ([design](docs/PATCH_HANDOFF.md)).
 
 > [!IMPORTANT]
-> **Status, 28 November 2026.** Python evals, the gate and the AgntID path are built and tested with controlled and synthetic data. **No priced model run has happened yet.** Every screen below shows Nasiko's mock data, and no figure here is a measured model result. Real numbers come with [#57](https://github.com/guglxni/cut-in/issues/57).
+> **Status, 28 November 2026.** Python evals, the gate and the AgntID path are built and tested with controlled and synthetic data. **No priced model run has happened yet.** The Nasiko screenshots show its mock service. The patch explorer uses an isolated arithmetic fixture. The live AgntID decision and Nasiko approval are pending. Real numbers come with [#57](https://github.com/guglxni/cut-in/issues/57).
 
 <details>
 <summary><b>📑 Contents</b></summary>
 
-- [🎯 The problem, and how Cut In solves it](#-the-problem-and-how-cut-in-solves-it)
-- [▶ See it](#-see-it)
-- [🧩 UI components](#-ui-components)
-- [⚙️ How it works](#%EF%B8%8F-how-it-works)
-- [⌨️ Command line](#%EF%B8%8F-command-line)
-- [🧱 Tech stack](#-tech-stack)
-- [🗺️ Repository map](#%EF%B8%8F-repository-map)
-- [📊 Build status](#-build-status)
-- [🚀 Run it locally](#-run-it-locally)
-- [🤝 Work on Cut In](#-work-on-cut-in)
+- [🎯 The problem, and how Cut In solves it](#problem-fit)
+- [▶ See it](#see-it)
+- [🧩 UI components](#ui-components)
+- [⚙️ How it works](#how-it-works)
+- [⌨️ Command line](#command-line)
+- [🧱 Tech stack](#tech-stack)
+- [🗺️ Repository map](#repository-map)
+- [📊 Build status](#build-status)
+- [🚀 Run it locally](#run-it-locally)
+- [🤝 Work on Cut In](#work-on-cut-in)
 
 </details>
 
 ---
 
+
+<a name="see-it"></a>
 
 ## ▶ See it
 
@@ -92,7 +96,7 @@ On <your repo> (Python, <T> verified tasks from <S> sessions):
   <img alt="Nasiko Evals, Dataset step: the task list is headed 'Tasks · Python · Rust'. Each task shows its repository, language and status, for example 'acme/billing · Python · Verified'. One Rust task is greyed out as 'Not usable · gate: NoFailToPass'. The Models box ticks Claude Opus 4 and Claude Sonnet 4, both marked Used." src="docs/evidence/native-ui/after-light.png">
 </picture>
 
-The Dataset step after Cut In's changes. Python and Rust tasks sit in one dataset. Each row says which language it is and whether the gate verified it. The stepper now has a fourth step, **Decision**.
+The Dataset step after Cut In's changes. Python and Rust tasks sit in one dataset. Each row says which language it is and whether it passed qualification and screening. The stepper now has a fourth step, **Decision**.
 
 | Before (Nasiko `f9ad869`) | After (Cut In integration) |
 | --- | --- |
@@ -110,12 +114,14 @@ The mock run has no settled router prices, so Decision refuses to recommend a sw
 
 ---
 
+<a name="ui-components"></a>
+
 ## 🧩 UI components
 
 Cut In has two interfaces:
 
 - **Nasiko's Evals page**, extended in Nasiko's own code. The server ships it.
-- **The patch handoff explorer**, Cut In's own report app in `apps/web`, deployed to Azure Container Apps.
+- **The patch handoff explorer**, Cut In's own report app in `apps/web`, packaged for Azure Container Apps. The staging deployment is pending.
 
 ### A. Nasiko Evals page (`ui/shared/features/src/evals/` on the `nasiko/*` branches)
 
@@ -132,7 +138,7 @@ The page is a four-step stepper. A step opens once what it shows exists. The dat
 | --- | --- | --- |
 | **1. Sessions** | Session table: title, repository, turns, cost, models and eligibility. A disabled row says why it can't be used (no chat history, no repository, GitHub not connected…). Also a **GitHub banner**, and **Saved evals** with links that reopen runs. | Sessions in Python repositories are now eligible. The "only Cargo (Rust) repositories" refusal is gone. |
 | **2. Dataset** | **Tasks** box: a checkbox per task, with its **language tag**, status (`Verified`, `Needs review`, `Not usable`) and reject reason. Reviewable tasks get **Approve / Reject** buttons. **Models** box: one checkbox per LLM config, and the model the sessions used is badged **Used**. **Run evals** button. | The box title lists the dataset's languages (`Tasks · Python · Rust`). Each row reads `repo · language · status`. A task whose fix changes how tests run (`conftest.py`, `pyproject.toml`, lock files) is rejected and names the file. |
-| **3. Compare** | **Scoreboard** of each model's overall score, with a progress bar and the best model starred. **Comparison table**: one row per task and a column per model plus *Original* (the session's own work). Each cell shows score / 100, router cost and time. A *builder* model, which helped write or screen the tasks, is marked optimistic. | Python tasks are graded by the pytest parser, which reads results exactly as SWE-bench does. |
+| **3. Compare** | **Scoreboard** of each model's overall score, with a progress bar and the best model starred. **Comparison table**: one row per task and a column per model plus *Original* (the session's own work). Each cell shows score / 100, router cost and time. A *builder* model, which helped write or screen the tasks, is marked optimistic. | Python tasks are graded by the pytest parser, which preserves full node IDs and agrees with SWE-bench on the checked pytest 7 and 8 logs. |
 | **4. Decision** *(new)* | Two **selects**, *Model in use* and *Switch to*. A **verdict badge**: *Switch keeps results*, *Switch blocked: results would get worse*, or *Not enough evidence to decide*. Below it: **paired tasks**, the **resolved-rate change with its 95% range**, the **saving**, and a **reasons list** in plain language. | Everything here is new. The numbers come from the server (`GET /api/evals/runs/{id}/decision`), which runs the same code as `nasiko eval gate`, so the page and a deploy script always agree. |
 
 **Accessibility.** Verdicts are words, never colour alone. Steps announce themselves (`aria-current="step"`), and a step's content takes focus when it opens. The page works in light and dark themes.
@@ -181,6 +187,8 @@ With the fixture, select only `sum.py` and both probes pass. Add `label.py` and 
 
 ---
 
+<a name="how-it-works"></a>
+
 ## ⚙️ How it works
 
 ### The patch handoff experiment
@@ -202,10 +210,10 @@ Nasiko turns finished Claude Code sessions into tasks: session → commit → fi
 
 | Stage | Nasiko file | Python behaviour |
 | --- | --- | --- |
-| Detect | `evals/src/spec.rs` | It accepts a root `pyproject.toml` or `setup.py`, a root `tests/`, and a `uv.lock`, `poetry.lock` or `requirements*.txt`. The image is `python:<x.y>-slim-trixie`, with the version from `.python-version` or `requires-python`. Any other layout is refused with a typed reason. |
-| Parse | `evals/src/testlog.rs` | It reads `pytest -rA` summaries exactly like SWE-bench's `parse_log_pytest`, so the public grader can re-check a dataset. |
+| Detect | `evals/src/spec.rs` | It accepts a root `pyproject.toml` or `setup.py`, a root `tests/`, and a dependency lock containing pytest 7 or 8 (`uv.lock`, `poetry.lock` or hash-pinned `requirements*.txt`). The image is `python:<x.y>-slim-trixie`, with the version from `.python-version` or `requires-python`. Any other layout is refused with a typed reason. |
+| Parse | `evals/src/testlog.rs` | It preserves full node IDs from `pytest -rA` summaries. Captured pytest 7 and 8 outputs are cross-checked against SWE-bench's public parser. |
 | Split and scope | `evals/src/harvest.rs`, `server/src/evals/build.rs` | It splits with the repository's own test rules and runs only the test modules the task changes. |
-| Protect | `evals/src/spec.rs` (`protected_paths`) | A fix that changes `conftest.py`, pytest or tox config, `pyproject.toml`, lock files or `.pth` files is not a task. An agent's edits to them are removed before grading. |
+| Protect | `evals/src/spec.rs` (`protected_paths`) | A fix that changes `conftest.py`, pytest or tox config, `pyproject.toml`, lock files or `.pth` files is not a task. A candidate touching a protected runner file receives an invalid patch grade for the whole attempt. |
 | Show | `ui/shared/features/src/evals/` | Language tags on tasks and datasets. |
 
 ### Release review with AgntID
@@ -225,13 +233,15 @@ Live AgntID enforcement and Nasiko's approval pause still need a deployment. [Ag
 
 ---
 
+<a name="command-line"></a>
+
 ## ⌨️ Command line
 
 `nasiko eval gate`: should a team switch to a cheaper model?
 
 ```bash
 nasiko eval gate <run-id> --candidate claude-sonnet --reference claude-opus \
-  --max-quality-loss 0.05 --min-savings 0.2 --min-tasks 10 [--json]
+  --max-quality-loss 0.05 --min-savings 0.2 --min-tasks 10 --json
 ```
 
 | Exit | Verdict | When |
@@ -243,6 +253,8 @@ nasiko eval gate <run-id> --candidate claude-sonnet --reference claude-opus \
 Only first attempts count, paired by task. The range is a seeded bootstrap, so the same run always gives the same answer. A deploy script can stop on a non-zero exit.
 
 ---
+
+<a name="tech-stack"></a>
 
 ## 🧱 Tech stack
 
@@ -259,6 +271,8 @@ Only first attempts count, paired by task. The range is a seeded bootstrap, so t
 
 ---
 
+<a name="repository-map"></a>
+
 ## 🗺️ Repository map
 
 | Path | What lives there |
@@ -273,6 +287,8 @@ Only first attempts count, paired by task. The range is a seeded bootstrap, so t
 
 ---
 
+<a name="build-status"></a>
+
 ## 📊 Build status
 
 | Area | State | Links |
@@ -283,16 +299,18 @@ Only first attempts count, paired by task. The range is a seeded bootstrap, so t
 | Fixtures, intake, private grading | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> CI runs isolated grading on a controlled case | [#53](https://github.com/guglxni/cut-in/pull/53) · [#52](https://github.com/guglxni/cut-in/pull/52) |
 | Python in Nasiko evals: parser, spec, seams, UI language | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base` | [#68](https://github.com/guglxni/cut-in/pull/68) · [#70](https://github.com/guglxni/cut-in/pull/70) · [#72](https://github.com/guglxni/cut-in/pull/72) · [#73](https://github.com/guglxni/cut-in/pull/73) · [#74](https://github.com/guglxni/cut-in/pull/74) · [#78](https://github.com/guglxni/cut-in/pull/78) · [#81](https://github.com/guglxni/cut-in/pull/81) |
 | `nasiko eval gate` | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base` | [#75](https://github.com/guglxni/cut-in/pull/75) |
-| Decision step | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base`; demo cases <img alt="in review" src="https://img.shields.io/badge/in_review-f08c00?style=flat-square"> | [#80](https://github.com/guglxni/cut-in/pull/80) · [#85](https://github.com/guglxni/cut-in/pull/85) |
+| Decision step | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base` | [#80](https://github.com/guglxni/cut-in/pull/80) · [#85](https://github.com/guglxni/cut-in/pull/85) |
 | AgntID gateway path and guarded switch | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> Tested with the pinned SDK; no live runtime yet | [#77](https://github.com/guglxni/cut-in/pull/77) · [#79](https://github.com/guglxni/cut-in/pull/79) |
 | Nasiko Router preflight and settled usage | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> Tested offline; a paid workspace is pending | [CI-07](https://github.com/guglxni/cut-in/pull/47) |
-| Azure staging CI/CD | <img alt="live" src="https://img.shields.io/badge/live-1971c2?style=flat-square"> Builds in ACR, deploys by digest, checks the ready revision over HTTP | [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
-| **Real priced results** | <img alt="pending" src="https://img.shields.io/badge/pending-c92a2a?style=flat-square"> Needs Docker, real Claude Code sessions on a Python repo and two priced models | [#57](https://github.com/guglxni/cut-in/issues/57) · [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
+| Azure staging CI/CD | <img alt="configured workflow" src="https://img.shields.io/badge/workflow_ready-1971c2?style=flat-square"> The workflow builds in ACR, deploys by digest and checks the ready revision over HTTP. Staging configuration is pending. | [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
+| **Real priced results** | <img alt="pending" src="https://img.shields.io/badge/pending-c92a2a?style=flat-square"> Needs an authorized Nasiko workspace, consented Python sessions and two priced Router models | [#57](https://github.com/guglxni/cut-in/issues/57) · [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
 | Upstream PRs to `Nasiko-Labs/nasiko` | <img alt="not opened" src="https://img.shields.io/badge/not_opened-868e96?style=flat-square"> Maintainer agreement comes first | [#63](https://github.com/guglxni/cut-in/issues/63) · [#71](https://github.com/guglxni/cut-in/issues/71) |
 
 [Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md) · [Review evidence](docs/security-review.md)
 
 ---
+
+<a name="run-it-locally"></a>
 
 ## 🚀 Run it locally
 
@@ -325,7 +343,9 @@ Open `http://127.0.0.1:8080`. Liveness is at `/healthz` and readiness at `/ready
 ```bash
 git fetch origin 'refs/heads/nasiko/*:refs/remotes/origin/nasiko/*'
 git switch --detach origin/nasiko/base
-cd ui && corepack enable && pnpm install && pnpm run dev
+cd ui
+pnpm install --frozen-lockfile
+pnpm run dev
 # http://localhost:3000/evals
 ```
 
@@ -334,6 +354,8 @@ cd ui && corepack enable && pnpm install && pnpm run dev
 GitHub Actions checks every PR. On `main`, the Azure job builds the tested commit in ACR and verifies the exact image digest on the ready Container Apps revision ([runbook](docs/AZURE_DEPLOYMENT.md)).
 
 ---
+
+<a name="work-on-cut-in"></a>
 
 ## 🤝 Work on Cut In
 
