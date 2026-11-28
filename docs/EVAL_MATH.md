@@ -16,6 +16,12 @@ For the triple condition report joint coverage and show full vs selected vs clea
 
 For repeated trials, estimated all-k reliability is choose(s,k)/choose(r,k) for r observed trials and s successes with r≥k. Report valid trial counts and missingness separately. [τ-bench reliability measure](https://arxiv.org/abs/2406.12045)
 
+## Native model switch
+
+The native gate uses first attempts on the same tasks. With `n` complete pairs, let `w` count tasks solved by the candidate alone and `l` tasks solved by the reference alone. The resolved-rate difference is `(w − l) / n`. The gate inverts one-sided binomial Chernoff bounds for each event rate and divides the 5% error budget across four tails. Subtracting the upper bound for losses from the lower bound for wins gives the lower endpoint for the difference. Reversing the endpoints gives the upper bound. The gate names the method `paired_chernoff_bonferroni_v1` in its JSON. [Native implementation](https://github.com/guglxni/cut-in/blob/nasiko/base/evals/src/switch.rs) · [Nasiko contribution](https://github.com/Nasiko-Labs/nasiko/pull/388)
+
+With ten identical pairs, the upper bound for each unobserved event is `1 − (0.05 / 4)^(1/10)`, about 35.5%. With 100 identical pairs it falls to about 4.3%. These are worked examples. The bounds assume independent tasks sampled from the target workload. Many tasks from a single session can overstate how much independent evidence a run provides.
+
 ## Costs and operations
 
 Let B(i) be the exact settled charge for the shared cheap draft. Let T(i,a) be the total unique settled charge for one continuation. For an evaluated after-draft path the per-case policy cost is B(i)+T(i,a). A clean restart after the checkpoint pays the sunk draft. Always-premium pays only its own end-to-end calls. Actual experiment spend includes B(i) once plus all distinct measured continuations and billed retries. Repeated prefixes have their own evidence IDs. Report preparation/reviewer and probe CPU/wall-clock costs separately. Use exact decimal money and known currency. Unsettled, duplicate or unbound rows cannot become zero.

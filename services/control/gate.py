@@ -29,12 +29,18 @@ POLICY_KEYS = ("target", "selector", "applicability", "fallback", "reference", "
                "reference_models", "budget", "corpus_digest", "case_ids", "currency",
                "min_clusters", "min_valid_coverage", "max_quality_loss", "min_savings")
 MEASURED = {"resolved": 1, "unresolved": 0}
+NATIVE_SWITCH_INTERVAL_METHOD = "paired_chernoff_bonferroni_v1"
 
 
 class Refused(Exception):
     def __init__(self, reason):
         super().__init__(reason)
         self.reason = reason
+
+
+def require_current_switch_interval(decision):
+    if decision.get("interval_method") != NATIVE_SWITCH_INTERVAL_METHOD:
+        raise Refused("recompute_gate_decision")
 
 
 def corpus_digest(case_ids):
@@ -355,6 +361,7 @@ class Staging:
             raise Refused("not_a_fixture_target")
         if decision.get("verdict") not in ("pass", "block", "insufficient_evidence"):
             raise Refused("no_gate_decision")
+        require_current_switch_interval(decision)
         if decision["verdict"] == "pass" and (decision.get("reasons") != [] or
                 type(decision.get("paired")) is not int or decision["paired"] < 1):
             raise Refused("no_gate_decision")
@@ -373,6 +380,7 @@ class Staging:
                 raise Refused("foreign_policy")
             if (saved["run_id"], saved["candidate"]) != (run_id, candidate):
                 raise Refused("foreign_run")
+            require_current_switch_interval(saved["decision"])
             if saved["decision"]["verdict"] != "pass":
                 raise Refused(saved["decision"]["verdict"])
             if type(expected_revision) is not int or expected_revision < 0:
