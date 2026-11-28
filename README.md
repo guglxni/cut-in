@@ -8,9 +8,9 @@ Cut In is built on [Nasiko](https://github.com/Nasiko-Labs/nasiko), the open-sou
 2. **Gates a model switch on evidence.** `nasiko eval gate` and a Decision step on Nasiko's Evals page pair two models on the same tasks, using the router's own costs. They block a switch that would make results worse.
 3. **Tests patch handoff.** A cheap model drafts a fix. Cut In tests which of its changes help, then measures whether a stronger model does better starting from the full draft, a tested subset, or a clean checkout.
 
-Release actions go through AgntID. A tool call that would change what is staged is checked against the task's intent before the fixture's own revision and approval checks run.
+The release-review design routes staging requests through AgntID. The tested fixture binds writes to the active task, recorded gate, model pair and expected revision. A live AgntID decision and Nasiko approval are still outstanding.
 
-> **Status, 28 November 2026.** Python evals, the gate and the AgntID path are built and tested with controlled and synthetic data. **No priced model run has happened yet.** Every screen below shows Nasiko's mock data, and no figure in this README is a measured model result. Real numbers come with [#57](https://github.com/guglxni/cut-in/issues/57).
+> **Status, 28 November 2026.** Python evals, the gate and the AgntID path are built and tested with controlled and synthetic data. **No priced model run has happened yet.** The Nasiko screenshots use its mock service. The patch explorer uses an isolated arithmetic fixture. A measured model result requires a priced run. Real numbers come with [#57](https://github.com/guglxni/cut-in/issues/57).
 
 **Contents:** [See it](#see-it) · [UI components](#ui-components) · [How it works](#how-it-works) · [Command line](#command-line) · [Repository map](#repository-map) · [Build status](#build-status) · [Run it locally](#run-it-locally) · [Work on Cut In](#work-on-cut-in)
 
@@ -25,7 +25,7 @@ Release actions go through AgntID. A tool call that would change what is staged 
   <img alt="Nasiko Evals, Dataset step: the task list is headed 'Tasks · Python · Rust'. Each task shows its repository, language and status, for example 'acme/billing · Python · Verified'. One Rust task is greyed out as 'Not usable · gate: NoFailToPass'. The Models box ticks Claude Opus 4 and Claude Sonnet 4, both marked Used." src="docs/evidence/native-ui/after-light.png">
 </picture>
 
-The Dataset step after Cut In's changes. Python and Rust tasks sit in one dataset. Each row says which language it is and whether the gate verified it. The stepper now has a fourth step, **Decision**.
+The Dataset step after Cut In's changes. Python and Rust tasks sit in one dataset. Each row says which language it is and whether it passed qualification and screening. The stepper now has a fourth step, **Decision**.
 
 | Before (Nasiko `f9ad869`) | After (Cut In integration) |
 | --- | --- |
@@ -48,7 +48,7 @@ The mock run has no settled router prices, so Decision refuses to recommend a sw
 Cut In has two interfaces:
 
 - **Nasiko's Evals page**, extended in Nasiko's own code. The server ships it.
-- **The patch handoff explorer**, Cut In's own report app in `apps/web`, deployed to Azure Container Apps.
+- **The patch handoff explorer**, Cut In's own report app in `apps/web`, packaged for Azure Container Apps. The staging deployment is pending.
 
 ### A. Nasiko Evals page (`ui/shared/features/src/evals/` on the `nasiko/*` branches)
 
@@ -135,10 +135,10 @@ Nasiko turns finished Claude Code sessions into tasks: session → commit → fi
 
 | Stage | Nasiko file | Python behaviour |
 | --- | --- | --- |
-| Detect | `evals/src/spec.rs` | It accepts a root `pyproject.toml` or `setup.py`, a root `tests/`, and a `uv.lock`, `poetry.lock` or `requirements*.txt`. The image is `python:<x.y>-slim-trixie`, with the version from `.python-version` or `requires-python`. Any other layout is refused with a typed reason. |
+| Detect | `evals/src/spec.rs` | It accepts a root `pyproject.toml` or `setup.py`, a root `tests/`, and a dependency lock containing pytest 7 or 8 (`uv.lock`, `poetry.lock` or hash-pinned `requirements*.txt`). The image is `python:<x.y>-slim-trixie`, with the version from `.python-version` or `requires-python`. Any other layout is refused with a typed reason. |
 | Parse | `evals/src/testlog.rs` | It reads `pytest -rA` summaries exactly like SWE-bench's `parse_log_pytest`, so the public grader can re-check a dataset. |
 | Split and scope | `evals/src/harvest.rs`, `server/src/evals/build.rs` | It splits with the repository's own test rules and runs only the test modules the task changes. |
-| Protect | `evals/src/spec.rs` (`protected_paths`) | A fix that changes `conftest.py`, pytest or tox config, `pyproject.toml`, lock files or `.pth` files is not a task. An agent's edits to them are removed before grading. |
+| Protect | `evals/src/spec.rs` (`protected_paths`) | A fix that changes `conftest.py`, pytest or tox config, `pyproject.toml`, lock files or `.pth` files is not a task. A candidate touching a protected runner file receives an invalid patch grade for the whole attempt. |
 | Show | `ui/shared/features/src/evals/` | Language tags on tasks and datasets. |
 
 ### Release review with AgntID
@@ -164,7 +164,7 @@ Live AgntID enforcement and Nasiko's approval pause still need a deployment. [Ag
 
 ```bash
 nasiko eval gate <run-id> --candidate claude-sonnet --reference claude-opus \
-  --max-quality-loss 0.05 --min-savings 0.2 --min-tasks 10 [--json]
+  --max-quality-loss 0.05 --min-savings 0.2 --min-tasks 10 --json
 ```
 
 | Exit | Verdict | When |
@@ -201,11 +201,11 @@ Only first attempts count, paired by task. The range is a seeded bootstrap, so t
 | Fixtures, intake, private grading | Merged. CI runs isolated grading on a controlled case | [#53](https://github.com/guglxni/cut-in/pull/53) · [#52](https://github.com/guglxni/cut-in/pull/52) |
 | Python in Nasiko evals: parser, spec, seams, UI language | Merged into `nasiko/base` | [#68](https://github.com/guglxni/cut-in/pull/68) · [#70](https://github.com/guglxni/cut-in/pull/70) · [#72](https://github.com/guglxni/cut-in/pull/72) · [#73](https://github.com/guglxni/cut-in/pull/73) · [#74](https://github.com/guglxni/cut-in/pull/74) · [#78](https://github.com/guglxni/cut-in/pull/78) · [#81](https://github.com/guglxni/cut-in/pull/81) |
 | `nasiko eval gate` | Merged into `nasiko/base` | [#75](https://github.com/guglxni/cut-in/pull/75) |
-| Decision step | In review | [#80](https://github.com/guglxni/cut-in/pull/80) · [#85](https://github.com/guglxni/cut-in/pull/85) |
+| Decision step | Merged into `nasiko/base` | [#80](https://github.com/guglxni/cut-in/pull/80) · [#85](https://github.com/guglxni/cut-in/pull/85) |
 | AgntID gateway path and guarded switch | Merged. Tested with the pinned SDK; no live runtime yet | [#77](https://github.com/guglxni/cut-in/pull/77) · [#79](https://github.com/guglxni/cut-in/pull/79) |
 | Nasiko Router preflight and settled usage | Merged and tested offline. A paid workspace is pending | [CI-07](https://github.com/guglxni/cut-in/pull/47) |
 | Azure staging CI/CD | Builds in ACR, deploys by digest, checks the ready revision over HTTP | [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
-| **Real priced results** | **Pending.** Needs Docker, real Claude Code sessions on a Python repo and two priced models | [#57](https://github.com/guglxni/cut-in/issues/57) · [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
+| **Real priced results** | **Pending.** Needs an authorized Nasiko workspace, consented Python sessions and two priced Router models | [#57](https://github.com/guglxni/cut-in/issues/57) · [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
 | Upstream PRs to `Nasiko-Labs/nasiko` | Not opened. Maintainer agreement comes first | [#63](https://github.com/guglxni/cut-in/issues/63) · [#71](https://github.com/guglxni/cut-in/issues/71) |
 
 [Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md) · [Review evidence](docs/security-review.md)
@@ -243,11 +243,13 @@ Open `http://127.0.0.1:8080`. Liveness is at `/healthz` and readiness at `/ready
 ```bash
 git fetch origin 'refs/heads/nasiko/*:refs/remotes/origin/nasiko/*'
 git switch --detach origin/nasiko/base
-cd ui && corepack enable && pnpm install && pnpm run dev
+cd ui
+pnpm install --frozen-lockfile
+pnpm run dev
 # http://localhost:3000/evals
 ```
 
-`nasiko/base` already has Python support and `nasiko eval gate`. For the Decision step, check out the head branch of [#80](https://github.com/guglxni/cut-in/pull/80) or [#85](https://github.com/guglxni/cut-in/pull/85) instead.
+The native branch includes Python support, `nasiko eval gate` and the Decision step. Use the pnpm version specified in `ui/package.json`. [Native Decision](https://github.com/guglxni/cut-in/pull/80)
 
 GitHub Actions checks every PR. On `main`, the Azure job builds the tested commit in ACR and verifies the exact image digest on the ready Container Apps revision ([runbook](docs/AZURE_DEPLOYMENT.md)).
 
