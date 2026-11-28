@@ -22,3 +22,18 @@ Limits:
   unit test but have **not** been exercised against a running Docker daemon.
 - The code under test shares the process that writes the test report, so it can forge results.
 - `LocalRunner` has no sandbox and is only for code this repository's tests generate.
+
+## Qualification (CI-18)
+
+```bash
+python3 -m services.worker.qualify <repo> <base> <fix> --image <name@sha256:…> \
+  --probes probes.json --private-out /private/manifest.json
+```
+
+Supported: root `pyproject.toml` or `setup.py`, a lock file, `tests/` as the only pytest root,
+dependencies baked into the image. Typed reasons cover unsupported layouts, unstable and absent
+signals, and probes that overlap the hidden overlay. A warning flags regressions whose only base
+signal is a collection error.
+
+Not done: no real repository has been qualified (no container runtime was available, and downloaded
+code was not executed on the host). The Nasiko-native Rust extension is not written.
