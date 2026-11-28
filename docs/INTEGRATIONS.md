@@ -68,3 +68,11 @@ Run CI-09's public probes in the authorized batch environment without network. C
 ## Optional text A2A proof
 
 Select a real consented or public text interaction with a verifiable expected outcome. Use the Nasiko workspace's documented A2A route and exact agent/version. Preserve actual trace linkage into Router and tool calls. Replay the input against two candidate revisions with independent text sessions and isolated fixture state. Use server-side identity and Nasiko's supported permission or human approval flow for any protected sandbox write. Grade with independent state and action checks. Publish this report separately from coding results. [A2A protocol](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/A2A_PROTOCOL.md)
+
+For the separate AgntID intent track, use the invitation's approved runtime and the verified [SDK repo](https://github.com/AGNTID-AI/agntid-python). The pinned example is a reference for wiring a narrowly scoped fixture tool. Keep it external to the core Nasiko build.
+
+```bash
+clone_pinned AGNTID-AI/agntid-python cut-in-upstream/agntid-python 69556717061960ca610051076f341288412ee50d
+```
+
+[AgntID event scenario and verification](AGNTID_TRACK.md)

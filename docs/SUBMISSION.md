@@ -20,3 +20,5 @@ Use the supplied problem statement as the event's authority. The submission exte
 Bonus proof can show a blocked handoff policy or a measured result where retaining or discarding changes surprises the team. Include actual report and grade evidence. Reviewer and rewrite model calls also go through the Router. Declare existing libraries and code dates. Review the rights to publish traces, patches and source metadata. Upstream Nasiko contributions use Apache-2.0.
 
 [Demo](DEMO.md) · [Experiment protocol](EXPERIMENT_PROTOCOL.md) · [Handoff research and design](PATCH_HANDOFF.md)
+
+The [AgntID Agent Security Challenge](AGNTID_TRACK.md) has a separate individual entry and evidence package. Keep the organizer requirements, authorship and measured claims distinct.

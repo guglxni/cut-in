@@ -25,6 +25,10 @@ The documentation describes the target behavior. The [live Unit index](planning/
 - [CI-25](https://github.com/guglxni/cut-in/issues/25) runs the matched Nasiko handoff pilot.
 - [CI-24](https://github.com/guglxni/cut-in/issues/24) tests whether the policy holds up on held-out work.
 
+## Optional AgntID track
+
+The separate Agent Security Challenge track uses a text reviewer to test whether inspecting a handoff report grants permission to stage a policy. It compares review-only and explicitly authorized task contexts against a synthetic staging pointer. [AgntID track and event requirements](docs/AGNTID_TRACK.md)
+
 ## Get the source
 
 ```bash

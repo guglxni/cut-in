@@ -341,7 +341,7 @@
     "milestone": "M3",
     "lane": "policy",
     "priority": "P2",
-    "title": "Authorize optional deployed text fixture actions through Nasiko",
+    "title": "Verify an optional AgntID intent boundary for the release reviewer",
     "requirements": [
       "R-06",
       "R-07"
@@ -350,18 +350,19 @@
       "CI-04",
       "CI-07"
     ],
-    "design": "docs/INTEGRATIONS.md",
-    "intent": "Use a documented Nasiko A2A or MCP path for one scoped, optional text-agent mutation.",
+    "design": "docs/AGNTID_TRACK.md",
+    "intent": "Use a text reviewer with real AgntID enforcement on a synthetic release-policy tool. Compare review-only and explicitly authorized staging contexts using the same actor and fixture tool.",
     "scope": [
-      "Bind the allowed fixture action to server-verified identity and active revision.",
-      "Correlate action receipt, policy and actual Router trace."
+      "Wire a documented AgntID MCP or SDK path to scoped read, policy evaluation and simulated staging tools on approved infrastructure.",
+      "Record expected and actual runtime decisions with the fixture pointer before and after. Keep exact digest and revision checks at the service boundary.",
+      "Retain independent redacted evidence for the AgntID individual entry."
     ],
-    "boundary": "Optional text proof uses only synthetic tooling state and remains independent of coding model results.",
+    "boundary": "The agent has no production cloud, staging or repository write credentials. Keep this optional event path out of the core Python and Nasiko replay.",
     "acceptance": [
-      "Allowed and denied paths are observed with correct receipts.",
-      "A stale or absent scope preserves fixture state."
+      "A real authorized AgntID workspace records decisions for review-only and explicitly authorized fixture tasks.",
+      "The report distinguishes runtime intent enforcement from the fixture authority and shows whether the stage pointer changed."
     ],
-    "verification": "Verify authorization and denial in the approved sandbox. Match action and trace lineage and report missing external evidence."
+    "verification": "Use the same actor and allowed tool surface with different authorized task contexts. Observe a read, a denied write and an allowed synthetic write where supported. Report actual decisions, release state and any missing intent capabilities."
   },
   {
     "id": "CI-13",
