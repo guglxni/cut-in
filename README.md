@@ -8,11 +8,11 @@
 Cut In extends <a href="https://github.com/Nasiko-Labs/nasiko">Nasiko</a>'s replay evals from Rust to <b>Python</b>.<br>
 It replays a team's own pytest repairs on two models and reports the paired change in resolved rate with a 95% range.<br>
 It counts only the Nasiko Router's settled cost, and <b>blocks a model switch</b> that would make results worse.<br>
-Promotion runs through an <b>AgntID</b>-checked tool.
+The promotion tool checks the gate and task authorization. It has been tested with the <b>AgntID SDK</b>.
 </p>
 
 <p>
-  <a href="https://drive.google.com/drive/folders/1G-c3ulF68l9PVMNTALRO_Gddl4csfWfz"><img alt="Watch the demo video" src="https://img.shields.io/badge/Watch_the_demo_video-EA4335?style=for-the-badge&logo=googledrive&logoColor=white"></a>
+  <a href="https://drive.google.com/drive/folders/1G-c3ulF68l9PVMNTALRO_Gddl4csfWfz"><img alt="Open the demo folder" src="https://img.shields.io/badge/Open_the_demo_folder-EA4335?style=for-the-badge&logo=googledrive&logoColor=white"></a>
   <a href="#see-it"><img alt="See the screens" src="https://img.shields.io/badge/See_the_screens-0b7285?style=for-the-badge"></a>
   <a href="#problem-fit"><img alt="Problem fit" src="https://img.shields.io/badge/Problem_fit-5f3dc4?style=for-the-badge"></a>
   <a href="#run-it-locally"><img alt="Run it" src="https://img.shields.io/badge/Run_it-c2255c?style=for-the-badge"></a>
@@ -21,7 +21,7 @@ Promotion runs through an <b>AgntID</b>-checked tool.
 <a href="https://drive.google.com/drive/folders/1G-c3ulF68l9PVMNTALRO_Gddl4csfWfz">
   <img alt="Animated walkthrough of Nasiko Evals with Cut In: four sessions are ticked, a mixed Python and Rust dataset is built, two models are compared, and the Decision step says there is not enough evidence because no attempt has a router price." src="docs/evidence/native-ui/walkthrough.gif" width="860">
 </a>
-<p><sub>Plays in place: Sessions → Dataset → Compare → Decision, on Nasiko's mock data. <b>Click it, or the red button, for the full demo video with narration (Google Drive).</b> <a href="docs/evidence/native-ui/walkthrough.mp4">MP4 of this clip</a>.</sub></p>
+<p><sub>Plays in place: Sessions → Dataset → Compare → Decision, on Nasiko's mock data. Click the clip or the red button to open the team’s demo folder on Google Drive. <a href="docs/evidence/native-ui/walkthrough.mp4">MP4 of this clip</a>.</sub></p>
 
 <h4>Built with</h4>
 
@@ -71,7 +71,7 @@ On <your repo> (Python, <T> verified tasks from <S> sessions):
 | **Bonus:** *"an eval that blocks a deploy or a model switch that would make results worse."* | `nasiko eval gate` exits **1** on a worse switch, so a deploy script stops. The SDK-tested promotion tool requires a passing gate for that exact run and an AgntID-authorized task. Live Nasiko registration and approval receipts are tracked in #61 and #62. | `cli/src/commands/eval/remote.rs`, `services/tools/release_review.py` · [#62](https://github.com/guglxni/cut-in/issues/62) |
 | **Trustworthy results (25%):** *"grading that can't be gamed, flaky tests handled, honest error bars, no leaked answers."* | Hidden tests run in a fresh **no-network** container. The grader strips edits to tests. An edit to a protected runner file such as `conftest.py`, `pyproject.toml`, a lock file or a `.pth` file invalidates the entire candidate patch. Repeated gate runs drop flaky tests. An unpriced attempt counts as *insufficient evidence*, never as free. | `spec.rs` `protected_paths`, `gate.rs`, `services/worker/` |
 | **Real numbers (20%):** *"run end to end on real data; the conclusion follows from the numbers."* | Every cost is the Nasiko Router's settled figure. The run on real Python sessions is the next step. | [#57](https://github.com/guglxni/cut-in/issues/57) |
-| **Engineering quality (20%):** *tests, clean code, `cargo fmt`, `cargo check`, `cargo clippy` with zero warnings.* | Native CI checks formatting, runs Clippy with warnings denied for the reviewed crates, and exercises the evals and UI changes. The upstream proposal and maintainer handoff are tracked in #71. | [#71](https://github.com/guglxni/cut-in/issues/71) |
+| **Engineering quality (20%):** *tests, clean code, `cargo fmt`, `cargo check`, `cargo clippy` with zero warnings.* | Native CI checks formatting, runs Clippy with warnings denied for the reviewed crates, and exercises the evals and UI changes. The combined upstream draft links the implementation and verification. | [Nasiko PR #388](https://github.com/Nasiko-Labs/nasiko/pull/388) · [Scope discussion #386](https://github.com/Nasiko-Labs/nasiko/issues/386) |
 | **Demo and clarity (10%):** *a judge understands the result in three minutes.* | One screen gives the verdict, its range, the saving and the reasons. [Walkthrough](docs/evidence/native-ui/walkthrough.mp4) | [Demo plan](docs/DEMO.md) |
 
 *Beyond the brief:* Cut In also asks which of a cheap model's changes a stronger model should keep. It tests a draft's change groups and compares the stronger model finishing from the **full draft**, a **tested subset** or a **clean checkout** ([design](docs/PATCH_HANDOFF.md)).
@@ -304,7 +304,7 @@ Only first attempts count, paired by task. The range is a seeded bootstrap, so t
 | `services/tools/` | Booking and notification fixtures, the A2A text pair, the AgntID gateway client, release-review tools and the intent scenario. |
 | `contracts/` | Example records for the versioned contracts. |
 | `docs/` | Design, protocol, integration and evidence docs. Screenshots are in `docs/evidence/native-ui/`. |
-| `nasiko/*` branches | Changes to Nasiko itself. `nasiko/base` is Nasiko `f9ad869`, plus review-only CI commits that never go upstream, plus the reviewed Python and gate work. Unit branches open PRs against it. How the work reaches `Nasiko-Labs/nasiko`: [#71](https://github.com/guglxni/cut-in/issues/71). |
+| `nasiko/*` branches | Changes to Nasiko itself. `nasiko/base` is Nasiko `f9ad869`, plus review-only CI commits that never go upstream, plus the reviewed Python and gate work. Unit branches open PRs against it. The [single upstream draft](https://github.com/Nasiko-Labs/nasiko/pull/388) targets Nasiko’s `main`. |
 
 ---
 
@@ -320,13 +320,13 @@ Only first attempts count, paired by task. The range is a seeded bootstrap, so t
 | Fixtures, intake, private grading | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> CI runs isolated grading on a controlled case | [#53](https://github.com/guglxni/cut-in/pull/53) · [#52](https://github.com/guglxni/cut-in/pull/52) |
 | Python in Nasiko evals: parser, spec, seams, UI language | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base` | [#68](https://github.com/guglxni/cut-in/pull/68) · [#70](https://github.com/guglxni/cut-in/pull/70) · [#72](https://github.com/guglxni/cut-in/pull/72) · [#73](https://github.com/guglxni/cut-in/pull/73) · [#74](https://github.com/guglxni/cut-in/pull/74) · [#78](https://github.com/guglxni/cut-in/pull/78) · [#81](https://github.com/guglxni/cut-in/pull/81) · [#82](https://github.com/guglxni/cut-in/pull/82) |
 | `nasiko eval gate` | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base` | [#75](https://github.com/guglxni/cut-in/pull/75) |
-| Decision step | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base`. More Python demo cases <img alt="in review" src="https://img.shields.io/badge/in_review-f08c00?style=flat-square"> | [#80](https://github.com/guglxni/cut-in/pull/80) · [#85](https://github.com/guglxni/cut-in/pull/85) |
+| Decision step | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base`, including verified, rejected and all-flaky Python demo cases | [#80](https://github.com/guglxni/cut-in/pull/80) · [#85](https://github.com/guglxni/cut-in/pull/85) |
 | AgntID gateway path and guarded switch | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> Tested with the pinned SDK; no live runtime yet | [#77](https://github.com/guglxni/cut-in/pull/77) · [#79](https://github.com/guglxni/cut-in/pull/79) |
 | Nasiko Router preflight and settled usage | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> Tested offline; a paid workspace is pending | [CI-07](https://github.com/guglxni/cut-in/pull/47) |
 | Azure staging CI/CD | <img alt="configured workflow" src="https://img.shields.io/badge/workflow_ready-1971c2?style=flat-square"> The workflow builds in ACR, deploys by digest and checks the ready revision over HTTP. Staging configuration is pending. | [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
 | **Real priced results** | <img alt="pending" src="https://img.shields.io/badge/pending-c92a2a?style=flat-square"> Needs an authorized Nasiko workspace, consented Python sessions and two priced Router models | [#57](https://github.com/guglxni/cut-in/issues/57) · [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
 | Docs: README, screenshots, walkthrough | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> | [#84](https://github.com/guglxni/cut-in/pull/84) · [#86](https://github.com/guglxni/cut-in/pull/86) · [#87](https://github.com/guglxni/cut-in/pull/87) · [#88](https://github.com/guglxni/cut-in/pull/88) · [#89](https://github.com/guglxni/cut-in/pull/89) |
-| Upstream PRs to `Nasiko-Labs/nasiko` | <img alt="not opened" src="https://img.shields.io/badge/not_opened-868e96?style=flat-square"> Maintainer agreement comes first | [#63](https://github.com/guglxni/cut-in/issues/63) · [#71](https://github.com/guglxni/cut-in/issues/71) |
+| Single upstream contribution to `Nasiko-Labs/nasiko` | <img alt="draft open" src="https://img.shields.io/badge/draft_open-8250df?style=flat-square"> Python replay, the paired switch decision and the AgntID MCP promotion example. Maintainer scope review is pending. | [Nasiko PR #388](https://github.com/Nasiko-Labs/nasiko/pull/388) · [Scope issue #386](https://github.com/Nasiko-Labs/nasiko/issues/386) |
 
 [Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md) · [Review evidence](docs/security-review.md)
 
