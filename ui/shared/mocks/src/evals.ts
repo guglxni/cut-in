@@ -192,6 +192,7 @@ function tasksOf(sessionId: string, original: string): EvalTask[] {
       id: `${sessionId}:${j}`,
       session_id: sessionId,
       repo: repoOf(sessionId),
+      language: repoOf(sessionId) === 'acme/billing' ? 'python' : 'rust',
       title: PROMPTS[(h + j) % PROMPTS.length]!,
       status: rejected ? 'rejected' : 'verified',
       stage: 'done',
@@ -311,6 +312,7 @@ function datasetView(ctx: EvalsCtx, d: DatasetState): EvalDataset {
   return {
     id: d.id,
     status: ready ? 'ready' : 'harvesting',
+    languages: [...new Set(tasks.flatMap((task) => (task.language ? [task.language] : [])))].sort(),
     progress: { done: tasks.length, total: tasks.length },
     outcomes: ready ? Object.fromEntries(picked.map((s) => [s.session_id, 'task'])) : {},
     error: null,

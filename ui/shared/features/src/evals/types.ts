@@ -68,6 +68,8 @@ export interface EvalTask {
   session_id?: string | null | undefined
   benchmark_id?: string | null | undefined
   repo: string
+  /** The repository's language (`rust`, `python`), once its build settings exist. */
+  language?: string | null | undefined
   title: string
   /** Only `verified` tasks can run. */
   status: TaskStatus
@@ -92,6 +94,7 @@ export interface EvalModel {
 }
 
 export interface EvalDataset {
+  languages?: string[] | undefined
   id: string
   status: DatasetStatus
   progress: { done: number; total: number }
@@ -198,6 +201,7 @@ export const benchmarksSchema = z.looseObject({
 })
 
 export const datasetSchema = z.looseObject({
+  languages: z.array(z.string()).optional(),
   id: z.string(),
   status: z.enum(['harvesting', 'preparing', 'ready', 'failed']),
   progress: z.looseObject({ done: z.number(), total: z.number() }),
@@ -209,6 +213,7 @@ export const datasetSchema = z.looseObject({
       session_id: nullable(z.string()),
       benchmark_id: nullable(z.string()),
       repo: z.string(),
+      language: nullable(z.string()),
       title: z.string(),
       status: z.enum(['candidate', 'reproducible', 'verified', 'rejected']),
       stage: z.string(),

@@ -388,6 +388,7 @@ pub struct DatasetView {
     /// `harvesting`, `preparing`, `ready` or `failed`.
     pub status: String,
     pub repos: Vec<String>,
+    pub languages: BTreeSet<String>,
     pub progress: Progress,
     /// What happened to each picked session (`task`, `no_match`, `no_repo`, ...).
     pub outcomes: BTreeMap<String, String>,
@@ -409,6 +410,9 @@ pub struct TaskView {
     pub id: Uuid,
     pub session_id: String,
     pub repo: String,
+    /// The repository's language (`rust` or `python`), from its build settings; `None` until
+    /// they exist.
+    pub language: Option<String>,
     /// The task's request (the issue P1 wrote, else the person's first message), first line.
     pub title: String,
     /// `candidate`, `reproducible`, `verified` (runnable) or `rejected`.
@@ -442,9 +446,18 @@ async fn dataset_view(state: &AppState, user_id: Uuid, id: Uuid) -> ApiResult<Da
         .map_err(internal)?
         .ok_or(not_found("no such dataset"))?;
     let rows = store::tasks_of(&state.db, id).await.map_err(internal)?;
+    let repos: Vec<String> = rows
+        .iter()
+        .map(|r| r.repo.clone())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    let by_repo = store::repo_languages(&state.db, user_id, &repos)
+        .await
+        .map_err(internal)?;
     let mut tasks = Vec::with_capacity(rows.len());
     for row in &rows {
-        tasks.push(task_view(state, row).await);
+        tasks.push(task_view(state, row, by_repo.get(&row.repo).cloned()).await);
     }
     let originals: BTreeSet<&str> = rows
         .iter()
@@ -457,7 +470,6 @@ async fn dataset_view(state: &AppState, user_id: Uuid, id: Uuid) -> ApiResult<Da
             .as_deref()
             .is_some_and(|model| originals.contains(model));
     }
-    let repos: BTreeSet<String> = rows.iter().map(|r| r.repo.clone()).collect();
     let done = rows
         .iter()
         .filter(|r| r.stage == "done" || r.stage == "review")
@@ -466,7 +478,8 @@ async fn dataset_view(state: &AppState, user_id: Uuid, id: Uuid) -> ApiResult<Da
         id: dataset.id,
         harness: dataset.harness,
         status: dataset.status,
-        repos: repos.into_iter().collect(),
+        repos,
+        languages: by_repo.into_values().collect(),
         progress: Progress {
             done,
             total: rows.len() as i64,
@@ -479,7 +492,7 @@ async fn dataset_view(state: &AppState, user_id: Uuid, id: Uuid) -> ApiResult<Da
     })
 }
 
-async fn task_view(state: &AppState, row: &TaskRow) -> TaskView {
+async fn task_view(state: &AppState, row: &TaskRow, language: Option<String>) -> TaskView {
     let task = &row.instance.0;
     let source = &row.source.0;
     let latency_ms = source
@@ -491,6 +504,7 @@ async fn task_view(state: &AppState, row: &TaskRow) -> TaskView {
         id: row.id,
         session_id: row.source_session_id.clone(),
         repo: row.repo.clone(),
+        language,
         title: task
             .problem_statement
             .lines()
@@ -705,7 +719,13 @@ pub async fn review_task(
             .await
             .map_err(internal)?;
         let row = users_task(&state, user_id, id).await?;
-        Ok(data(task_view(&state, &row).await))
+        let mut languages =
+            store::repo_languages(&state.db, user_id, std::slice::from_ref(&row.repo))
+                .await
+                .map_err(internal)?;
+        Ok(data(
+            task_view(&state, &row, languages.remove(&row.repo)).await,
+        ))
     }
     .await;
     result.unwrap_or_else(IntoResponse::into_response)

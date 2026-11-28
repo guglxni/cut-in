@@ -20,11 +20,16 @@ pub fn spec_detect(store: &Store, repo_dir: &Path) -> Result<EnvSpec> {
     let repo = Repo::open(repo_dir)?;
     let slug = repo.slug();
     let root = repo.root_files("HEAD")?;
-    let toolchain = ["rust-toolchain.toml", "rust-toolchain"]
-        .iter()
-        .find_map(|f| repo.file_at("HEAD", f).ok().flatten());
-    let mut spec = spec::propose(&repo.full_name(), &root, toolchain.as_deref())
-        .context("only Cargo (Rust) repositories are supported so far")?;
+    let mut files = std::collections::BTreeMap::new();
+    for name in spec::DETECT_FILES {
+        if root.iter().any(|f| f == name)
+            && let Some(text) = repo.file_at("HEAD", name)?
+        {
+            files.insert(name.to_string(), text);
+        }
+    }
+    let mut spec = spec::propose(&repo.full_name(), &root, &files)
+        .context("this repository can't be built for evals")?;
     spec.local_path = Some(repo.root().to_string_lossy().into_owned());
     store.save_spec(&slug, &spec)?;
     Ok(spec)
@@ -116,7 +121,7 @@ fn build_task(
         .as_deref()
         .context("the spec has no local_path; re-run `nasiko eval spec detect`")?;
     let repo = Repo::open(Path::new(repo_path))?;
-    let scope = test_scope(&repo, task)?;
+    let scope = test_scope(&repo, &spec, task)?;
     let env_tag = images::env_image_tag(&spec);
     if !containers.image_exists(&env_tag)? {
         let dir = scratch_dir(store, &task.instance_id, "env-image")?;
@@ -165,9 +170,14 @@ fn build_task(
     }))
 }
 
-/// The task's test scope, from the Cargo packages owning the files the fix and its tests change
-/// ([`spec::task_test_scope`]).
-fn test_scope(repo: &Repo, task: &TaskInstance) -> Result<Vec<String>> {
+/// The task's test scope: for Python the test modules its tests change
+/// ([`spec::python_test_scope`]); for Rust the Cargo packages owning the files the fix and its
+/// tests change ([`spec::task_test_scope`]).
+fn test_scope(repo: &Repo, env: &EnvSpec, task: &TaskInstance) -> Result<Vec<String>> {
+    if env.language == spec::Language::Python {
+        return spec::python_test_scope(&diff::parse_unified(&task.test_patch)?)
+            .context("unsupported Python test path");
+    }
     let mut files = Vec::new();
     for (text, in_tests) in [(&task.patch, false), (&task.test_patch, true)] {
         for file in diff::parse_unified(text)? {
@@ -279,7 +289,8 @@ impl GateCtx<'_> {
         let built = outcome.stopped.is_none() && outcome.exit_code != Some(EXIT_BUILD);
         Ok(RunOutcome {
             built,
-            results: testlog::parse(spec.log_parser, &log),
+            results: testlog::parse_for_grading(spec.log_parser, &log)
+                .map_err(anyhow::Error::msg)?,
         })
     }
 }
@@ -348,7 +359,7 @@ mod tests {
             outcome(EXIT_BUILD, "error: could not compile"),
             outcome(0, &format!("{running}test old ... ok\ntest new ... ok\n")),
         ];
-        let spec = spec::propose("o/r", &["Cargo.toml".into()], None).expect("rust");
+        let spec = spec::propose("o/r", &["Cargo.toml".into()], &Default::default()).expect("rust");
         let task: TaskInstance =
             serde_json::from_str(include_str!("testdata/task.json")).expect("task");
         let limits = test_limits(&spec, 2048);

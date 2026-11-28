@@ -137,7 +137,11 @@ and model, rewriter, reviewers, control, limits); then `harvest --repo`, `rewrit
 
 ## Limits and known gaps
 
-* Claude Code sessions and Cargo repositories only.
+* Claude Code sessions only. Repositories: Cargo (Rust), or Python with pytest in one shape: a
+  root `pyproject.toml` or `setup.py`, a root `tests/` folder (and no other pytest `testpaths`),
+  and dependencies including pytest 7 or 8 locked by `uv.lock`, `poetry.lock` or hash-locked pip requirements. Simple CPython minor ranges and an optional compatible .python-version choose the image. Complex constraints return an unsupported reason. pytest settings in
+  `pytest.ini`, `setup.cfg` or `tox.ini`, tox/nox environments and several Python projects in one
+  repository are not read.
 * A session is usable only if it was synced with chat history, and after its repository was
   recorded (re-sync older sessions to backfill it).
 * Tests run per affected Cargo package; integration tests that need a database or network fail
