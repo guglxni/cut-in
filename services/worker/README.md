@@ -48,3 +48,13 @@ python3 -m services.worker.native_baseline --out /private/3 --run <run-id>
 
 [Source seam review](../../docs/NASIKO_SEAMS.md). **No native run has been performed**: no workspace,
 CLI or priced configs were available.
+
+## Runner comparison (CI-21)
+
+`agents.run_agent("aider"|"opencode", repo, envelope, network, initial_patch)` then
+`grading.grade` and `agents.compare`. A comparison is refused as a claim while the observed model or
+Router price is missing. Aider has no step limit, so only the wall limit is equal; that difference is
+reported.
+
+**No paid or containerized run has happened.** The agent script is tested with stub executables; the
+OpenCode and Aider configurations are unverified against a live Router.
