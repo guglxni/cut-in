@@ -9,6 +9,8 @@
 | [FrugalGPT](https://arxiv.org/abs/2305.05176) and [RouteLLM](https://arxiv.org/abs/2406.18665) | Measure compute–quality trade-offs across fixed reference, fixed candidate and a simple predeclared rule. | Matched costs, routing-time inputs only, independent holdout and explicit insufficient coverage. |
 | [Wilson's score interval](https://doi.org/10.1080/01621459.1927.10502953) | Show uncertainty for a simple proportion and use paired analysis for model differences. | Interval assumptions, raw sample sizes, pairing and missingness analysis. |
 
+The [patch handoff specification](PATCH_HANDOFF.md) reviews delta debugging, repair overfitting, recent trajectory routing, work transfer and patch pruning. Its controlled variable is which tested code changes the same stronger successor inherits.
+
 Core engineering tests whether pytest qualification survives real source variation and whether a reviewer can explain a paid paired disagreement. Treat apparent task-family wins as exploratory until a held-out evaluation supports them. A blocked gate may reflect verified quality loss or insufficient evidence. Show which applies.
 
 [Math and gate policy](EVAL_MATH.md) · [Experiment protocol](EXPERIMENT_PROTOCOL.md)

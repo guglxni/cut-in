@@ -1,6 +1,6 @@
 # Cut In product requirements
 
-Cut In answers a concrete release question for teams using coding agents. Which model can we afford to ship on changes drawn from our own repository? It extends Nasiko's private replay evaluation to Python repositories and adds a report that can reject a risky model switch.
+Cut In answers a concrete release question for teams using coding agents. Which parts of a repair should a cheaper model do, and when should a stronger model take over? Cut In extends Nasiko replay to Python repositories and measures whether the successor inherits the full draft, a tested subset, or clean code.
 
 ## Product and user
 
@@ -10,9 +10,9 @@ The first user is a Python maintainer with a pytest project and completed fixes.
 
 ## Showcase
 
-A judge picks a real task family and moves the candidate to staging. The report changes from the aggregate savings view to the paired losses for that family. Selecting a loss opens the exact grading verdict and priced Router trace references. A policy check rejects an evidence-backed unsafe switch and shows that the active config stayed the same. If the candidate passes the real threshold, a separately labeled negative control demonstrates rejection with incomplete or mismatched evidence.
+A judge selects a real partial patch, toggles a change group, and compares the observed behavior of its patch variants. The test matrix shows which changes fix a visible reproduction and which risk existing behavior. Reveal the same stronger model's continuations from the full patch, the selected subset, and a clean base. Report independent hidden grades and settled charges. Use the staging gate to hold or apply an exact policy with adequate evidence.
 
-The demo uses a browser and terminal. It starts at admitted source work and ends at a measured release decision. Recorded completed runs can power the interactive views. Any fresh smoke is labeled with its own run ID. [Demo script](docs/DEMO.md)
+The demo uses a browser and terminal. Recorded real runs power the branch comparison. Label a fresh probe with its own run ID. If no valid subset was recovered, show why and use the real paired model report as the submission baseline. [Demo script](docs/DEMO.md) · [Handoff specification](docs/PATCH_HANDOFF.md)
 
 ## Core journey
 
@@ -22,12 +22,14 @@ The demo uses a browser and terminal. It starts at admitted source work and ends
 4. **Grade.** Apply the candidate patch to a clean base plus the private test overlay in a fresh no-network container. Require all retained assertions. Distinguish a valid behavioral failure from an unusable execution or missing cost.
 5. **Decide.** Compare complete paired evidence, summarize failures by class, and show sample limitations. Evaluate a frozen policy for the exact model, corpus and configuration. Stage a change through compare-and-set with an audit record.
 
+A handoff trial extends steps 3–5. Save the cheap draft at a bounded attempt boundary, apply controlled change subsets against the clean base, and choose using only the frozen visible probes. Evaluate the alternative starting states with one identical premium config. [Handoff specification](docs/PATCH_HANDOFF.md)
+
 ## Organizer alignment
 
 | Organizer direction | Delivery plan | Evidence |
 | --- | --- | --- |
 | More languages | Core Python and pytest adapter, supported layout stated explicitly. Probe npm test support after the core. | Real Python fix and tests through admission, gate, replay and grading |
-| Better reports | Core model comparison, loss drill-down, cost evidence and release gate. | Paired report, actual Router charges, saved decision and unchanged pointer for a blocked switch |
+| Better reports | Core paired report and release gate with a handoff evidence view. | Paired report, actual Router charges, saved decision and unchanged pointer for a blocked switch |
 | More session sources | Extend Nasiko's source adapter for one supported Codex schema after the core. OpenCode ingestion follows only if justified. | Real consented source to exact commit, redaction and negative controls |
 | More replay agents | Compare Aider and the existing OpenCode runner on the same observed model and cases. | Controlled runner comparison with identical grading and price accounting |
 | More usable tasks | Measure a linkage or screening improvement on the same frozen candidate pool. | Admission funnel, manually reviewed additions, false admission checks |
@@ -38,6 +40,7 @@ The demo uses a browser and terminal. It starts at admitted source work and ends
 - A documented public commit or consented session produces a qualified Python task and two actual routed candidate attempts with fresh grading.
 - A public patch, hidden-test overlay, rubric and evidence references have separate access paths. Candidate execution cannot read the fix or hidden tests. Grader execution has zero network.
 - The report includes source and task counts, eligible pair counts, resolved rates, cost per task per model, exact denominators, and one concise conclusion supported by the run.
+- The showcase records an actual cheap draft, visible probe matrix and three matched premium continuations for one eligible real case. Broader economics require a frozen cohort and predeclared thresholds.
 - Incomplete price, model mismatch and out-of-scope evidence are visible and block promotion. The gate records the current and proposed configs, policy digest, evidence digest, reasons and resulting pointer revision.
 - Reproducible instructions, a three-minute-or-shorter recording and a one-page submission are available for the exact recorded run.
 

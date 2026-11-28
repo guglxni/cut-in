@@ -35,6 +35,10 @@ savings_at_matched_usage = 1 - candidate_cohort_cost / reference_cohort_cost
 
 A model comparison uses the same price-complete matched case set and repeated-run policy. Display counts and missingness. The savings comparison is unavailable with a zero reference cost, unknown currency or incomplete required matched pricing. Cost for an arm with no resolved tasks remains disclosed. [Router attribution](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/TOKEN_ATTRIBUTION.md)
 
+## Patch handoff comparisons
+
+On eligible checkpoints compute paired grade and price differences for selected subset vs full draft and selected subset vs clean restart. Hold the successor configuration and remaining budget fixed. Report pair coverage, eligibility and the all-cohort comparison of a frozen policy against premium from the start. A suffix comparison charges the shared cheap draft once per hypothetical policy and omits it from a difference only when both arms used the same prefix. The experiment ledger counts that actual prefix once across siblings. Report probe compute and elapsed time separately. [Protocol and ledger semantics](PATCH_HANDOFF.md)
+
 ## Gate
 
 Freeze required sample and coverage, maximum tolerable quality loss d, critical assertions and cost requirement. Bind every verdict to the exact pair, corpus, runner, budget and evidence digest. An observed critical regression blocks. Insufficient provenance, grade, pricing, model identity or cohort coverage yields an insufficient-evidence verdict. Passing requires the prespecified lower quality bound to exceed or meet -d and the prespecified cost requirement. Approvals and release pointer updates use an authorized atomic compare-and-set. Any threshold changes create a new policy revision.

@@ -103,13 +103,14 @@ def issue_body(unit, issues, *, docs_ref):
     dependencies = ", ".join(f"#{issues[key]['number']} ({key})" for key in unit["blocked_by"])
     criteria = "\n".join(f"- [ ] {criterion}" for criterion in unit["acceptance"])
     docs = f"https://github.com/{REPO}/blob/{docs_ref}"
+    design = f"\n- **Design:** [Implementation specification]({docs}/{unit['design']})" if "design" in unit else ""
     return f"""## Intent
 
 {unit['intent']}
 
 - **Milestone:** {MILESTONES[unit['milestone']]}
 - **Traceability:** {requirements} in [REQUIREMENTS.md]({docs}/REQUIREMENTS.md)
-- **Blocked by:** {dependencies or "None"}
+- **Blocked by:** {dependencies or "None"}{design}
 
 ## Acceptance criteria
 

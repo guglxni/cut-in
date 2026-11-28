@@ -367,6 +367,28 @@
     "verification": "Exercise complete pass, critical regression, stale policy, mismatched model, absent cost, unauthenticated request and competing promotion."
   },
   {
+    "id": "CI-25",
+    "milestone": "M3",
+    "lane": "research",
+    "priority": "P0",
+    "title": "Test patch subsets for model handoff and measure held-out outcomes",
+    "requirements": [
+      "R-10",
+      "R-16"
+    ],
+    "blocked_by": [
+      "CI-14"
+    ],
+    "intent": "Capture a bounded cheap OpenCode draft, evaluate subsets with frozen visible probes and compare the same premium successor from the tested subset, full draft and clean base. Use independently graded real attempts and report eligibility. Evaluate a frozen all-cohort policy against premium from the start once sufficient data exists.",
+    "acceptance": [
+      "A qualified real case has a reproducible subset matrix and three premium branches with matched post-checkpoint limits, independent grades and settled Router costs.",
+      "Selection cannot read any hidden grader input, and incomplete or unsupported variants produce explicit inapplicability states.",
+      "Reports separate real experiment charges, hypothetical policy spend, probe resources and any claim made on the wider held-out cohort."
+    ],
+    "verification": "Exercise two interacting groups, no eligible subset and an already valid full draft with synthetic controls. Run a real qualified case and record snapshot/variant hashes, exact runner limits and price evidence. Compare a predeclared policy against the end-to-end baseline on a frozen holdout and report insufficient evidence if applicable.",
+    "design": "docs/PATCH_HANDOFF.md"
+  },
+  {
     "id": "CI-16",
     "milestone": "M3",
     "lane": "demo",
@@ -379,12 +401,14 @@
     ],
     "blocked_by": [
       "CI-11",
-      "CI-15"
+      "CI-15",
+      "CI-25"
     ],
-    "intent": "Record the public/authorized source funnel, qualification, paired loss or gain inspection, actual charges and a staged release decision. Write the one-page submission.",
+    "intent": "Record the authorized source funnel, stable qualification, the interactive patch-subset check, matched paid successor runs and the staging decision. Write the one-page submission and label any fallback or control.",
     "acceptance": [
       "Report contains real source and run counts, observed priced results and a bounded conclusion.",
-      "A blocked staging transition is observed and video is at most three minutes."
+      "A blocked staging transition is observed and video is at most three minutes.",
+      "The demo traces a real cheap draft into the three controlled premium variants, or shows observed ineligibility and the paired baseline with measured results."
     ],
     "verification": "Re-run from README with chosen IDs, check evidence rights, verify preserved pointer with actual run or labeled negative control and time the final recording."
   },
@@ -519,27 +543,6 @@
       "Tiny samples, no valid pairs and unavailable repeats are labeled consistently."
     ],
     "verification": "Verify hand-derived examples, clustered permutations/bootstrap, missing pair bounds and a real repeated-run report."
-  },
-  {
-    "id": "CI-25",
-    "milestone": "M5",
-    "lane": "research",
-    "priority": "P1",
-    "title": "Test a predeclared model escalation rule on held-out tasks",
-    "requirements": [
-      "R-10",
-      "R-16"
-    ],
-    "blocked_by": [
-      "CI-15",
-      "CI-24"
-    ],
-    "intent": "Select a cheap-to-strong rule from development data with observable routing-time signals. Compare fixed policies and escalation on frozen held-out cases.",
-    "acceptance": [
-      "All arms share cases and grading and count all billed model calls.",
-      "Release recommendation uses prespecified evidence and thresholds."
-    ],
-    "verification": "Freeze split, trigger and gate profile, run all three strategies, verify no rubric leakage and report coverage/cost uncertainty."
   },
   {
     "id": "CI-26",

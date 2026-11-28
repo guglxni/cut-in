@@ -33,6 +33,10 @@ The public task manifest records the base, issue, adapter, runner and work bound
 
 Install dependencies into controlled images ahead of qualification. Publish immutable runner and test image digests to the evidence manifest. Use namespaced run outputs and input digests for deduplication. No evaluator can overwrite an existing verdict in place. New evidence creates a new report revision. Read views may filter without mutating the frozen run.
 
+## Patch handoff experiment
+
+An optional initial patch on the Nasiko batch input lets a fresh OpenCode run start from a reconstructed checkout. A bounded worker evaluates canonical subsets of a cheap draft with the frozen visible probe suite. Store subset hashes and statuses separately from the independent hidden grade. Candidate processes receive the same neutral task prompt and one starting state. The report and staging policy bind to the exact checkpoint, model configs and evidence manifests. [Implementation and evaluation design](docs/PATCH_HANDOFF.md)
+
 ## Authority
 
 - Admission operators can approve source provenance and import policies. Runners can read task inputs and call the Router with attempt-scoped configuration. Graders can read their overlay and write verdicts.
