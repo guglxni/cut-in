@@ -46,3 +46,26 @@ gh issue list --limit 50
 | Implement or deploy | [Agent instructions](AGENTS.md), [GitHub workflow](docs/GITHUB_WORKFLOW.md), [Azure CLI runbook](docs/AZURE_DEPLOYMENT.md) |
 
 The repo is private. Run authorized model calls through Nasiko Router. Keep raw sessions, credentials and hidden grading artifacts outside git. Build the Cut In deployment image in Azure Container Registry and run it in Azure Container Apps. The report host does not execute generated patches.
+
+## Run the app shell
+
+Use Node from `.nvmrc`, Python from `.python-version`, and uv 0.12.1. Install the locks from the repository root.
+
+```bash
+npm ci --no-audit --no-fund
+npm run check
+npm run build
+uv sync --project services/control --python "$(cat .python-version)" --locked
+services/control/.venv/bin/python -m pytest -q -c services/control/pyproject.toml
+```
+
+Serve the built browser and API together.
+
+```bash
+CUT_IN_WEB_ROOT="$PWD/apps/web/dist" services/control/.venv/bin/python -m uvicorn \
+  --app-dir services/control cut_in_control.main:runtime_app --factory --port 8080
+```
+
+Open `http://127.0.0.1:8080`. The shell introduces the three replay branches. Replays, patch subsets and model billing arrive in later Units. `/healthz` shows process liveness and `/readyz` checks the configured browser build. For frontend-only development, run `npm run dev` on port 5173.
+
+Dependency installation needs package-registry access. Type checking, builds and tests then run without provider or cloud credentials. The [Azure CLI runbook](docs/AZURE_DEPLOYMENT.md) covers the remote ACR build and deployment.
