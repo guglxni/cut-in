@@ -9,6 +9,7 @@ token in ROUTER_TOKEN and the router base URL (ending in /v1) in ROUTER_URL.
 """
 
 import json
+import re
 import shlex
 import subprocess
 import tempfile
@@ -16,10 +17,11 @@ import time
 import uuid
 from pathlib import Path
 
-from services.common import digest
+from services.common import digest, read_output
+from decimal import Decimal, InvalidOperation
 from services.worker.layouts import PYTEST
 from services.worker.runners import DIGEST_PINNED
-from services.worker.workspace import InvalidPatch, apply_candidate, checkout
+from services.worker.workspace import MAX_PATCH_BYTES, InvalidPatch, apply_candidate, checkout
 
 SAVE_DIFF = ('git add -A && git diff --cached --binary '
              '"$(git rev-list --max-parents=0 HEAD | tail -n 1)" > /eval/out/raw.patch')
@@ -74,7 +76,7 @@ echo $? > /eval/out/exit_code
 def docker_command(image, network, tree, io, name):
     if not DIGEST_PINNED.search(image):
         raise ValueError("image must be pinned by sha256 digest")
-    if network in ("bridge", "host", "default", "none", ""):
+    if network in ("bridge", "host", "default", "none") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", network):
         raise ValueError("network must be a dedicated router-only network")
     return ["docker", "run", "--rm", "--name", name, "--pull", "never", "--network", network,
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--memory", "6g",
@@ -83,13 +85,24 @@ def docker_command(image, network, tree, io, name):
             image, "bash", "/eval/in/agent.sh"]
 
 
-def run_agent(runner, repo, envelope, network, initial_patch="", launch=subprocess.run):
+def launch_isolated(command, **kwargs):
+    network = command[command.index("--network") + 1]
+    info = subprocess.run(["docker", "network", "inspect", network,
+                           "--format", "{{.Driver}} {{.Internal}} {{.Id}}"],
+                          capture_output=True, text=True, check=True, timeout=10).stdout.split()
+    if len(info) != 3 or info[:2] != ["bridge", "true"] or not re.fullmatch(r"[0-9a-f]{64}", info[2]):
+        raise ValueError("a dedicated internal bridge to the Router proxy is required")
+    command[command.index("--network") + 1] = info[2]
+    return subprocess.run(command, **kwargs)
+
+
+def run_agent(runner, repo, envelope, network, initial_patch="", launch=launch_isolated, layout=PYTEST):
     """`envelope` = {base, prompt, image, model_config, wall_seconds, max_steps}."""
     if initial_patch:
         # the inherited patch obeys the same policy as any candidate, before an agent sees it
         with tempfile.TemporaryDirectory() as check:
             checkout(repo, envelope["base"], check)
-            if apply_candidate(check, initial_patch, PYTEST):
+            if apply_candidate(check, initial_patch, layout):
                 raise InvalidPatch("initial_patch_edits_tests")
     with tempfile.TemporaryDirectory() as scratch:
         tree, io = Path(scratch) / "tree", Path(scratch) / "io"
@@ -107,7 +120,15 @@ def run_agent(runner, repo, envelope, network, initial_patch="", launch=subproce
                    capture_output=True, timeout=envelope["wall_seconds"] + 120)
         except subprocess.TimeoutExpired:
             subprocess.run(["docker", "kill", name], capture_output=True)
-        read = lambda file: (io / "out" / file).read_text() if (io / "out" / file).is_file() else None
+        def read(file):
+            data = read_output(io / "out" / file, MAX_PATCH_BYTES if file == "raw.patch" else 1024)
+            if data is None:
+                return None
+            try:
+                return data.decode()
+            except UnicodeDecodeError:
+                return None
+
         code, patch = read("exit_code"), read("raw.patch")
         return {
             "runner": runner, "envelope_digest": digest(envelope), "initial_digest": digest(initial_patch),
@@ -123,6 +144,8 @@ def run_agent(runner, repo, envelope, network, initial_patch="", launch=subproce
 def compare(attempts, receipts):
     """Same-model comparison. `receipts` maps runner -> grading receipt."""
     problems = []
+    if len(attempts) != 2 or {a["runner"] for a in attempts} != set(RUNNERS):
+        problems.append("incomplete_pair")
     if len({a["envelope_digest"] for a in attempts}) != 1:
         problems.append("different_inputs")
     if len({a["initial_digest"] for a in attempts}) != 1:
@@ -134,7 +157,28 @@ def compare(attempts, receipts):
         problems.append("model_unobserved")
     elif len(models) != 1:
         problems.append("different_models")
-    if any(not a["ledger"] for a in attempts):
+    seen = set()
+
+    def settled(row):
+        key = row.get("id")
+        try:
+            amount = Decimal(row["usd"])
+        except (InvalidOperation, KeyError, TypeError):
+            return False
+        if (not isinstance(key, str) or not key or key in seen or row.get("status") != "settled"
+                or not isinstance(row["usd"], str) or not amount.is_finite() or amount < 0):
+            return False
+        seen.add(key)
+        return True
+
+    for attempt in attempts:
+        if attempt["state"] == "captured":
+            receipt = receipts.get(attempt["runner"], {})
+            if (receipt.get("verdict") not in ("resolved", "unresolved") or attempt["patch"] is None
+                    or receipt.get("patch_digest") != digest(attempt["patch"])):
+                problems.append("missing_or_unbound_grade")
+                break
+    if any(not a["ledger"] or not all(settled(row) for row in a["ledger"]) for a in attempts):
         problems.append("missing_price")
     return {
         "comparable": not problems, "problems": problems,

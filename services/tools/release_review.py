@@ -36,6 +36,8 @@ class ReviewService:
         return {"status": "ok", **{k: result[k] for k in ("evaluation_id", "decision", "reasons")}}
 
     def stage_policy(self, evaluation_id, expected_revision):
+        if evaluation_id != self.evaluate_policy()["evaluation_id"]:
+            return {"status": "refused", "reason": "foreign_evaluation"}
         try:
             receipt = self.staging.promote(evaluation_id, self.actor, expected_revision)
         except Refused as refusal:

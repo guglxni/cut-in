@@ -74,6 +74,13 @@ class AdmissionTest(unittest.TestCase):
         self.assertEqual(entry["handoff_reasons"], ["no_preservation_probe"])
         self.assertEqual(self.corpus.funnel()["probes_documented"], 0)
 
+    def test_only_reviewed_probe_fields_are_exported(self):
+        probe = {**PROBES[0], "operator_note": "private sentinel"}
+        entry = self.admit(probes=[probe, {**PROBES[1], "description": {"note": "private sentinel"}}])
+        task = json.loads((self.corpus.root / "public" / f"{entry['source_id']}.json").read_text())
+        self.assertEqual(task["probes"], PROBES[:1])
+        self.assertEqual(self.corpus.ledger.stat().st_mode & 0o777, 0o600)
+
 
 if __name__ == "__main__":
     unittest.main()

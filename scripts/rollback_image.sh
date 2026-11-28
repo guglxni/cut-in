@@ -19,10 +19,23 @@ if [[ "${2:-}" != "--execute" ]]; then
   exit 0
 fi
 
-echo "before: $(az containerapp show "${target[@]}" --query 'properties.template.containers[0].image' -o tsv)"
-az containerapp update "${target[@]}" --image "$image" --output none
-after="$(az containerapp show "${target[@]}" --query 'properties.template.containers[0].image' -o tsv)"
-echo "after: $after"
-echo "ready revision: $(az containerapp show "${target[@]}" --query properties.latestReadyRevisionName -o tsv)"
-[[ "$after" == "$image" ]] || { echo "image does not match the requested digest" >&2; exit 1; }
-echo "now run the HTTP smoke checks and confirm the ready revision is the new one"
+previous=$(az containerapp show "${target[@]}" --query 'properties.template.containers[0].image' -o tsv)
+[[ "${previous%%[:@]*}" == "${image%@*}" ]] || { echo "Rollback repository differs from the active image" >&2; exit 1; }
+known=$(az containerapp revision list "${target[@]}" --all \
+  --query "[?properties.template.containers[0].image=='$image'].name | [0]" -o tsv)
+[[ -n "$known" ]] || { echo "Requested digest has no prior app revision" >&2; exit 1; }
+revision=$(az containerapp update "${target[@]}" --image "$image" --query properties.latestRevisionName -o tsv)
+[[ -n "$revision" ]] || exit 1
+for attempt in {1..36}; do
+  ready=$(az containerapp show "${target[@]}" --query properties.latestReadyRevisionName -o tsv)
+  if [[ "$ready" == "$revision" ]]; then
+    observed=$(az containerapp revision show "${target[@]}" --revision "$revision" \
+      --query 'properties.template.containers[0].image' -o tsv)
+    [[ "$observed" == "$image" ]] || { echo "Ready revision digest mismatch" >&2; exit 1; }
+    printf 'Previous image %s\nRestored image %s\nReady revision %s\n' "$previous" "$observed" "$revision"
+    exit 0
+  fi
+  if (( attempt < 36 )); then sleep 5; fi
+done
+echo "Rollback revision did not become ready" >&2
+exit 1

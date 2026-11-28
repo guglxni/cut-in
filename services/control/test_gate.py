@@ -71,6 +71,7 @@ class JudgeTest(unittest.TestCase):
             ("insufficient_evidence", "stale_or_foreign_policy"):
                 lambda r: r.update(policy_digest="0" * 64),
             ("insufficient_evidence", "budget_mismatch"): lambda r: r.update(budget={"seconds": 9}),
+            ("insufficient_evidence", "malformed_report"): lambda r: r["cases"][0].pop("reference"),
         }
         for (decision, reason), mutate in cases.items():
             result = self.decide(mutate)

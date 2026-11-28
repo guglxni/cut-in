@@ -2,9 +2,10 @@
 touch, how to run them and how to read the results."""
 
 import re
+from urllib.parse import quote
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from pathlib import Path
+from services.common import read_output
 from typing import Callable
 
 
@@ -22,10 +23,11 @@ class Layout:
 def parse_junit(path):
     """Return ({`classname::name[param]`: passed|failed|skipped}, collection error count)."""
     results, collection_errors = {}, 0
-    if not Path(path).is_file():
+    data = read_output(path, 8 * 1024 * 1024)
+    if data is None:
         return results, collection_errors
     try:
-        cases = list(ET.parse(path).iter("testcase"))
+        cases = list(ET.fromstring(data).iter("testcase"))
     except ET.ParseError:
         return results, 1
     for case in cases:
@@ -58,10 +60,11 @@ def parse_node_junit(path):
     """Node's reporter: nested <testsuite> names, an absolute `file` per case, and a file that
     fails to load reported as a test case named after the file."""
     results, collection_errors = {}, 0
-    if not Path(path).is_file():
+    data = read_output(path, 8 * 1024 * 1024)
+    if data is None:
         return results, collection_errors
     try:
-        root = ET.parse(path).getroot()
+        root = ET.fromstring(data)
     except ET.ParseError:
         return results, 1
 
@@ -71,7 +74,8 @@ def parse_node_junit(path):
             if child.tag == "testsuite":
                 walk(child, [*suites, child.get("name", "")])
             elif child.tag == "testcase":
-                file, name = child.get("file", ""), child.get("name", "")
+                file = child.get("file") or child.get("classname", "")
+                name = child.get("name", "")
                 for top in ("/tests/", "/probes/"):
                     if top in file:
                         file = top[1:] + file.rpartition(top)[2]
@@ -92,6 +96,19 @@ def parse_node_junit(path):
 # One shape only: npm project with a lock file, tests named *.test.* under `tests/`, run by the
 # built-in `node --test` (TypeScript only as far as Node strips types). Dependencies are baked into
 # the image at /node_modules.
+# The pinned Node 22 JUnit writer omits the file attribute. Pass the event's
+# source file through its classname field before the built-in XML serialization.
+NODE_REPORTER = "data:text/javascript," + quote("""
+import { junit } from 'node:test/reporters';
+async function* withFile(events) {
+  for await (const event of events) {
+    if (event.data.file) event.data.classname = event.data.file;
+    yield event;
+  }
+}
+export default async function* report(events) { yield* junit(withFile(events)); }
+""", safe="")
+
 NODE = Layout(
     name="npm-node-test",
     is_test=lambda path: path.startswith("tests/"),
@@ -99,7 +116,7 @@ NODE = Layout(
         r"(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|\.npmrc|\.nvmrc|"
         r"tsconfig[^/]*\.json)$|(^|/)node_modules/|^probes/"),
     command=lambda report, paths: [
-        "--test", "--test-reporter=junit", f"--test-reporter-destination={report}",
+        "--test", f"--test-reporter={NODE_REPORTER}", f"--test-reporter-destination={report}",
         *[f"{p}/**/*.test.{{js,mjs,cjs,ts,mts}}" for p in paths]],
     interpreter="node",
     parse=parse_node_junit,

@@ -36,7 +36,8 @@ def problems(spec, root):
     files = spec.get("files") or []
     for name in files:
         path = (root / name).resolve()
-        if not path.is_relative_to(root) or (root / name).is_symlink():
+        if (Path(name).is_absolute() or ".." in Path(name).parts or name != Path(name).as_posix()
+                or path != root / name or name in ("MANIFEST.json", "README.md")):
             found.append(f"outside_repository:{name}")
         elif PRIVATE.search(name):
             found.append(f"private_path:{name}")

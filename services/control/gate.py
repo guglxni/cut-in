@@ -45,6 +45,12 @@ def validate_policy(policy):
         return problems
     if policy["corpus_digest"] != corpus_digest(policy["case_ids"]):
         problems.append("corpus_digest_mismatch")
+    if not policy["case_ids"] or len(set(policy["case_ids"])) != len(policy["case_ids"]):
+        problems.append("invalid_case_ids")
+    for key in ("min_valid_coverage", "max_quality_loss", "min_savings"):
+        value = policy[key]
+        if isinstance(value, bool) or not isinstance(value, (float, int)) or not 0 <= value <= 1:
+            problems.append(f"invalid_{key}")
     if policy["min_clusters"] < 2:
         problems.append("single_case_policy")  # one case can demonstrate a hold, never a rollout
     return problems
@@ -98,6 +104,10 @@ def judge(policy, report):
         return out("insufficient_evidence", mismatched)
 
     cases = report.get("cases") or []
+    if any(not isinstance(case, dict) or not {"case_id", "cluster_id"} <= case.keys()
+           or not all(isinstance(case.get(arm), dict) for arm in ("candidate", "reference"))
+           for case in cases):
+        return out("insufficient_evidence", ["malformed_report"])
     # A verified critical failure blocks even if the rest of the evidence is incomplete.
     if any(case["candidate"].get("critical") for case in cases):
         return out("block", ["critical_regression"])
