@@ -1,5 +1,8 @@
 # Three-minute Talk-N-Ops demo
 
+The recorded native UI walkthrough uses synthetic sessions and takes 17 seconds. The final step shows why the run has insufficient pricing evidence. Light and dark screenshots show the original and revised dataset views. [Watch the walkthrough](evidence/native-ui/README.md)
+
+
 **0:00–0:30.** Open a real issue and its qualified pre-fix snapshot. Show the source funnel and the issue-derived reproduction. Show an existing behavior that should stay intact.
 
 **0:30–1:20.** Load the cheap model's real draft. Show the prespecified visible tests and the failing preservation check when observed. Toggle a change group and inspect the observed subset that restores it while making progress on the reproduction. If a short live probe is reliable, execute one and label its run ID. Long jobs use recorded evidence.
