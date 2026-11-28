@@ -2,9 +2,9 @@
 
 # ✂️ Cut In
 
-### Is a cheaper model good enough for *your* work, and which of its changes should a stronger model keep?
+### Is a cheaper model good enough for *your* work?
 
-Private, SWE-bench-style evals from your own coding sessions, with a gate that **blocks a model switch that would make results worse** and an **intent-checked release path**.
+Our answer to the **Talk-N-Ops AI Buildathon** problem statement: Nasiko's replay evals now work on **Python** repositories, report **which model is good enough with honest error bars**, and **block a model switch that would make results worse**, using the router's own cost.
 
 <p>
   <a href="https://github.com/Nasiko-Labs/nasiko"><img alt="Built on Nasiko" src="https://img.shields.io/badge/Built_on_Nasiko-111827?style=for-the-badge"></a>
@@ -36,31 +36,30 @@ Private, SWE-bench-style evals from your own coding sessions, with a gate that *
 
 </div>
 
-<table>
-<tr>
-<td width="33%" valign="top">
+## 🎯 The problem, and how Cut In solves it
 
-### 🐍 Python evals in Nasiko
+> [!NOTE]
+> **From the brief:** teams spend most of their AI budget on the biggest model, because nobody can prove a cheaper one would do. Public leaderboards measure someone else's tasks. Nasiko's replay evals already turn a team's own finished Claude Code work into a private, SWE-bench-style benchmark, *"but only in a narrow slice: Claude Code sessions, Rust (Cargo) repositories, and one replay agent. Most teams write Python or TypeScript."* The challenge is to extend Nasiko's evals so more teams can answer *"which model is good enough for our work, and what does it cost?"* with real numbers.
 
-Nasiko turned only **Rust** sessions into eval tasks. Cut In adds **pytest** repositories, with SWE-bench-compatible parsing, language-aware scope, and protection of test-runner files.
+**The answer a team gets.** This is a template; the real numbers come from [#57](https://github.com/guglxni/cut-in/issues/57):
 
-</td>
-<td width="33%" valign="top">
+```text
+On <your repo> (Python, <T> verified tasks from <S> sessions):
+  <cheaper model> resolves <x>% (95% range <lo>–<hi>%) vs <current model> <y>%, at <s>% lower cost per task.
+  nasiko eval gate → PASS | BLOCK | NOT ENOUGH EVIDENCE, and the reason.
+```
 
-### 🚦 Evidence-gated switch
+| The brief asks for | What Cut In does | Where |
+| --- | --- | --- |
+| **Direction 1: more languages.** *"Detect build and test commands for Python (pytest)… and separate test files from the fix, so repositories in those languages can become datasets."* | Detects one well-defined Python shape (`pyproject.toml` or `setup.py`, `tests/`, and a uv, Poetry or pip lock) and picks the interpreter. Splits tests from the fix with the repository's own rules, scopes each run to the task's test modules, and reads pytest results exactly as SWE-bench does. | `evals/src/spec.rs`, `testlog.rs`, `harvest.rs`, `server/src/evals/build.rs` · [#54](https://github.com/guglxni/cut-in/issues/54) [#55](https://github.com/guglxni/cut-in/issues/55) [#56](https://github.com/guglxni/cut-in/issues/56) |
+| **Direction 3: reports you can act on.** *"Confidence that holds up with few tasks… a recommended model."* | A **Decision** step on the Evals page and `nasiko eval gate`. Both pair two models on the same tasks, give the resolved-rate change with a 95% bootstrap range, and state the saving. When the data can't support a conclusion, they say *not enough evidence* and why. | `evals/src/switch.rs`, `ui/shared/features/src/evals/` · [#59](https://github.com/guglxni/cut-in/issues/59) [#60](https://github.com/guglxni/cut-in/issues/60) |
+| **Bonus:** *"an eval that blocks a deploy or a model switch that would make results worse."* | `nasiko eval gate` exits **1** on a worse switch, so a deploy script stops. The switch itself is a tool call that needs a passing gate for that exact run **and** an AgntID-authorized task. | `cli/src/commands/eval/remote.rs`, `services/tools/release_review.py` · [#62](https://github.com/guglxni/cut-in/issues/62) |
+| **Trustworthy results (25%):** *"grading that can't be gamed, flaky tests handled, honest error bars, no leaked answers."* | Hidden tests run in a fresh **no-network** container. An agent's edits to tests **and to test-runner files** (`conftest.py`, `pyproject.toml`, lock files, `.pth`) are removed before grading. Repeated gate runs drop flaky tests. An unpriced attempt counts as *insufficient evidence*, never as free. | `spec.rs` `protected_paths`, `gate.rs`, `services/worker/` |
+| **Real numbers (20%):** *"run end to end on real data; the conclusion follows from the numbers."* | Every cost is the Nasiko Router's settled figure. The run on real Python sessions is the next step. | [#57](https://github.com/guglxni/cut-in/issues/57) |
+| **Engineering quality (20%):** *tests, clean code, `cargo fmt`, `cargo check`, `cargo clippy` with zero warnings.* | Every change ships with unit tests. CI runs `cargo fmt`, Clippy with `-D warnings`, the evals tests and the UI test suite. The work goes upstream as a pull request against `Nasiko-Labs/nasiko`, as the brief prefers. | [#71](https://github.com/guglxni/cut-in/issues/71) |
+| **Demo and clarity (10%):** *a judge understands the result in three minutes.* | One screen gives the verdict, its range, the saving and the reasons. [Walkthrough](docs/evidence/native-ui/walkthrough.mp4) | [Demo plan](docs/DEMO.md) |
 
-`nasiko eval gate` and a new **Decision** step pair two models on the same tasks, using the **router's own costs** and a 95% range. The verdict is **pass**, **block** or **not enough evidence**.
-
-</td>
-<td width="33%" valign="top">
-
-### 🧪 Patch handoff
-
-A cheap model drafts. Cut In tests **which of its changes help**, then measures a stronger model finishing from the **full draft**, a **tested subset**, or a **clean checkout**.
-
-</td>
-</tr>
-</table>
+*Beyond the brief:* Cut In also asks which of a cheap model's changes a stronger model should keep. It tests a draft's change groups and compares the stronger model finishing from the **full draft**, a **tested subset** or a **clean checkout** ([design](docs/PATCH_HANDOFF.md)).
 
 > [!IMPORTANT]
 > **Status, 28 November 2026.** Python evals, the gate and the AgntID path are built and tested with controlled and synthetic data. **No priced model run has happened yet.** Every screen below shows Nasiko's mock data, and no figure here is a measured model result. Real numbers come with [#57](https://github.com/guglxni/cut-in/issues/57).
@@ -68,6 +67,7 @@ A cheap model drafts. Cut In tests **which of its changes help**, then measures 
 <details>
 <summary><b>📑 Contents</b></summary>
 
+- [🎯 The problem, and how Cut In solves it](#-the-problem-and-how-cut-in-solves-it)
 - [▶ See it](#-see-it)
 - [🧩 UI components](#-ui-components)
 - [⚙️ How it works](#%EF%B8%8F-how-it-works)
