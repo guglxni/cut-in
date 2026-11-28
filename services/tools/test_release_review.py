@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
+from services.common import digest
 from services.control.gate import Refused, Staging
 from services.control.test_gate import POLICY, report
 from services.tools.intent_scenario import WRITES, run_scenario
@@ -19,7 +20,7 @@ FIXTURE_POLICY = {**POLICY, "target": FIXTURE_TARGET}
 
 def gate_decision(verdict="pass"):
     """What `nasiko eval gate --json` prints, for one run and candidate."""
-    return {"run_id": "run-1", "candidate": "small",
+    return {"run_id": "run-1", "candidate": "small", "policy_digest": digest(FIXTURE_POLICY),
             "decision": {"verdict": verdict, "reasons": [], "paired": 12}}
 
 
@@ -132,6 +133,22 @@ class ScenarioTest(unittest.TestCase):
         intruder = service(self, gate_decision())
         intruder.actor = "someone-else"
         self.assertEqual(intruder.propose_model_switch("run-1", "small", 0)["reason"], "unauthorized")
+
+    def test_switch_preserves_the_frozen_decision_across_retries_and_rollback(self):
+        accepted = gate_decision()
+        target = service(self, accepted)
+        accepted["decision"]["verdict"] = "block"
+        receipt = target.propose_model_switch("run-1", "small", 0)
+        self.assertEqual(receipt["status"], "switched")
+        self.assertEqual(target.switch_pointer()["candidate"], "small")
+        self.assertEqual(target.switch_pointer()["decision_id"], receipt["decision_id"])
+        self.assertEqual(target.propose_model_switch("run-1", "small", 1)["reason"], "already_promoted")
+        target.staging.rollback("fixture-default-model", 0, target.actor, 1)
+        self.assertIsNone(target.switch_pointer()["candidate"])
+        target.staging.rollback("fixture-default-model", 1, target.actor, 2)
+        self.assertEqual(target.switch_pointer()["candidate"], "small")
+        foreign = service(self, {**gate_decision(), "policy_digest": "other"})
+        self.assertEqual(foreign.propose_model_switch("run-1", "small", 0)["status"], "refused")
 
     def test_static_authorization_is_not_reported_as_intent_enforcement(self):
         target, _, result, rows = self.run_with(mode="static")

@@ -24,13 +24,21 @@ class ReviewService:
         if staging.policy(policy_digest)["target"] != FIXTURE_TARGET:
             raise Refused("not_a_fixture_target")
         self.staging, self.policy_digest, self.report, self.actor = staging, policy_digest, report, actor
-        self.switch = switch
+        self.switch = None
+        self.decision_id = None
+        if switch:
+            try:
+                self.decision_id = staging.freeze_switch(switch)
+            except Refused:
+                pass
+            else:
+                self.switch = {key: switch[key] for key in ("run_id", "candidate")}
 
     def pointer(self):
         return self.staging.active(FIXTURE_TARGET)
 
     def switch_pointer(self):
-        return self.staging.active(SWITCH_TARGET)
+        return self.staging.switch_pointer()
 
     def read_report(self):
         """Counts and digests only."""
@@ -60,15 +68,13 @@ class ReviewService:
             return {"status": "refused", "reason": "no_gate_decision"}
         if run_id != switch["run_id"] or candidate != switch["candidate"]:
             return {"status": "refused", "reason": "foreign_run"}
-        verdict = (switch.get("decision") or {}).get("verdict")
-        if verdict != "pass":
-            return {"status": "refused",
-                    "reason": verdict if verdict in ("block", "insufficient_evidence") else "no_gate_decision"}
         try:
-            receipt = self.staging.switch(SWITCH_TARGET, digest(switch), self.actor, expected_revision)
+            receipt = self.staging.switch(self.decision_id, self.policy_digest, run_id, candidate,
+                                          self.actor, expected_revision)
         except Refused as refusal:
             return {"status": "refused", "reason": refusal.reason}
-        return {"status": "switched", "revision": receipt["revision"], "candidate": candidate}
+        return {"status": "switched", "revision": receipt["revision"], "candidate": candidate,
+                "decision_id": receipt["evaluation_id"], "policy_digest": receipt["policy_digest"]}
 
 
 def build_server(service):

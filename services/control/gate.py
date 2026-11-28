@@ -218,6 +218,7 @@ class Staging:
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS policy (digest TEXT PRIMARY KEY, body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS evaluation (id TEXT PRIMARY KEY, body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS switch_decision (id TEXT PRIMARY KEY, body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS pointer (
               target TEXT NOT NULL, revision INTEGER NOT NULL, policy_digest TEXT NOT NULL,
               evaluation_id TEXT, actor TEXT NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL,
@@ -328,27 +329,68 @@ class Staging:
         def move():
             if to_revision == 0:
                 restored = "reference"
+                previous_evaluation = None
             else:
                 row = self.db.execute(
-                    "SELECT policy_digest FROM pointer WHERE target = ? AND revision = ?",
+                    "SELECT policy_digest,evaluation_id FROM pointer WHERE target = ? AND revision = ?",
                     (target, to_revision)).fetchone()
                 if row is None or to_revision >= expected_revision:
                     raise Refused("unknown_revision")
-                restored = row[0]
+                restored, previous_evaluation = row
                 if restored != "reference":
                     self.policy(restored)
-            return self._move(target, expected_revision, restored, None, actor, "rollback")
+            return self._move(target, expected_revision, restored, previous_evaluation if target == "fixture-default-model" else None, actor, "rollback")
 
         return self._audited(actor, None, move, request_id, ["rollback", target, to_revision, expected_revision])
 
-    def switch(self, target, decision_digest, actor, expected_revision, *, request_id=None):
-        """Append a revision naming the model-switch decision it applies (CI-37). The caller has
-        checked that decision; this keeps the authorized actor, revision and idempotency checks."""
-        def move():
-            return self._move(target, expected_revision, decision_digest, None, actor, "switch")
+    def freeze_switch(self, envelope):
+        """Ingest the trusted operator's bound native gate result; tool callers cannot submit it."""
+        if not isinstance(envelope, dict) or not isinstance(envelope.get("decision"), dict):
+            raise Refused("no_gate_decision")
+        decision = envelope["decision"]
+        required = ("run_id", "candidate", "policy_digest")
+        if any(not isinstance(envelope.get(k), str) or not envelope[k].strip() for k in required):
+            raise Refused("no_gate_decision")
+        if self.policy(envelope["policy_digest"])["target"] != "fixture-staging":
+            raise Refused("not_a_fixture_target")
+        if decision.get("verdict") not in ("pass", "block", "insufficient_evidence"):
+            raise Refused("no_gate_decision")
+        if decision["verdict"] == "pass" and (decision.get("reasons") != [] or
+                type(decision.get("paired")) is not int or decision["paired"] < 1):
+            raise Refused("no_gate_decision")
+        body = json.dumps(envelope, sort_keys=True, allow_nan=False)
+        key = digest(envelope)
+        self.db.execute("INSERT OR IGNORE INTO switch_decision VALUES (?,?)", (key, body))
+        return key
 
-        return self._audited(actor, None, move, request_id,
-                             ["switch", target, decision_digest, expected_revision])
+    def switch(self, decision_id, policy_digest, run_id, candidate, actor, expected_revision):
+        def move():
+            row = self.db.execute("SELECT body FROM switch_decision WHERE id=?", (decision_id,)).fetchone()
+            if row is None:
+                raise Refused("no_gate_decision")
+            saved = json.loads(row[0])
+            if saved["policy_digest"] != policy_digest:
+                raise Refused("foreign_policy")
+            if (saved["run_id"], saved["candidate"]) != (run_id, candidate):
+                raise Refused("foreign_run")
+            if saved["decision"]["verdict"] != "pass":
+                raise Refused(saved["decision"]["verdict"])
+            if type(expected_revision) is not int or expected_revision < 0:
+                raise Refused("revision_conflict")
+            if self.db.execute("SELECT 1 FROM pointer WHERE kind='switch' AND evaluation_id=?", (decision_id,)).fetchone():
+                raise Refused("already_promoted")
+            return self._move("fixture-default-model", expected_revision, policy_digest, decision_id, actor, "switch")
+
+        return self._audited(actor, decision_id, move)
+
+    def switch_pointer(self):
+        row = self.db.execute("SELECT p.revision,p.policy_digest,p.evaluation_id,d.body FROM pointer p "
+                              "LEFT JOIN switch_decision d ON p.evaluation_id=d.id "
+                              "WHERE p.target='fixture-default-model' ORDER BY p.revision DESC LIMIT 1").fetchone()
+        if row is None:
+            return {"revision": 0, "policy_digest": "reference", "candidate": None, "decision_id": None}
+        return {"revision": row[0], "policy_digest": row[1], "decision_id": row[2],
+                "candidate": json.loads(row[3])["candidate"] if row[3] else None}
 
     def history(self, target):
         return [dict(zip(("revision", "policy_digest", "evaluation_id", "actor", "kind", "at"), row))

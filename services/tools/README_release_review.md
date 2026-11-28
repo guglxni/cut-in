@@ -16,3 +16,5 @@ Use a fresh service and store for each run.
 
 **No real AgntID decision has been recorded.** The comparison logic is tested with a fake runtime; the
 real SDK was exercised only against the tool server with no proxy, where it makes no claim.
+
+The trusted operator binds the run ID, candidate and frozen fixture policy digest to its native gate JSON at ingestion. The server stores the immutable decision and links each pointer revision to its digest. Replaying a used decision is refused. Rollback preserves the historical candidate and decision linkage.
