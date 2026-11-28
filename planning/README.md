@@ -6,6 +6,8 @@ Issue numbers and owners are stable. Fetch native status and blockers before sta
 
 P0 denotes the submission path. P1 and P2 extend reach and robustness.
 
+Units CI-29 through CI-37 track the proposed upstream Nasiko work. The project decision and external publication are tracked in [#63](https://github.com/guglxni/cut-in/issues/63).
+
 | Unit | Milestone | Priority | Issue | Blocked by |
 | --- | --- | --- | --- | --- |
 | CI-01 | M1 | P0 | [#1 Bootstrap the handoff app and Azure CLI deployment path](https://github.com/guglxni/cut-in/issues/1) | – |
