@@ -20,14 +20,14 @@ Each premium continuation uses the same model, prompt, runner and remaining budg
 
 The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app serves control and report surfaces and is packaged for Azure Container Apps. The optional AgntID track uses a text reviewer to compare review-only and explicitly authorized task contexts against an isolated staging pointer. The planned combined path joins the Nasiko trace, AgntID decision and independently observed change. The current AgntID evidence includes SDK tests and a live capability inventory. Cut In’s protected staging call awaits live verification.
 
-[Architecture](architecture.md) · [AgntID scenario](docs/AGNTID_TRACK.md) · [Three-minute demo](docs/DEMO.md)
+[Architecture](architecture.md) · [AgntID scenario](docs/AGNTID_TRACK.md) · [Nasiko and AgntID integration](docs/AGNTID_NASIKO_INTEGRATION.md) · [Three-minute demo](docs/DEMO.md)
 
 ## Build status
 
 | Work | Status |
 | --- | --- |
 | React/TypeScript shell, FastAPI health endpoints and Azure CLI deployment path | Merged. [CI-01](https://github.com/guglxni/cut-in/pull/36) |
-| Versioned public schemas and matching Python/TypeScript digests | Draft with passing tests. [CI-02](https://github.com/guglxni/cut-in/pull/46) |
+| Versioned public schemas and matching Python and TypeScript records | Merged. [CI-02](https://github.com/guglxni/cut-in/pull/46) |
 | Nasiko config and settled-usage verifier | Draft with passing offline tests. Paid workspace evidence is pending. [CI-07](https://github.com/guglxni/cut-in/pull/47) |
 | Patch-subset testing and three priced continuations | Planned. [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
 

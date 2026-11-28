@@ -15,7 +15,7 @@
 1. Start with CI-01 and CI-02. CI-03 owns durable evidence and pointer state. CI-05 and CI-06 qualify source and grading. CI-07 and CI-17 prove the approved Nasiko baseline, then CI-18 adds Python.
 2. CI-08 runs the real priced Python baseline. CI-09 builds and validates the visible patch-subset worker. They can proceed independently when their respective blockers land. CI-10 classifies failure semantics and CI-14 exposes the paired report.
 3. CI-25 uses the subset worker and existing report to run the same premium model from full, selected and empty variants. CI-11 builds the UI against the contracts and validates recorded real evidence when available. CI-15 binds the policy and report to staging. CI-16 records the submission once all its native blockers close.
-4. Use CI-24 for repeated and held-out policy estimates, and CI-26 for contamination and sensitivity. Keep the one-case proof, exploratory slices and an eligible release-policy comparison distinct. Optional M4 work never blocks the core path. CI-12 can add the separate [AgntID intent experiment](docs/AGNTID_TRACK.md) with its own evidence and individual submission requirements.
+4. Use CI-24 for repeated and held-out policy estimates, and CI-26 for contamination and sensitivity. Keep the one-case proof, exploratory slices and an eligible release-policy comparison distinct. Optional M4 work never blocks the core path. CI-12 can add the separate [AgntID intent experiment](docs/AGNTID_TRACK.md) with its own evidence and individual submission requirements. CI-13 joins the AgntID decision, Nasiko trace and fixture receipt on an actual deployed text run. [Combined integration](docs/AGNTID_NASIKO_INTEGRATION.md)
 
 ## Evidence thresholds
 

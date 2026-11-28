@@ -21,4 +21,4 @@ Bonus proof can show a blocked handoff policy or a measured result where retaini
 
 [Demo](DEMO.md) · [Experiment protocol](EXPERIMENT_PROTOCOL.md) · [Handoff research and design](PATCH_HANDOFF.md)
 
-The [AgntID Agent Security Challenge](AGNTID_TRACK.md) has a separate individual entry and evidence package. Keep the organizer requirements, authorship and measured claims distinct.
+The [AgntID Agent Security Challenge](AGNTID_TRACK.md) has a separate individual entry and evidence package. Keep the organizer requirements, authorship and measured claims distinct. Show the actual Nasiko flow, AgntID runtime decision and fixture state for any combined claim. [Evidence checklist](AGNTID_NASIKO_INTEGRATION.md)
