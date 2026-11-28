@@ -28,7 +28,9 @@ The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app s
 | --- | --- |
 | React/TypeScript shell, FastAPI health endpoints and Azure CLI deployment path | Merged. [CI-01](https://github.com/guglxni/cut-in/pull/36) |
 | Versioned public schemas and matching Python and TypeScript records | Merged. [CI-02](https://github.com/guglxni/cut-in/pull/46) |
-| Nasiko config and settled-usage verifier | Draft with passing offline tests. Paid workspace evidence is pending. [CI-07](https://github.com/guglxni/cut-in/pull/47) |
+| Replay lineage, cursors and staging retries | Merged. [CI-03](https://github.com/guglxni/cut-in/pull/51) |
+| Nasiko config and settled-usage verifier | Merged and tested offline. The paid workspace preflight is pending. [CI-07](https://github.com/guglxni/cut-in/pull/47) |
+| Azure staging CI/CD | GitHub Actions builds in ACR and deploys by digest once staging is configured. [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
 | Patch-subset testing and three priced continuations | Planned. [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
 
 [Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md)

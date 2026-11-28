@@ -71,7 +71,14 @@ def run_arm(arm, case, directory, provision, send=send_message):
         record["grade"] = grade(case["expected"], fixture.events(), rooms, fixture.outbox())
         return record
     finally:
-        fixture.close()
+        try:
+            page = fixture.event_refs()
+            record["event_refs"] = page
+            while len(page) == 100:
+                page = fixture.event_refs(after=page[-1]["cursor"])
+                record["event_refs"].extend(page)
+        finally:
+            fixture.close()
 
 
 def run_pair(case, arms, directory, provision, send=send_message, ledgers=None, origin="synthetic"):
