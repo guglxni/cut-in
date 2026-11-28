@@ -1,22 +1,91 @@
-# Cut In
+<div align="center">
 
-**Is a cheaper model good enough for your own work, and which of a cheap model's changes should a stronger model keep?**
+# ✂️ Cut In
 
-Cut In is built on [Nasiko](https://github.com/Nasiko-Labs/nasiko), the open-source agent runtime, for the Talk-N-Ops buildathon. It does three things:
+### Is a cheaper model good enough for *your* work, and which of its changes should a stronger model keep?
 
-1. **Opens Nasiko's replay evals to Python.** Nasiko could only turn Rust (Cargo) work into eval tasks. Cut In adds pytest repositories, so Claude Code sessions in Python projects become private, SWE-bench-style benchmarks.
-2. **Gates a model switch on evidence.** `nasiko eval gate` and a Decision step on Nasiko's Evals page pair two models on the same tasks, using the router's own costs. They block a switch that would make results worse.
-3. **Tests patch handoff.** A cheap model drafts a fix. Cut In tests which of its changes help, then measures whether a stronger model does better starting from the full draft, a tested subset, or a clean checkout.
+Private, SWE-bench-style evals from your own coding sessions, with a gate that **blocks a model switch that would make results worse** and a **release-review fixture tested with the AgntID SDK**.
 
-The release-review design routes staging requests through AgntID. The tested fixture binds writes to the active task, recorded gate, model pair and expected revision. A live AgntID decision and Nasiko approval are still outstanding.
+<p>
+  <a href="https://github.com/Nasiko-Labs/nasiko"><img alt="Built on Nasiko" src="https://img.shields.io/badge/Built_on_Nasiko-111827?style=for-the-badge"></a>
+  <a href="docs/AGNTID_NASIKO_GATEWAY.md"><img alt="AgntID SDK" src="https://img.shields.io/badge/AgntID_SDK-6d28d9?style=for-the-badge"></a>
+  <a href="docs/SUBMISSION.md"><img alt="Talk-N-Ops Buildathon" src="https://img.shields.io/badge/Talk--N--Ops_Buildathon-ea580c?style=for-the-badge"></a>
+</p>
 
-> **Status, 28 November 2026.** Python evals, the gate and the AgntID path are built and tested with controlled and synthetic data. **No priced model run has happened yet.** The Nasiko screenshots use its mock service. The patch explorer uses an isolated arithmetic fixture. A measured model result requires a priced run. Real numbers come with [#57](https://github.com/guglxni/cut-in/issues/57).
+<p>
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="Rust 2024" src="https://img.shields.io/badge/Rust_2024-000000?style=flat-square&logo=rust&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white">
+  <img alt="pytest" src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white">
+  <img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white">
+  <img alt="Azure Container Apps" src="https://img.shields.io/badge/Azure_Container_Apps-0078D4?style=flat-square&logo=microsoftazure&logoColor=white">
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white">
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-1f2937?style=flat-square">
+</p>
 
-**Contents:** [See it](#see-it) · [UI components](#ui-components) · [How it works](#how-it-works) · [Command line](#command-line) · [Repository map](#repository-map) · [Build status](#build-status) · [Run it locally](#run-it-locally) · [Work on Cut In](#work-on-cut-in)
+<p>
+  <a href="#see-it"><img alt="▶ See it" src="https://img.shields.io/badge/%E2%96%B6_See_it-0b7285?style=for-the-badge"></a>
+  <a href="#ui-components"><img alt="🧩 UI components" src="https://img.shields.io/badge/%F0%9F%A7%A9_UI_components-2f9e44?style=for-the-badge"></a>
+  <a href="#how-it-works"><img alt="⚙️ How it works" src="https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_How_it_works-5f3dc4?style=for-the-badge"></a>
+  <a href="#run-it-locally"><img alt="🚀 Run it" src="https://img.shields.io/badge/%F0%9F%9A%80_Run_it-c2255c?style=for-the-badge"></a>
+</p>
+
+</div>
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🐍 Python evals in Nasiko
+
+Nasiko turned only **Rust** sessions into eval tasks. Cut In adds **pytest** repositories, with SWE-bench-compatible parsing, language-aware scope, and protection of test-runner files.
+
+</td>
+<td width="33%" valign="top">
+
+### 🚦 Evidence-gated switch
+
+`nasiko eval gate` and a new **Decision** step pair two models on the same tasks, using the **router's own costs** and a 95% range. The verdict is **pass**, **block** or **not enough evidence**.
+
+</td>
+<td width="33%" valign="top">
+
+### 🧪 Patch handoff
+
+A cheap model drafts. Cut In tests **which of its changes help**, then measures a stronger model finishing from the **full draft**, a **tested subset**, or a **clean checkout**.
+
+</td>
+</tr>
+</table>
+
+> [!IMPORTANT]
+> **Status, 28 November 2026.** Python evals, the gate and the AgntID path are built and tested with controlled and synthetic data. **No priced model run has happened yet.** The Nasiko screenshots show its mock service. The patch explorer uses an isolated arithmetic fixture. The live AgntID decision and Nasiko approval are pending. Real numbers come with [#57](https://github.com/guglxni/cut-in/issues/57).
+
+<details>
+<summary><b>📑 Contents</b></summary>
+
+- [▶ See it](#see-it)
+- [🧩 UI components](#ui-components)
+- [⚙️ How it works](#how-it-works)
+- [⌨️ Command line](#command-line)
+- [🧱 Tech stack](#tech-stack)
+- [🗺️ Repository map](#repository-map)
+- [📊 Build status](#build-status)
+- [🚀 Run it locally](#run-it-locally)
+- [🤝 Work on Cut In](#work-on-cut-in)
+
+</details>
 
 ---
 
-## See it
+
+<a name="see-it"></a>
+
+## ▶ See it
 
 ### Native Nasiko Evals with Python support
 
@@ -43,7 +112,9 @@ The mock run has no settled router prices, so Decision refuses to recommend a sw
 
 ---
 
-## UI components
+<a name="ui-components"></a>
+
+## 🧩 UI components
 
 Cut In has two interfaces:
 
@@ -114,7 +185,9 @@ With the fixture, select only `sum.py` and both probes pass. Add `label.py` and 
 
 ---
 
-## How it works
+<a name="how-it-works"></a>
+
+## ⚙️ How it works
 
 ### The patch handoff experiment
 
@@ -158,7 +231,9 @@ Live AgntID enforcement and Nasiko's approval pause still need a deployment. [Ag
 
 ---
 
-## Command line
+<a name="command-line"></a>
+
+## ⌨️ Command line
 
 `nasiko eval gate`: should a team switch to a cheaper model?
 
@@ -177,7 +252,26 @@ Only first attempts count, paired by task. The range is a seeded bootstrap, so t
 
 ---
 
-## Repository map
+<a name="tech-stack"></a>
+
+## 🧱 Tech stack
+
+| Layer | Tools | Used for |
+| --- | --- | --- |
+| **Eval engine** | <img alt="Rust" src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white"> <img alt="Nasiko evals" src="https://img.shields.io/badge/Nasiko_evals-111827?style=flat-square"> | Python spec detection, the pytest parser, harvest and scope, and `nasiko eval gate` (in Nasiko's own crates) |
+| **Native UI** | <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white"> <img alt="TanStack" src="https://img.shields.io/badge/TanStack-FF4154?style=flat-square&logo=reactquery&logoColor=white"> <img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white"> <img alt="shadcn/ui" src="https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square&logo=shadcnui&logoColor=white"> <img alt="zod" src="https://img.shields.io/badge/zod-3E67B1?style=flat-square&logo=zod&logoColor=white"> <img alt="Vitest" src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white"> | The Evals stepper (Sessions → Dataset → Compare → Decision), mocks and UI tests |
+| **Cut In app** | <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"> <img alt="React" src="https://img.shields.io/badge/React-149ECA?style=flat-square&logo=react&logoColor=white"> <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white"> <img alt="Ajv" src="https://img.shields.io/badge/Ajv-23C8D2?style=flat-square"> | The patch handoff explorer, with schema-checked evidence loading |
+| **Services** | <img alt="Python 3.12" src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white"> <img alt="Pydantic" src="https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white"> <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white"> <img alt="uv" src="https://img.shields.io/badge/uv-DE5FE9?style=flat-square&logo=uv&logoColor=white"> | Control API, intake, the staging policy gate, the worker, grading and fixtures |
+| **Testing** | <img alt="pytest" src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white"> <img alt="node --test" src="https://img.shields.io/badge/node_----test-339933?style=flat-square&logo=nodedotjs&logoColor=white"> <img alt="unittest" src="https://img.shields.io/badge/unittest-3776AB?style=flat-square&logo=python&logoColor=white"> | Task qualification, hidden grading and Cut In's own suites |
+| **Isolation** | <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white"> | No-network, read-only, digest-pinned grading containers |
+| **Models and tools** | <img alt="Nasiko Router" src="https://img.shields.io/badge/Nasiko_Router-111827?style=flat-square"> <img alt="MCP" src="https://img.shields.io/badge/MCP-1f2937?style=flat-square"> <img alt="A2A" src="https://img.shields.io/badge/A2A-374151?style=flat-square"> <img alt="AgntID" src="https://img.shields.io/badge/AgntID-6d28d9?style=flat-square"> | Every model call priced by the router; intent-checked tool calls through Nasiko's MCP gateway |
+| **Delivery** | <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"> <img alt="Azure ACR" src="https://img.shields.io/badge/Azure_ACR-0078D4?style=flat-square&logo=microsoftazure&logoColor=white"> <img alt="Container Apps" src="https://img.shields.io/badge/Container_Apps-0078D4?style=flat-square&logo=microsoftazure&logoColor=white"> | CI on every PR; build in ACR, deploy by digest, verify the ready revision |
+
+---
+
+<a name="repository-map"></a>
+
+## 🗺️ Repository map
 
 | Path | What lives there |
 | --- | --- |
@@ -191,28 +285,32 @@ Only first attempts count, paired by task. The range is a seeded bootstrap, so t
 
 ---
 
-## Build status
+<a name="build-status"></a>
+
+## 📊 Build status
 
 | Area | State | Links |
 | --- | --- | --- |
-| App shell, health endpoints, Azure CLI deploy | Merged | [CI-01](https://github.com/guglxni/cut-in/pull/36) |
-| Versioned schemas (Python and TypeScript) | Merged | [CI-02](https://github.com/guglxni/cut-in/pull/46) |
-| Replay lineage, cursors, staging retries | Merged | [CI-03](https://github.com/guglxni/cut-in/pull/51) |
-| Fixtures, intake, private grading | Merged. CI runs isolated grading on a controlled case | [#53](https://github.com/guglxni/cut-in/pull/53) · [#52](https://github.com/guglxni/cut-in/pull/52) |
-| Python in Nasiko evals: parser, spec, seams, UI language | Merged into `nasiko/base` | [#68](https://github.com/guglxni/cut-in/pull/68) · [#70](https://github.com/guglxni/cut-in/pull/70) · [#72](https://github.com/guglxni/cut-in/pull/72) · [#73](https://github.com/guglxni/cut-in/pull/73) · [#74](https://github.com/guglxni/cut-in/pull/74) · [#78](https://github.com/guglxni/cut-in/pull/78) · [#81](https://github.com/guglxni/cut-in/pull/81) |
-| `nasiko eval gate` | Merged into `nasiko/base` | [#75](https://github.com/guglxni/cut-in/pull/75) |
-| Decision step | Merged into `nasiko/base` | [#80](https://github.com/guglxni/cut-in/pull/80) · [#85](https://github.com/guglxni/cut-in/pull/85) |
-| AgntID gateway path and guarded switch | Merged. Tested with the pinned SDK; no live runtime yet | [#77](https://github.com/guglxni/cut-in/pull/77) · [#79](https://github.com/guglxni/cut-in/pull/79) |
-| Nasiko Router preflight and settled usage | Merged and tested offline. A paid workspace is pending | [CI-07](https://github.com/guglxni/cut-in/pull/47) |
-| Azure staging CI/CD | Builds in ACR, deploys by digest, checks the ready revision over HTTP | [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
-| **Real priced results** | **Pending.** Needs an authorized Nasiko workspace, consented Python sessions and two priced Router models | [#57](https://github.com/guglxni/cut-in/issues/57) · [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
-| Upstream PRs to `Nasiko-Labs/nasiko` | Not opened. Maintainer agreement comes first | [#63](https://github.com/guglxni/cut-in/issues/63) · [#71](https://github.com/guglxni/cut-in/issues/71) |
+| App shell, health endpoints, Azure CLI deploy | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> | [CI-01](https://github.com/guglxni/cut-in/pull/36) |
+| Versioned schemas (Python and TypeScript) | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> | [CI-02](https://github.com/guglxni/cut-in/pull/46) |
+| Replay lineage, cursors, staging retries | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> | [CI-03](https://github.com/guglxni/cut-in/pull/51) |
+| Fixtures, intake, private grading | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> CI runs isolated grading on a controlled case | [#53](https://github.com/guglxni/cut-in/pull/53) · [#52](https://github.com/guglxni/cut-in/pull/52) |
+| Python in Nasiko evals: parser, spec, seams, UI language | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base` | [#68](https://github.com/guglxni/cut-in/pull/68) · [#70](https://github.com/guglxni/cut-in/pull/70) · [#72](https://github.com/guglxni/cut-in/pull/72) · [#73](https://github.com/guglxni/cut-in/pull/73) · [#74](https://github.com/guglxni/cut-in/pull/74) · [#78](https://github.com/guglxni/cut-in/pull/78) · [#81](https://github.com/guglxni/cut-in/pull/81) |
+| `nasiko eval gate` | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base` | [#75](https://github.com/guglxni/cut-in/pull/75) |
+| Decision step | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> into `nasiko/base` | [#80](https://github.com/guglxni/cut-in/pull/80) · [#85](https://github.com/guglxni/cut-in/pull/85) |
+| AgntID gateway path and guarded switch | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> Tested with the pinned SDK; no live runtime yet | [#77](https://github.com/guglxni/cut-in/pull/77) · [#79](https://github.com/guglxni/cut-in/pull/79) |
+| Nasiko Router preflight and settled usage | <img alt="merged" src="https://img.shields.io/badge/merged-2f9e44?style=flat-square"> Tested offline; a paid workspace is pending | [CI-07](https://github.com/guglxni/cut-in/pull/47) |
+| Azure staging CI/CD | <img alt="configured workflow" src="https://img.shields.io/badge/workflow_ready-1971c2?style=flat-square"> The workflow builds in ACR, deploys by digest and checks the ready revision over HTTP. Staging configuration is pending. | [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
+| **Real priced results** | <img alt="pending" src="https://img.shields.io/badge/pending-c92a2a?style=flat-square"> Needs an authorized Nasiko workspace, consented Python sessions and two priced Router models | [#57](https://github.com/guglxni/cut-in/issues/57) · [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
+| Upstream PRs to `Nasiko-Labs/nasiko` | <img alt="not opened" src="https://img.shields.io/badge/not_opened-868e96?style=flat-square"> Maintainer agreement comes first | [#63](https://github.com/guglxni/cut-in/issues/63) · [#71](https://github.com/guglxni/cut-in/issues/71) |
 
 [Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md) · [Review evidence](docs/security-review.md)
 
 ---
 
-## Run it locally
+<a name="run-it-locally"></a>
+
+## 🚀 Run it locally
 
 ### Cut In app and services
 
@@ -249,13 +347,15 @@ pnpm run dev
 # http://localhost:3000/evals
 ```
 
-The native branch includes Python support, `nasiko eval gate` and the Decision step. Use the pnpm version specified in `ui/package.json`. [Native Decision](https://github.com/guglxni/cut-in/pull/80)
+`nasiko/base` has Python support, `nasiko eval gate` and the Decision step. [#85](https://github.com/guglxni/cut-in/pull/85) adds more Python demo cases to the mock data.
 
 GitHub Actions checks every PR. On `main`, the Azure job builds the tested commit in ACR and verifies the exact image digest on the ready Container Apps revision ([runbook](docs/AZURE_DEPLOYMENT.md)).
 
 ---
 
-## Work on Cut In
+<a name="work-on-cut-in"></a>
+
+## 🤝 Work on Cut In
 
 | Task | Read |
 | --- | --- |
