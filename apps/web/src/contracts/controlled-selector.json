@@ -1,0 +1,126 @@
+{
+  "origin": "controlled",
+  "selection": {
+    "schema_version": 1,
+    "checkpoint_id": "controlled-arithmetic",
+    "probe_matrix_digest": "sha256:87c777aa76235a988dddeff15d73f26b05e670ea601bd1b59ad834040db3e83c",
+    "rule_digest": "sha256:be9cc5d1a9aaaff8c1af6aba20e112e16e81c59b9c61ba502b05475d6a0302b1",
+    "tested_variants": 4,
+    "scheduled_variants": 4,
+    "result": {
+      "status": "selected",
+      "variant_digest": "sha256:aaf85570295d42b5bfa188e56165196c936e207e3b3a1027bab8947a227ef39b",
+      "restored_probes": 1,
+      "changed_lines": 2
+    }
+  },
+  "variants": [
+    {
+      "schema_version": 1,
+      "identity": {
+        "schema_version": 1,
+        "checkpoint_id": "controlled-arithmetic",
+        "base_digest": "sha256:4247d4aa2f582ca2eab770f88bb745517ced5c5830f8bc10d05b11815e714a0f",
+        "group_ids": [],
+        "patch_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "variant_digest": "sha256:ac779bb70eb9dd088777190f31f2f5f3dff53dc9df4ac8e7fafe1768a5d966b7",
+      "checkout_digest": "sha256:4247d4aa2f582ca2eab770f88bb745517ced5c5830f8bc10d05b11815e714a0f",
+      "state": "measured",
+      "probes": [
+        {
+          "probe_id": "add",
+          "result": "fail"
+        },
+        {
+          "probe_id": "label",
+          "result": "pass"
+        }
+      ],
+      "artifact_ref": null,
+      "elapsed_ms": null
+    },
+    {
+      "schema_version": 1,
+      "identity": {
+        "schema_version": 1,
+        "checkpoint_id": "controlled-arithmetic",
+        "base_digest": "sha256:4247d4aa2f582ca2eab770f88bb745517ced5c5830f8bc10d05b11815e714a0f",
+        "group_ids": [
+          "g1"
+        ],
+        "patch_digest": "sha256:f557ddc6a11c288e2a41656857fbe1047e893bea4cac60bbaea1ccbf507152f3"
+      },
+      "variant_digest": "sha256:1c065c17429c69fb151c06e0f143e55767972b759cd0d12e499874b2e1156033",
+      "checkout_digest": "sha256:951b654c65780397899969ebbcd5d0f0e3397e19c6c846e2dbbd72bcb02b2afd",
+      "state": "measured",
+      "probes": [
+        {
+          "probe_id": "add",
+          "result": "fail"
+        },
+        {
+          "probe_id": "label",
+          "result": "fail"
+        }
+      ],
+      "artifact_ref": null,
+      "elapsed_ms": null
+    },
+    {
+      "schema_version": 1,
+      "identity": {
+        "schema_version": 1,
+        "checkpoint_id": "controlled-arithmetic",
+        "base_digest": "sha256:4247d4aa2f582ca2eab770f88bb745517ced5c5830f8bc10d05b11815e714a0f",
+        "group_ids": [
+          "g2"
+        ],
+        "patch_digest": "sha256:868797720a1ae21cb77b007100b327050d33ef876e7baedc155502f6f966f4cf"
+      },
+      "variant_digest": "sha256:aaf85570295d42b5bfa188e56165196c936e207e3b3a1027bab8947a227ef39b",
+      "checkout_digest": "sha256:3f3d51e861a1325344660034114ab1516923704fc8951460f4c6a9eb5993b53a",
+      "state": "measured",
+      "probes": [
+        {
+          "probe_id": "add",
+          "result": "pass"
+        },
+        {
+          "probe_id": "label",
+          "result": "pass"
+        }
+      ],
+      "artifact_ref": null,
+      "elapsed_ms": null
+    },
+    {
+      "schema_version": 1,
+      "identity": {
+        "schema_version": 1,
+        "checkpoint_id": "controlled-arithmetic",
+        "base_digest": "sha256:4247d4aa2f582ca2eab770f88bb745517ced5c5830f8bc10d05b11815e714a0f",
+        "group_ids": [
+          "g1",
+          "g2"
+        ],
+        "patch_digest": "sha256:4c02494e8eb64bd973d95024ac252b872604d3713f3753192cf3285b39566f5e"
+      },
+      "variant_digest": "sha256:155f75e6c24979d7d10e8e60c7167998a308214fd3b5c9c98d07929118620dee",
+      "checkout_digest": "sha256:8234c0923db64a7da1ea6787bc31c0d507470782851d39c30f80794f0eb44ebf",
+      "state": "measured",
+      "probes": [
+        {
+          "probe_id": "add",
+          "result": "pass"
+        },
+        {
+          "probe_id": "label",
+          "result": "fail"
+        }
+      ],
+      "artifact_ref": null,
+      "elapsed_ms": null
+    }
+  ]
+}

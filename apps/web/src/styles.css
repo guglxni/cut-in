@@ -129,3 +129,18 @@ h2 {
   max-width: 42rem;
   margin-top: 1rem;
 }
+
+.intro { margin-bottom: 1.8rem; }
+.source, .upload { display: block; margin: .8rem 0; }
+.upload input { margin: .35rem; max-width: 100%; }
+.matrix { margin: 2.25rem 0; }
+fieldset { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid #9dad9b; }
+fieldset label { display: inline-flex; gap: .45rem; align-items: center; min-height: 2.5rem; cursor: pointer; }
+input:focus-visible, summary:focus-visible { outline: 2px solid #236644; outline-offset: 3px; }
+table { border-collapse: collapse; width: 100%; margin: .85rem 0; }
+th, td { padding: .6rem; border-bottom: 1px solid #cbd4c9; text-align: left; vertical-align: top; }
+thead { background: #e5f2e7; }
+.table-scroll { overflow-x: auto; }
+summary { cursor: pointer; }
+dd, td { overflow-wrap: anywhere; }
+dd { margin: .25rem 0 .6rem; font-family: monospace; }

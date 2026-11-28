@@ -37,7 +37,9 @@ The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app s
 
 [Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md)
 
-## Run the app shell
+## Run the patch explorer
+
+The opening view loads the hosted arithmetic fixture. Select just `sum.py` to see both probes pass. Add `label.py` to see the preservation test fail. File selection reads the frozen matrix. Open a worker JSON export to inspect another checkpoint in the browser. The continuation table shows individually recorded grades and Router charges when they accompany that checkpoint. [Hosted fixture](https://github.com/guglxni/cut-in/actions/runs/46135199023)
 
 Use Node from `.nvmrc`, Python from `.python-version`, and uv 0.12.1.
 

@@ -69,3 +69,26 @@ test("rejects contradictory lineage and coverage", async () => {
     ...report, complete_cases: report.eligible_cases + 1,
   }), /coverage/);
 });
+
+const {loadEvidence} = await import("../src/contracts/explorer.ts");
+const sample = JSON.parse(readFileSync(new URL("../src/contracts/controlled-selector.json", import.meta.url)));
+test("the hosted four-subset receipt selects the arithmetic fix and shows the preservation loss", async () => {
+  const report = await loadEvidence(sample);
+  assert.equal(report.index.get("g2").variant_digest, report.chosen);
+  assert.deepEqual(report.index.get("g1,g2").probes.map(p => p.result), ["pass", "fail"]);
+  assert.equal(report.branch.size, 0);
+  await assert.rejects(loadEvidence({...sample, variants:sample.variants.slice(1)}));
+});
+
+test("a single checkpoint binds all three continuation grades and itemized Router rows", async () => {
+  const checkpoint = {...records.DraftCheckpoint, checkpoint_id:sample.selection.checkpoint_id,
+    base_digest:sample.variants[0].identity.base_digest};
+  const attempts = ["full","selected","clean"].map((arm,i) => ({...records.Attempt, arm, attempt_id:arm,
+    checkpoint_id:checkpoint.checkpoint_id, starting_variant_digest:sample.variants[[3,2,0][i]].variant_digest}));
+  const prices = [{...records.CostEvidence,period:"continuation",attempt_id:"full"}];
+  const packet = {...sample, checkpoint, attempts, prices};
+  assert.equal((await loadEvidence(packet)).branch.size,3);
+  await assert.rejects(loadEvidence({...packet, prices:[...prices,...prices]}));
+  await assert.rejects(loadEvidence({...packet, attempts:[{...attempts[0], model_config_id:"different"},...attempts.slice(1)]}));
+  await assert.rejects(loadEvidence({...packet, attempts:[{...attempts[0], starting_variant_digest:sample.variants[0].variant_digest}]}));
+});
