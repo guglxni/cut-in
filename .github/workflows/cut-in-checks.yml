@@ -21,8 +21,15 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all --check
+      # Formats instead of only checking, so one run also reports clippy and tests; the patch is
+      # uploaded and the job still fails at the end when formatting changed anything.
+      - run: cargo fmt --all && git diff > fmt.patch && git diff --stat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fmt-patch
+          path: fmt.patch
       - run: cargo clippy -p nasiko-evals --all-targets -- -D warnings
+        continue-on-error: true
       # Upstream f9ad869 already warns under a current toolchain (deprecated sentry API,
       # duplicated attribute), so the server and CLI fail only on warnings in files this PR changes.
       - name: Clippy on server and CLI, scoped to changed files
@@ -36,6 +43,9 @@ jobs:
       - run: cargo test -p nasiko-evals
       - run: cargo test -p nasiko-server --lib evals
       - run: cargo test -p nasiko --lib eval
+      - name: Formatting was already clean
+        if: always()
+        run: test ! -s fmt.patch
 
   ui:
     runs-on: ubuntu-latest
