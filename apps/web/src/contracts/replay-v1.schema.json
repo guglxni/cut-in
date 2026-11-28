@@ -1,0 +1,1221 @@
+{
+  "$defs": {
+    "Abstention": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "no_improvement",
+            "ineligible",
+            "incomplete",
+            "full_only",
+            "equivalent"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "const": "abstained",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "title": "Abstention",
+      "type": "object"
+    },
+    "ActiveAttempt": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "queued",
+            "running"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ActiveAttempt",
+      "type": "object"
+    },
+    "Attempt": {
+      "additionalProperties": false,
+      "properties": {
+        "arm": {
+          "enum": [
+            "baseline",
+            "full",
+            "selected",
+            "clean"
+          ],
+          "title": "Arm",
+          "type": "string"
+        },
+        "attempt_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "bounds": {
+          "$ref": "#/$defs/AttemptBounds"
+        },
+        "checkpoint_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Checkpoint Id"
+        },
+        "model_config_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Model Config Id",
+          "type": "string"
+        },
+        "observed_model": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed Model"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ActiveAttempt"
+            },
+            {
+              "$ref": "#/$defs/TerminalAttempt"
+            }
+          ],
+          "title": "Result"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "starting_variant_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Starting Variant Digest"
+        },
+        "task_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Task Digest",
+          "type": "string"
+        },
+        "trace_refs": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+            "type": "string"
+          },
+          "title": "Trace Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "attempt_id",
+        "run_id",
+        "task_digest",
+        "arm",
+        "checkpoint_id",
+        "starting_variant_digest",
+        "bounds",
+        "model_config_id",
+        "observed_model",
+        "trace_refs",
+        "result"
+      ],
+      "title": "Attempt",
+      "type": "object"
+    },
+    "AttemptBounds": {
+      "additionalProperties": false,
+      "properties": {
+        "max_actions": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Max Actions",
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "timeout_seconds",
+        "max_actions"
+      ],
+      "title": "AttemptBounds",
+      "type": "object"
+    },
+    "CostEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "period": {
+          "enum": [
+            "baseline",
+            "prefix",
+            "continuation"
+          ],
+          "title": "Period",
+          "type": "string"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SettledPrice"
+            },
+            {
+              "$ref": "#/$defs/UnsettledPrice"
+            }
+          ],
+          "title": "Price"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "attempt_id",
+        "period",
+        "price"
+      ],
+      "title": "CostEvidence",
+      "type": "object"
+    },
+    "DraftCheckpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_ref": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Artifact Ref",
+          "type": "string"
+        },
+        "base_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Base Digest",
+          "type": "string"
+        },
+        "bounds_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Bounds Version",
+          "type": "string"
+        },
+        "cheap_attempt_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Cheap Attempt Id",
+          "type": "string"
+        },
+        "checkpoint_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Checkpoint Id",
+          "type": "string"
+        },
+        "draft_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Draft Digest",
+          "type": "string"
+        },
+        "grouping_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Grouping Version",
+          "type": "string"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "observed_model": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Observed Model",
+          "type": "string"
+        },
+        "probe_suite_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Probe Suite Digest",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "task_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Task Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "checkpoint_id",
+        "task_digest",
+        "source_id",
+        "cheap_attempt_id",
+        "base_digest",
+        "image_digest",
+        "probe_suite_digest",
+        "draft_digest",
+        "grouping_version",
+        "bounds_version",
+        "observed_model",
+        "artifact_ref"
+      ],
+      "title": "DraftCheckpoint",
+      "type": "object"
+    },
+    "PatchVariant": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_ref": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Artifact Ref"
+        },
+        "checkout_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Checkout Digest"
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Elapsed Ms"
+        },
+        "identity": {
+          "$ref": "#/$defs/VariantIdentity"
+        },
+        "probes": {
+          "items": {
+            "$ref": "#/$defs/ProbeResult"
+          },
+          "title": "Probes",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "measured",
+            "untested",
+            "invalid",
+            "unavailable"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "variant_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Variant Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "identity",
+        "variant_digest",
+        "checkout_digest",
+        "state",
+        "probes",
+        "artifact_ref",
+        "elapsed_ms"
+      ],
+      "title": "PatchVariant",
+      "type": "object"
+    },
+    "Probe": {
+      "additionalProperties": false,
+      "properties": {
+        "base_outcome": {
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "title": "Base Outcome",
+          "type": "string"
+        },
+        "definition_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Definition Digest",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "reproduction",
+            "preservation"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "probe_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Probe Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "probe_id",
+        "kind",
+        "definition_digest",
+        "base_outcome"
+      ],
+      "title": "Probe",
+      "type": "object"
+    },
+    "ProbeResult": {
+      "additionalProperties": false,
+      "properties": {
+        "probe_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Probe Id",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            "invalid",
+            "flaky",
+            "unavailable"
+          ],
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "probe_id",
+        "result"
+      ],
+      "title": "ProbeResult",
+      "type": "object"
+    },
+    "ProbeSuite": {
+      "additionalProperties": false,
+      "properties": {
+        "image_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "probe_policy_ref": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Probe Policy Ref",
+          "type": "string"
+        },
+        "probe_suite_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Probe Suite Digest",
+          "type": "string"
+        },
+        "probe_suite_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Probe Suite Id",
+          "type": "string"
+        },
+        "probes": {
+          "items": {
+            "$ref": "#/$defs/Probe"
+          },
+          "minItems": 1,
+          "title": "Probes",
+          "type": "array"
+        },
+        "runner_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Runner Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "probe_suite_id",
+        "probe_suite_digest",
+        "image_digest",
+        "runner_version",
+        "probe_policy_ref",
+        "probes"
+      ],
+      "title": "ProbeSuite",
+      "type": "object"
+    },
+    "PublicTask": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "base_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Base Digest",
+          "type": "string"
+        },
+        "bounds": {
+          "$ref": "#/$defs/AttemptBounds"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "language": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Language",
+          "type": "string"
+        },
+        "probe_suite_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Probe Suite Id",
+          "type": "string"
+        },
+        "runner_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Runner Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "task_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Task Digest",
+          "type": "string"
+        },
+        "task_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "visible_prompt": {
+          "minLength": 1,
+          "title": "Visible Prompt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "task_digest",
+        "source_id",
+        "visible_prompt",
+        "base_digest",
+        "language",
+        "adapter_version",
+        "image_digest",
+        "runner_version",
+        "bounds",
+        "probe_suite_id"
+      ],
+      "title": "PublicTask",
+      "type": "object"
+    },
+    "Report": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt_refs": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+            "type": "string"
+          },
+          "title": "Attempt Refs",
+          "type": "array"
+        },
+        "complete_cases": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Complete Cases",
+          "type": "integer"
+        },
+        "corpus_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Corpus Digest",
+          "type": "string"
+        },
+        "eligible_cases": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Eligible Cases",
+          "type": "integer"
+        },
+        "evidence_refs": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "policy_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policy Digest"
+        },
+        "price_refs": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+            "type": "string"
+          },
+          "title": "Price Refs",
+          "type": "array"
+        },
+        "report_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Report Digest",
+          "type": "string"
+        },
+        "runner_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Runner Version",
+          "type": "string"
+        },
+        "scheduled_cases": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Scheduled Cases",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "report_digest",
+        "corpus_digest",
+        "runner_version",
+        "policy_digest",
+        "scheduled_cases",
+        "eligible_cases",
+        "complete_cases",
+        "attempt_refs",
+        "price_refs",
+        "evidence_refs"
+      ],
+      "title": "Report",
+      "type": "object"
+    },
+    "SelectedVariant": {
+      "additionalProperties": false,
+      "properties": {
+        "changed_lines": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Changed Lines",
+          "type": "integer"
+        },
+        "restored_probes": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Restored Probes",
+          "type": "integer"
+        },
+        "status": {
+          "const": "selected",
+          "title": "Status",
+          "type": "string"
+        },
+        "variant_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Variant Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "variant_digest",
+        "restored_probes",
+        "changed_lines"
+      ],
+      "title": "SelectedVariant",
+      "type": "object"
+    },
+    "Selection": {
+      "additionalProperties": false,
+      "properties": {
+        "checkpoint_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Checkpoint Id",
+          "type": "string"
+        },
+        "probe_matrix_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Probe Matrix Digest",
+          "type": "string"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SelectedVariant"
+            },
+            {
+              "$ref": "#/$defs/Abstention"
+            }
+          ],
+          "title": "Result"
+        },
+        "rule_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Rule Digest",
+          "type": "string"
+        },
+        "scheduled_variants": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Scheduled Variants",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "tested_variants": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Tested Variants",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "checkpoint_id",
+        "probe_matrix_digest",
+        "rule_digest",
+        "tested_variants",
+        "scheduled_variants",
+        "result"
+      ],
+      "title": "Selection",
+      "type": "object"
+    },
+    "SettledPrice": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "maxLength": 80,
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?(?![\\s\\S])",
+          "title": "Amount",
+          "type": "string"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}(?![\\s\\S])",
+          "title": "Currency",
+          "type": "string"
+        },
+        "invocation_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Invocation Id",
+          "type": "string"
+        },
+        "ledger_row_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Ledger Row Id",
+          "type": "string"
+        },
+        "settled_at": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z(?![\\s\\S])",
+          "title": "Settled At",
+          "type": "string"
+        },
+        "status": {
+          "const": "settled",
+          "title": "Status",
+          "type": "string"
+        },
+        "trace_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Trace Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "invocation_id",
+        "trace_id",
+        "ledger_row_id",
+        "amount",
+        "currency",
+        "settled_at"
+      ],
+      "title": "SettledPrice",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_version": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Agent Version"
+        },
+        "base_commit": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Base Commit"
+        },
+        "cluster_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Cluster Id",
+          "type": "string"
+        },
+        "disposition": {
+          "enum": [
+            "qualified",
+            "ineligible",
+            "unavailable"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "fix_commit": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fix Commit"
+        },
+        "kind": {
+          "enum": [
+            "public_commit",
+            "consented_session",
+            "deployed_text",
+            "synthetic"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "rights": {
+          "enum": [
+            "approved",
+            "restricted",
+            "unverified"
+          ],
+          "title": "Rights",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "source_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Source Digest",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Ref"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_id",
+        "cluster_id",
+        "kind",
+        "rights",
+        "disposition",
+        "source_ref",
+        "base_commit",
+        "fix_commit",
+        "agent_version",
+        "source_digest"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "StagingPointer": {
+      "additionalProperties": false,
+      "properties": {
+        "active_policy_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Active Policy Digest",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "applied",
+            "blocked",
+            "insufficient_evidence",
+            "uninitialized"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "evidence_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Digest"
+        },
+        "receipt_ref": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Receipt Ref"
+        },
+        "reference_policy_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Reference Policy Digest",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "rule_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rule Digest"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "target": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "target",
+        "revision",
+        "active_policy_digest",
+        "reference_policy_digest",
+        "evidence_digest",
+        "rule_digest",
+        "decision",
+        "receipt_ref"
+      ],
+      "title": "StagingPointer",
+      "type": "object"
+    },
+    "TerminalAttempt": {
+      "additionalProperties": false,
+      "properties": {
+        "grade": {
+          "enum": [
+            "resolved",
+            "unresolved",
+            "invalid",
+            "unavailable"
+          ],
+          "title": "Grade",
+          "type": "string"
+        },
+        "net_patch_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Net Patch Digest"
+        },
+        "status": {
+          "const": "terminal",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "grade",
+        "net_patch_digest"
+      ],
+      "title": "TerminalAttempt",
+      "type": "object"
+    },
+    "UnsettledPrice": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "unavailable",
+            "inconsistent"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "title": "UnsettledPrice",
+      "type": "object"
+    },
+    "VariantIdentity": {
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "group_ids": {
+            "maxItems": 0,
+            "type": "array"
+          }
+        }
+      },
+      "properties": {
+        "base_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Base Digest",
+          "type": "string"
+        },
+        "checkpoint_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+          "title": "Checkpoint Id",
+          "type": "string"
+        },
+        "group_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Group Ids",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "patch_digest": {
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "title": "Patch Digest",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "checkpoint_id",
+        "base_digest",
+        "group_ids",
+        "patch_digest"
+      ],
+      "then": {
+        "properties": {
+          "patch_digest": {
+            "const": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      "title": "VariantIdentity",
+      "type": "object"
+    }
+  },
+  "$id": "urn:cut-in:replay:v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "Attempt": {
+      "$ref": "#/$defs/Attempt"
+    },
+    "CostEvidence": {
+      "$ref": "#/$defs/CostEvidence"
+    },
+    "DraftCheckpoint": {
+      "$ref": "#/$defs/DraftCheckpoint"
+    },
+    "PatchVariant": {
+      "$ref": "#/$defs/PatchVariant"
+    },
+    "ProbeSuite": {
+      "$ref": "#/$defs/ProbeSuite"
+    },
+    "PublicTask": {
+      "$ref": "#/$defs/PublicTask"
+    },
+    "Report": {
+      "$ref": "#/$defs/Report"
+    },
+    "Selection": {
+      "$ref": "#/$defs/Selection"
+    },
+    "Source": {
+      "$ref": "#/$defs/Source"
+    },
+    "StagingPointer": {
+      "$ref": "#/$defs/StagingPointer"
+    },
+    "VariantIdentity": {
+      "$ref": "#/$defs/VariantIdentity"
+    }
+  },
+  "required": [
+    "Source",
+    "PublicTask",
+    "ProbeSuite",
+    "DraftCheckpoint",
+    "VariantIdentity",
+    "PatchVariant",
+    "Selection",
+    "Attempt",
+    "CostEvidence",
+    "Report",
+    "StagingPointer"
+  ],
+  "title": "ReplayRecords",
+  "type": "object"
+}

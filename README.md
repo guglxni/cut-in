@@ -1,57 +1,45 @@
 # Cut In
 
-**Which parts of a cheap coding model’s patch should a stronger model keep?**
+**Which changes from a cheap model’s draft should a stronger model keep?**
 
-Cut In extends Nasiko replay to Python and pytest. It starts a real fix with a cheaper model, tests parts of the draft, and compares the same stronger model finishing from three starting points.
+Cut In is a software-only evaluation project built around [Nasiko](https://github.com/Nasiko-Labs/nasiko). It extends replay to Python and pytest, then compares how the same stronger model finishes a real repair from a full cheap draft, a tested subset, or clean code.
 
-| Start | What the comparison tests |
-| --- | --- |
-| Full draft | Does carrying every change help the next model finish? |
-| Tested subset | Does keeping the changes that improve visible behavior make the handoff better? |
-| Clean checkout | Would restarting from the original code produce a better result? |
+## The experiment
 
-The successor runs share a model, prompt, harness, and remaining budget. Selection uses frozen visible tests. A different, private suite grades the final patches in fresh sandboxes. Actual Nasiko Router charges show what each path costs.
+![Flowchart showing a qualified Python repair, a cheap draft, visible subset testing, three premium starts, independent grades and settled Router charges.](docs/diagrams/replay-flow.svg)
 
-## What the demo shows
+A replay starts with real fix history and a frozen pre-fix checkout. Visible probes test whether a patch variant restores the reported behavior while preserving existing behavior. A trusted selector tests up to eight variants from three change groups.
 
-Open a real fix and toggle a change group to see the recorded results for that exact patch subset. Then inspect the three successor grades and Router charges. A separate staging decision records whether the proposed handoff policy has enough evidence to replace the active policy. [Research and implementation design](docs/PATCH_HANDOFF.md) · [Demo walkthrough](docs/DEMO.md)
+Each premium continuation uses the same model, prompt, runner and remaining budget. A separate, offline test suite grades the final patch from the canonical base. Nasiko Router supplies attributable model charges. The report shows the outcome, cost and evidence coverage for each start. A single case demonstrates the mechanism. A frozen, held-out cohort supports a broader staging recommendation.
+
+[Method and research](docs/PATCH_HANDOFF.md) · [Grading protocol](docs/EXPERIMENT_PROTOCOL.md) · [Accounting and uncertainty](docs/EVAL_MATH.md)
+
+## Execution and release review
+
+![Flowchart showing Nasiko workers, independent evidence, the Azure report app, and the separate review flow through Nasiko A2A, AgntID and an isolated staging fixture.](docs/diagrams/system-boundaries.svg)
+
+The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app serves control and report surfaces and is packaged for Azure Container Apps. The optional AgntID track uses a text reviewer to compare review-only and explicitly authorized task contexts against an isolated staging pointer. The planned combined path joins the Nasiko trace, AgntID decision and independently observed change. The current AgntID evidence includes SDK tests and a live capability inventory. Cut In’s protected staging call awaits live verification.
+
+[Architecture](architecture.md) · [AgntID scenario](docs/AGNTID_TRACK.md) · [Three-minute demo](docs/DEMO.md)
 
 ## Build status
 
-The documentation describes the target behavior. The [live Unit index](planning/README.md) and [delivery board](https://github.com/users/guglxni/projects/3/views/1) show which parts have been implemented and verified.
-
-- [CI-01](https://github.com/guglxni/cut-in/issues/1) establishes the locked web/API foundation and Azure CLI deployment path.
-- [CI-09](https://github.com/guglxni/cut-in/issues/9) implements deterministic subset selection.
-- [CI-25](https://github.com/guglxni/cut-in/issues/25) runs the matched Nasiko handoff pilot.
-- [CI-24](https://github.com/guglxni/cut-in/issues/24) tests whether the policy holds up on held-out work.
-
-## Optional AgntID track
-
-The separate Agent Security Challenge track uses a text reviewer to test whether inspecting a handoff report grants permission to stage a policy. It compares review-only and explicitly authorized task contexts against a synthetic staging pointer. [AgntID track and event requirements](docs/AGNTID_TRACK.md)
-
-## Get the source
-
-```bash
-gh auth status
-gh repo clone guglxni/cut-in
-cd cut-in
-gh issue list --limit 50
-```
-
-| Task | Documentation |
+| Work | Status |
 | --- | --- |
-| Understand the project | [PRD](prd.md), [architecture](architecture.md), [requirements](REQUIREMENTS.md), [plan](PLAN.md) |
-| Extend Nasiko | [Pinned checkouts and setup](docs/INTEGRATIONS.md), [pytest qualification](docs/CODING_EVALS.md), [API contract](docs/API_CONTRACT.md) |
-| Reproduce evidence | [Experiment protocol](docs/EXPERIMENT_PROTOCOL.md), [evaluation math](docs/EVAL_MATH.md), [research](docs/RESEARCH.md) |
-| Implement or deploy | [Agent instructions](AGENTS.md), [GitHub workflow](docs/GITHUB_WORKFLOW.md), [Azure CLI runbook](docs/AZURE_DEPLOYMENT.md) |
+| React/TypeScript shell, FastAPI health endpoints and Azure CLI deployment path | Merged. [CI-01](https://github.com/guglxni/cut-in/pull/36) |
+| Versioned public schemas and matching Python/TypeScript digests | Draft with passing tests. [CI-02](https://github.com/guglxni/cut-in/pull/46) |
+| Nasiko config and settled-usage verifier | Draft with passing offline tests. Paid workspace evidence is pending. [CI-07](https://github.com/guglxni/cut-in/pull/47) |
+| Patch-subset testing and three priced continuations | Planned. [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |
 
-The repo is private. Run authorized model calls through Nasiko Router. Keep raw sessions, credentials and hidden grading artifacts outside git. Build the Cut In deployment image in Azure Container Registry and run it in Azure Container Apps. The report host does not execute generated patches.
+[Open issues](https://github.com/guglxni/cut-in/issues) · [Delivery plan](PLAN.md) · [Unit index](planning/README.md)
 
 ## Run the app shell
 
-Use Node from `.nvmrc`, Python from `.python-version`, and uv 0.12.1. Install the locks from the repository root.
+Use Node from `.nvmrc`, Python from `.python-version`, and uv 0.12.1.
 
 ```bash
+gh repo clone guglxni/cut-in
+cd cut-in
 npm ci --no-audit --no-fund
 npm run check
 npm run build
@@ -66,6 +54,17 @@ CUT_IN_WEB_ROOT="$PWD/apps/web/dist" services/control/.venv/bin/python -m uvicor
   --app-dir services/control cut_in_control.main:runtime_app --factory --port 8080
 ```
 
-Open `http://127.0.0.1:8080`. The shell introduces the three replay branches. Replays, patch subsets and model billing arrive in later Units. `/healthz` shows process liveness and `/readyz` checks the configured browser build. For frontend-only development, run `npm run dev` on port 5173.
+Open `http://127.0.0.1:8080`. Check process liveness at `/healthz` and build readiness at `/readyz`. For frontend-only development, use `npm run dev` on port 5173.
 
-Dependency installation needs package-registry access. Type checking, builds and tests then run without provider or cloud credentials. The [Azure CLI runbook](docs/AZURE_DEPLOYMENT.md) covers the remote ACR build and deployment.
+GitHub Actions checks every PR. Its Azure staging job builds the tested main commit remotely in ACR and verifies the exact image digest on the ready Container Apps revision. The [Azure CLI runbook](docs/AZURE_DEPLOYMENT.md) covers OIDC setup, manual releases and enabling continuous deployment.
+
+## Work on Cut In
+
+| Task | Documentation |
+| --- | --- |
+| Understand scope | [PRD](prd.md), [requirements](REQUIREMENTS.md), [research](docs/RESEARCH.md) |
+| Extend Nasiko replay | [Pinned upstreams](docs/INTEGRATIONS.md), [pytest qualification](docs/CODING_EVALS.md), [API contract](docs/API_CONTRACT.md) |
+| Pick an issue | [Agent instructions](AGENTS.md), [AI-DLC](docs/AIDLC.md), [GitHub workflow](docs/GITHUB_WORKFLOW.md) |
+| Prepare evidence | [Operations](docs/OPERATIONS.md), [submission](docs/SUBMISSION.md) |
+
+Keep provider credentials, raw sessions and hidden grading artifacts outside git. Use approved Nasiko workspaces and route model calls through Nasiko Router.
