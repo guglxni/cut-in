@@ -58,3 +58,14 @@ reported.
 
 **No paid or containerized run has happened.** The agent script is tested with stub executables; the
 OpenCode and Aider configurations are unverified against a live Router.
+
+## npm layout (CI-22)
+
+`--layout npm-node-test`: one npm project with `package-lock.json`, `scripts.test` using
+`node --test`, tests under `tests/` named `*.test.{js,mjs,cjs,ts,mts}`, dependencies baked into the
+image at `/node_modules`. TypeScript only where Node strips types (no enums or build step). Not
+supported: Jest, Vitest, Mocha, workspaces, bundlers.
+
+Verified with Node 26 on synthetic projects. **No real JS or TS repository has been qualified**
+(typed limitation: no container runtime, and downloaded code is not run on the host). This says nothing
+about other languages' coverage.
