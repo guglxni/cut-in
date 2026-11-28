@@ -30,5 +30,8 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: uv sync --project services/control --python "$(command -v python)" --locked
+      - run: PYTHONPATH=services/control services/control/.venv/bin/python scripts/export_replay_schema.py --check
+      - run: npm run contracts:check --workspace @cut-in/web
+      - run: npm run contracts:test --workspace @cut-in/web
       - run: services/control/.venv/bin/python -m pytest -c services/control/pyproject.toml
       - run: bash -n scripts/deploy_azure.sh
