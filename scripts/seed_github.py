@@ -119,6 +119,8 @@ def issue_body(unit, issues, *, docs_ref):
     scope = "\n".join(f"- {part}" for part in unit["scope"])
     criteria = "\n".join(f"- [ ] {criterion}" for criterion in unit["acceptance"])
     docs = f"https://github.com/{REPO}/blob/{docs_ref}"
+    context = "\n## Context\n\n" + unit["context"] + "\n" if "context" in unit else ""
+    related = "\n- **Related:** " + unit["related"] if "related" in unit else ""
     return f"""## Intent
 
 {unit['intent']}
@@ -126,7 +128,8 @@ def issue_body(unit, issues, *, docs_ref):
 - **Milestone:** {MILESTONES[unit['milestone']]}
 - **Traceability:** {requirements} in [REQUIREMENTS.md]({docs}/REQUIREMENTS.md)
 - **Blocked by:** {dependencies or "None"}
-- **Design:** [Implementation specification]({docs}/{unit['design']})
+- **Design:** [Implementation specification]({docs}/{unit['design']}){related}
+{context}
 
 ## Scope
 
@@ -197,6 +200,8 @@ def render_index(units, issues):
         "Issue numbers and owners are stable. Fetch native status and blockers before starting work. CI-09 owns visible subset selection, CI-25 owns matched continuations, and CI-16 records the experiment and staging evidence.",
         "",
         "P0 denotes the submission path. P1 and P2 extend reach and robustness.",
+        "",
+        "Units CI-29 through CI-37 track the proposed upstream Nasiko work. The project decision and external publication are tracked in [#63](https://github.com/guglxni/cut-in/issues/63).",
         "",
         "| Unit | Milestone | Priority | Issue | Blocked by |",
         "| --- | --- | --- | --- | --- |",

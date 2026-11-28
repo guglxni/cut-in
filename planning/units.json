@@ -808,5 +808,285 @@
       "Any upstream patch closes a known seam and records native checks and license."
     ],
     "verification": "Re-run exact core commands, verify sharing rights and hashes and attach the approved evidence and one-pager."
+  },
+  {
+    "id": "CI-29",
+    "milestone": "M2",
+    "lane": "nasiko",
+    "priority": "P0",
+    "title": "Propose a Python/pytest environment spec in Nasiko evals",
+    "requirements": [
+      "R-01",
+      "R-12",
+      "R-17"
+    ],
+    "blocked_by": [],
+    "design": "docs/NASIKO_SEAMS.md",
+    "intent": "Teach Nasiko's eval pipeline to recognise a Python repository that uses pytest and propose a reproducible environment for it, so Claude Code sessions in Python repositories become task candidates instead of being dropped as unsupported. This is Direction 1 of the Talk-N-Ops brief and the first piece of the upstream pull request against `Nasiko-Labs/nasiko`.",
+    "context": "Today [`evals/src/spec.rs:42`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/spec.rs#L42) has `enum Language { Rust }` and `propose()` returns `None` without a root `Cargo.toml`. [`evals/src/images.rs:121`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/images.rs#L121) only builds Rust images. Our Python reference for the same rules is [`services/worker/qualify.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/worker/qualify.py) (`layout_reasons`) and the `PYTEST` layout in [`services/worker/layouts.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/worker/layouts.py).",
+    "scope": [
+      "Add `Language::Python` (serialised `python`) and a `propose()` branch that runs only when there is no root `Cargo.toml`, so Rust behaviour is unchanged.",
+      "Detect one supported shape: a root `pyproject.toml` or `setup.py`, a `tests/` directory, and locked dependencies (`uv.lock`, `poetry.lock` or `requirements*.txt`). Reject `[tool.pytest.ini_options] testpaths` other than `tests` and multiple project roots with typed reasons that mirror ours: `no_project_file`, `no_tests_directory`, `unlocked_dependencies`, `unsupported_test_roots`.",
+      "Pick the image from `.python-version` or the lower bound of `requires-python` (`python:<x.y>-slim-trixie`), defaulting to a pinned 3.12. Setup installs from the lock: `uv sync --frozen`, `poetry install --no-interaction`, or `pip install -r requirements*.txt && pip install -e .`.",
+      "Commands: `build_cmd` is `python -m pytest --collect-only -q {scope}` (collection is the compile step), and `test_cmd` is `python -m pytest -rA --tb=no -p no:cacheprovider --continue-on-collection-errors {scope}`.",
+      "`test_paths`: `tests/**`, `**/test_*.py`, `**/*_test.py`. Extend `images.rs` with a Python image path with no Cargo cache logic."
+    ],
+    "boundary": "One layout only. No tox, nox, conda, PDM, Hatch environments or monorepos with several Python projects in this unit. Rust detection and output must stay byte-identical.",
+    "acceptance": [
+      "`propose()` unit tests cover every supported lock file and every typed rejection from a root file listing, without network or Docker.",
+      "Existing Rust spec and image tests pass unchanged.",
+      "`docs/EVALS.md` ‘Limits and known gaps’ names the supported Python shape and what it does not cover."
+    ],
+    "verification": "`cargo fmt --all --check`, `cargo check --workspace` and `cargo clippy --workspace --all-targets -- -D warnings` with zero warnings, plus `cargo test -p nasiko-evals` and the crates touched. Follow `docs/CLEAN_CODE_GUIDE.md` and `CONTRIBUTING.md` of the Nasiko repo.",
+    "related": "#18 (CI-18)"
+  },
+  {
+    "id": "CI-30",
+    "milestone": "M2",
+    "lane": "nasiko",
+    "priority": "P0",
+    "title": "Parse pytest results in Nasiko testlog.rs with SWE-bench-compatible names",
+    "requirements": [
+      "R-01",
+      "R-09"
+    ],
+    "blocked_by": [
+      "CI-29"
+    ],
+    "design": "docs/NASIKO_SEAMS.md",
+    "intent": "Add a pytest log parser so the gate and grader can read Python test outcomes. The parser must produce the same test names and statuses as SWE-bench's `parse_log_pytest`, because Nasiko records `swebench_name()` in each dataset so the public grader can re-check it.",
+    "context": "[`evals/src/testlog.rs:10`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/testlog.rs#L10) has `enum LogParserKind { Cargo }` with `swebench_name()` returning `parse_log_cargo`. Our JUnit-based parser is `parse_junit` in [`services/worker/layouts.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/worker/layouts.py). Upstream reads stdout, so this unit parses the `-rA` short summary rather than JUnit XML.",
+    "scope": [
+      "Add `LogParserKind::Pytest` with `swebench_name() == \"parse_log_pytest\"` and `parse_pytest(output)` that reads `-rA` summary lines (`PASSED`, `FAILED`, `ERROR`, `SKIPPED`, `XFAIL`, `XPASS`) into the existing `TestStatus` map.",
+      "Keep node IDs exactly as pytest prints them, including parametrised IDs with brackets, spaces and `::` class nesting. A test reported both passed and failed in one run counts as failed.",
+      "Report collection errors (`ERROR <path>` with no `::`) separately so the gate can tell ‘did not build’ from ‘failed’.",
+      "Wire `CI-29`'s spec to `LogParserKind::Pytest`."
+    ],
+    "boundary": "No JUnit dependency and no pytest plugins in the task image. Only the `-rA` summary format of pytest 7 and 8.",
+    "acceptance": [
+      "Golden tests from captured real pytest output: passing, failing, skipped, xfail, parametrised IDs with brackets, a module that fails to import, and the same name repeated.",
+      "A differential test against SWE-bench's `parse_log_pytest` on the same fixtures gives identical maps.",
+      "Cargo parser behaviour and tests unchanged."
+    ],
+    "verification": "`cargo fmt --all --check`, `cargo check --workspace` and `cargo clippy --workspace --all-targets -- -D warnings` with zero warnings, plus `cargo test -p nasiko-evals` and the crates touched. Follow `docs/CLEAN_CODE_GUIDE.md` and `CONTRIBUTING.md` of the Nasiko repo.",
+    "related": "#18 (CI-18)"
+  },
+  {
+    "id": "CI-31",
+    "milestone": "M2",
+    "lane": "nasiko",
+    "priority": "P0",
+    "title": "Route Nasiko's build, scope and harvest seams by language and protect Python harness files",
+    "requirements": [
+      "R-01",
+      "R-04",
+      "R-09"
+    ],
+    "blocked_by": [
+      "CI-29",
+      "CI-30"
+    ],
+    "design": "docs/NASIKO_SEAMS.md",
+    "intent": "Remove the remaining Cargo-only assumptions on the dataset path so a Python task is harvested, scoped, built and gated end to end, and so a candidate patch can never change how its own tests run.",
+    "context": "Cargo-only seams found at the pinned commit:\n\n- [`server/src/evals/harvest.rs:164`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/server/src/evals/harvest.rs#L164) rejects every non-Cargo repository (`unsupported: only Cargo (Rust) repositories can be built so far`).\n- [`server/src/evals/build.rs:48`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/server/src/evals/build.rs#L48) and [`server/src/evals/build.rs:122`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/server/src/evals/build.rs#L122): the test scope comes from owning Cargo packages. [`server/src/evals/forge.rs:193`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/server/src/evals/forge.rs#L193) finds that package.\n- [`cli/src/commands/eval/build.rs:27`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/cli/src/commands/eval/build.rs#L27), [`cli/src/commands/eval/build.rs:168`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/cli/src/commands/eval/build.rs#L168) and [`cli/src/commands/eval/git.rs:168`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/cli/src/commands/eval/git.rs#L168): the same for `nasiko eval local`.\n- [`evals/src/harvest.rs:212`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/harvest.rs#L212): the inline `#[cfg(test)]` split, which is Rust-only and must be skipped for Python.\n- [`evals/src/diff.rs:135`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/diff.rs#L135): `is_test` rules come from `test_paths`, and nothing stops a fix from editing runner configuration.\n\nOur equivalent policy is `apply_candidate` in [`services/worker/workspace.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/worker/workspace.py) with the protected-path pattern in [`layouts.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/worker/layouts.py).",
+    "scope": [
+      "Dispatch scope by `spec.language`: Python scope is the test files the task's tests change, falling back to `tests`. Rust keeps `cargo_scope`.",
+      "Skip `split_inline_rust_tests` for Python, where tests live in separate files.",
+      "Add protected paths for Python: `conftest.py` at any depth, `pytest.ini`, `tox.ini`, `setup.cfg`, `setup.py`, `pyproject.toml`, lock files, `*.pth`, and root modules that would shadow the runner (`pytest`, `_pytest`, `pluggy`, `sitecustomize`, `usercustomize`). A gold patch that edits them makes the task `rejected` with a typed reason, and a candidate patch that edits them is graded invalid, never silently reverted.",
+      "Confirm [evals/src/gate.rs](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/gate.rs#L57) (`judge`, flaky detection across repeated runs) works unchanged with pytest node IDs, and add tests that prove it."
+    ],
+    "boundary": "No change to the opencode attempt flow, the Router or grading isolation. Rust tasks give identical harvest, scope and gate results.",
+    "acceptance": [
+      "A synthetic Python repository fixture goes harvest → split → scope → gate → verified in tests, with FAIL_TO_PASS and PASS_TO_PASS lists and a flaky test dropped.",
+      "Negative fixtures: a fix that edits `conftest.py`, adds a `sitecustomize.py`, or changes `pyproject.toml` is rejected with a typed reason.",
+      "Server and CLI (`nasiko eval local`) take the same path for Python."
+    ],
+    "verification": "`cargo fmt --all --check`, `cargo check --workspace` and `cargo clippy --workspace --all-targets -- -D warnings` with zero warnings, plus `cargo test -p nasiko-evals` and the crates touched. Follow `docs/CLEAN_CODE_GUIDE.md` and `CONTRIBUTING.md` of the Nasiko repo.",
+    "related": "#6 (CI-06), #18 (CI-18)"
+  },
+  {
+    "id": "CI-32",
+    "milestone": "M3",
+    "lane": "nasiko",
+    "priority": "P0",
+    "title": "Produce real Python eval numbers end to end on a Nasiko server",
+    "requirements": [
+      "R-05",
+      "R-10",
+      "R-12"
+    ],
+    "blocked_by": [
+      "CI-29",
+      "CI-30",
+      "CI-31"
+    ],
+    "design": "docs/NASIKO_SEAMS.md",
+    "intent": "Meet the brief's bar: real numbers from real work. Run a Nasiko server built from our fork branch, turn real Claude Code sessions in a Python repository into a verified dataset, replay it on at least two priced models through the Router, and save the report.",
+    "context": "The quick start in the Talk-N-Ops brief needs Docker with Compose V2 and 16 GB of memory, Claude Code, a GitHub OAuth app, an LLM provider key stored in Nasiko secrets, and priced LLM configs. Sessions must edit files, be committed within two hours and pushed, and add tests that fail before and pass after. A score needs many sessions; three to five give only a first dataset.",
+    "scope": [
+      "Choose a small public Python repository we may push to (a fork is fine) that matches CI-29's supported layout. Record its license.",
+      "Create at least 10 real Claude Code sessions there, each a small testable fix committed with its test and pushed. Sync them with chat history on.",
+      "Build the dataset in the dashboard or with `nasiko eval datasets create`, then review the tasks the screen could not judge.",
+      "Run at least two priced models plus the original model (e.g. a Claude Sonnet config against a cheaper config) with `nasiko eval runs create --wait`, then `nasiko eval report --format md` and `--format json`.",
+      "Record sessions → tasks built → verified, resolved rate with the report's bootstrap range, Router cost per task, and the one-line conclusion the numbers support."
+    ],
+    "boundary": "No API keys, private session content or hidden tests in git or the demo. Every model call goes through the Router. If the numbers cannot support a conclusion, say so rather than stretch them.",
+    "acceptance": [
+      "A saved eval run with at least two priced models on a verified Python dataset, with the server's own cost figures.",
+      "The report in `docs/evidence/` (redacted), with the exact Nasiko fork commit, model configs, dataset and run IDs.",
+      "A one-line conclusion such as ‘model X is good enough for this repository at N% of the cost’, or the reason none is supported."
+    ],
+    "verification": "Re-run `nasiko eval report <run-id>` from the saved run and check its totals against the Router usage rows. Check that no hidden test text appears in any agent prompt or log the candidate saw.",
+    "related": "#7 (CI-07), #17 (CI-17), #5 (CI-05)"
+  },
+  {
+    "id": "CI-33",
+    "milestone": "M3",
+    "lane": "frontend",
+    "priority": "P1",
+    "title": "Show repository language and Python support on Nasiko's Evals page",
+    "requirements": [
+      "R-01",
+      "R-10",
+      "R-19"
+    ],
+    "blocked_by": [
+      "CI-29"
+    ],
+    "design": "docs/NASIKO_SEAMS.md",
+    "intent": "Change Nasiko's existing Evals page instead of copying it into `apps/web`, so Python tasks are visible and the copy no longer tells users only Rust works. The server embeds this UI, so the change ships with the upstream PR and needs no separate sign-in or hosting.",
+    "context": "The page is [`ui/shared/features/src/evals/EvalsPage.tsx`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/ui/shared/features/src/evals/EvalsPage.tsx), a three-step Sessions → Dataset → Compare stepper (`steps.ts`) using React 19, TanStack Query, Tailwind v4 and shadcn, built with pnpm. API types are in `types.ts` (zod-checked), text in `copy.ts`, and the mock seed in [`ui/shared/mocks/src/evals.ts`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/ui/shared/mocks/src/evals.ts), served by `pnpm run dev` with no server.",
+    "scope": [
+      "Server: add `language` to the task (and dataset summary) in `server/src/evals/api.rs` from the spec. Regenerate the API types with `pnpm run gen:api` and keep the `contract:check` script passing.",
+      "UI: show a language tag per task and per dataset. Update `copy.ts` text that names Rust or Cargo, including unsupported-session reasons.",
+      "Mocks: add a Python dataset with verified, rejected and flaky-dropped tasks so the demo works offline."
+    ],
+    "boundary": "No new routes, design system or dependencies. Follow `ui/DESIGN.md` and the existing accessibility checks.",
+    "acceptance": [
+      "`pnpm run test` (typecheck, eslint with zero warnings, vitest), `prettier --check` and the spelling check pass, plus an updated `EvalsPage.test.tsx` case for a Python dataset.",
+      "Before and after screenshots in mock mode, light and dark."
+    ],
+    "verification": "Run `pnpm install && pnpm run test` in `ui/`, then `pnpm run dev` and walk the three steps on the Python mock. If the live server from CI-32 is up, also check `pnpm run dev:live`.",
+    "related": "none"
+  },
+  {
+    "id": "CI-34",
+    "milestone": "M3",
+    "lane": "policy",
+    "priority": "P1",
+    "title": "Block a model switch that would make results worse: `nasiko eval gate`",
+    "requirements": [
+      "R-10",
+      "R-11"
+    ],
+    "blocked_by": [
+      "CI-32"
+    ],
+    "design": "docs/NASIKO_SEAMS.md",
+    "intent": "Earn the brief's first bonus (‘an eval that blocks a deploy or a model switch that would make results worse’) inside Nasiko, by porting our policy gate to Rust as a CLI and API check that exits non-zero when a cheaper model is not good enough on the team's own tasks.",
+    "context": "The reference is `judge()` in [`services/control/gate.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/control/gate.py) with its tests in [`test_gate.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/control/test_gate.py). Upstream summaries come from [`evals/src/report.rs:64`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/report.rs#L64) (`summarise`).",
+    "scope": [
+      "`nasiko eval gate <run-id> --candidate <config> --reference <config> --max-quality-loss <0..1> --min-savings <0..1> --min-tasks <n>`, exit code 0 = pass, 1 = block, 2 = insufficient evidence. The same result as JSON.",
+      "Pure logic in `evals/src/` (no I/O): paired per-task comparison of first attempts. Block when the lower bound of the paired difference is below `-max_quality_loss` or savings are below `min_savings`. Insufficient evidence for unpriced attempts, too few paired tasks, or failed or cancelled attempts above a set share.",
+      "Use only the Router's settled cost; never estimate."
+    ],
+    "boundary": "The gate only decides and records. Moving any real model setting is CI-37's AgntID-guarded step, never this command.",
+    "acceptance": [
+      "Unit tests port every negative control of our `test_gate.py`: quality loss, savings below minimum, missing price, duplicate cost row, too few tasks, wrong model.",
+      "Run against CI-32's real run, with the verdict in the evidence."
+    ],
+    "verification": "`cargo fmt --all --check`, `cargo check --workspace` and `cargo clippy --workspace --all-targets -- -D warnings` with zero warnings, plus `cargo test -p nasiko-evals` and the crates touched. Follow `docs/CLEAN_CODE_GUIDE.md` and `CONTRIBUTING.md` of the Nasiko repo.",
+    "related": "#15 (CI-15), #25 (CI-25)"
+  },
+  {
+    "id": "CI-35",
+    "milestone": "M3",
+    "lane": "frontend",
+    "priority": "P1",
+    "title": "Add a Decision step to Nasiko's Evals page: recommended model, error bars and gate verdict",
+    "requirements": [
+      "R-10",
+      "R-11",
+      "R-19"
+    ],
+    "blocked_by": [
+      "CI-33",
+      "CI-34"
+    ],
+    "design": "docs/NASIKO_SEAMS.md",
+    "intent": "Make the result easy to act on, which is one of Direction 3's named goals and 10% of the score (‘a judge understands the result in three minutes’). After Compare, show which model is good enough, at what share of the cost, how sure the data is, and whether the model switch is allowed.",
+    "context": "[`evals/src/report.rs:160`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/evals/src/report.rs#L160) already gives each rate a seeded bootstrap 95% range, and `headline()` writes the conclusion. Our gate semantics (pass, block, insufficient evidence; settled prices only; cluster-weighted paired difference) are in [`services/control/gate.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/control/gate.py).",
+    "scope": [
+      "Add a fourth step, `decision`, to `steps.ts` and `EvalsPage.tsx`, shown when a run is `done`.",
+      "Show per model: resolved rate with its range, cost per task and the share of the control's cost, and the headline sentence. Show the CI-34 gate verdict and its typed reasons. ‘Not enough evidence’ must look different from ‘blocked’.",
+      "Serve the data from the existing run endpoint or a `GET /api/evals/runs/{id}/decision` that wraps `report.rs` and the gate. Add the mock."
+    ],
+    "boundary": "No new statistics in the UI: it shows what the server computed. No colour-only signals.",
+    "acceptance": [
+      "UI tests for pass, block and insufficient evidence, plus a run with an unpriced model.",
+      "The demo video shows sessions → dataset → compare → decision in under three minutes."
+    ],
+    "verification": "Run the `ui/` test commands as in CI-33. For a live run, check that the decision's numbers equal `nasiko eval report --format json`.",
+    "related": "#14 (CI-14), #15 (CI-15)"
+  },
+  {
+    "id": "CI-36",
+    "milestone": "M3",
+    "lane": "policy",
+    "priority": "P0",
+    "title": "Register the AgntID-protected release-review MCP server as a Nasiko custom MCP connector",
+    "requirements": [
+      "R-04",
+      "R-07"
+    ],
+    "blocked_by": [],
+    "design": "docs/AGNTID_NASIKO_INTEGRATION.md",
+    "intent": "AgntID is required, not optional. Put our release-review tools behind the AgntID runtime and reach them from a Nasiko agent through Nasiko's own MCP gateway, so every tool call is checked against the task's intent and attributed by Nasiko.",
+    "context": "The chain is Nasiko agent → Nasiko MCP gateway → AgntID runtime (MCP over Streamable HTTP) → [`services/tools/release_review.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/tools/release_review.py). The gateway registers a custom server by URL (`provider_type: mcp_server`, see [`docs/MCP_GATEWAY_DESIGN.md`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/MCP_GATEWAY_DESIGN.md)). The pinned SDK is `AGNTID-AI/agntid-python@6955671`. Three gateway behaviours found by reading the code shape the design:\n\n1. **Notifications are dropped.** [`mcp-gateway/src/protocol.rs:86`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/mcp-gateway/src/protocol.rs#L86) returns nothing for a JSON-RPC message without an `id`, so `agntid/task.open` never reaches AgntID. Use the SDK's tool-call fallback `agntid_task_open` / `agntid_task_close` (`agntid/_platform.py`).\n2. **Tools are renamed.** [`mcp-gateway/src/aggregator.rs:120`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/mcp-gateway/src/aggregator.rs#L120) exposes non-system tools as `{connector_prefix}__{tool}`, so the agent calls `<prefix>__agntid_task_open`. The SDK wrapper expects bare names, so the agent needs a small name mapping.\n3. **One upstream session per backend URL.** [`mcp-gateway/src/provider/generic.rs:92`](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/mcp-gateway/src/provider/generic.rs#L92) caches one `Mcp-Session-Id` per URL in process, shared by every caller. AgntID ties a call to its task with the `agntid_task_id` argument our tools already accept, which survives this, but any per-session state on the AgntID side would be shared between callers.",
+    "scope": [
+      "Run the tool server on loopback behind the AgntID runtime. Register the runtime URL as a custom MCP connector, owner-scoped and shared only with the reviewer agent. Use one connector (one URL) per agent.",
+      "Agent side: open a task with the tool-call fallback, pass `agntid_task_id` on every call, map the prefixed names, close the task at the end.",
+      "Set Nasiko's per-tool permission for `stage_policy` to ‘requires approval’, so a human approves in Nasiko before AgntID and the fixture's own revision check run.",
+      "Write `docs/AGNTID_NASIKO_GATEWAY.md` with the topology, the three behaviours above, and how each is handled."
+    ],
+    "boundary": "Synthetic fixture pointer only. No cloud, repository or model-release credentials anywhere in the agent, and no bearer tokens in model context or logs.",
+    "acceptance": [
+      "Through the gateway, `read_report` and `evaluate_policy` work under a review task, and `stage_policy` is denied by AgntID under that task, with the pointer revision unchanged.",
+      "Under an explicitly authorized staging task, the call pauses for Nasiko approval and then moves the fixture pointer by exactly one revision.",
+      "Two agents' tasks running at the same time cannot authorize each other's calls (shared-session test)."
+    ],
+    "verification": "Run the scenario in [`services/tools/intent_scenario.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/tools/intent_scenario.py) against the real AgntID runtime behind the real gateway, and record task IDs, decision references, prefixed tool names and prior and next revisions. Label any run without a real AgntID runtime or Nasiko gateway as synthetic.",
+    "related": "#12 (CI-12), #13 (CI-13)"
+  },
+  {
+    "id": "CI-37",
+    "milestone": "M3",
+    "lane": "policy",
+    "priority": "P0",
+    "title": "Guard the model-switch promotion with AgntID and a passing gate",
+    "requirements": [
+      "R-07",
+      "R-11"
+    ],
+    "blocked_by": [
+      "CI-34",
+      "CI-36"
+    ],
+    "design": "docs/AGNTID_NASIKO_INTEGRATION.md",
+    "intent": "Make AgntID part of the main flow rather than a side demo. The only way to switch a team's default model is a tool call that needs both a `nasiko eval gate` pass for that exact run and an AgntID-authorized task. The demo then ends with a real blocked switch and a real allowed one.",
+    "context": "Our staging store with compare-and-set revisions is `Staging` in [`services/control/gate.py`](https://github.com/guglxni/cut-in/blob/8a1d0acd39c7cc77f24adcc8b32202fa431b48f9/services/control/gate.py). CI-36 provides the AgntID path through Nasiko, and CI-34 the verdict.",
+    "scope": [
+      "Extend the release-review tools with `propose_model_switch(run_id, candidate, expected_revision)`, which refuses unless the stored gate result for that run is `pass` and the policy digest matches.",
+      "The call goes through CI-36's AgntID-guarded connector with Nasiko approval. The fixture records the revision move.",
+      "Evidence joins the Nasiko flow ID, AgntID decision reference, gate result and fixture revision."
+    ],
+    "boundary": "The switch moves a fixture pointer (a ‘default model’ record in our store), not a real production setting, unless the maintainers separately approve that.",
+    "acceptance": [
+      "Real denial: a gate `block` or `insufficient_evidence` run cannot be promoted even under an authorized task, and a review-only task cannot promote even a passing run.",
+      "Real allow: a passing run under an authorized, approved task moves the pointer by one revision.",
+      "Both shown in the demo with the joined evidence."
+    ],
+    "verification": "Run against CI-32's real run and the real AgntID runtime. Record the joined evidence and label anything synthetic.",
+    "related": "#12 (CI-12), #15 (CI-15), #16 (CI-16)"
   }
 ]
