@@ -1,0 +1,35 @@
+name: Public adapter acceptance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: &qualification_paths
+      - '.github/workflows/qualification.yml'
+      - 'scripts/verify_public_qualification.py'
+      - 'services/worker/**'
+      - 'services/common.py'
+      - 'services/control/uv.lock'
+  push:
+    branches: [main]
+    paths: *qualification_paths
+
+permissions:
+  contents: read
+
+jobs:
+  public-qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.12.1"
+      - run: uv sync --project services/control --locked --python "$(command -v python)"
+      - name: Qualify public revisions in network-disabled containers
+        run: services/control/.venv/bin/python -m scripts.verify_public_qualification

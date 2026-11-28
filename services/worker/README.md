@@ -34,8 +34,7 @@ dependencies baked into the image. Typed reasons cover unsupported layouts, unst
 signals, and probes that overlap the hidden overlay. A warning flags regressions whose only base
 signal is a collection error.
 
-Not done: no real repository has been qualified (no container runtime was available, and downloaded
-code was not executed on the host). The Nasiko-native Rust extension is not written.
+The hosted adapter qualified a real Python f-string formatting fix in `asottile/tokenize-rt`. Two runs per stage found **1 FAIL_TO_PASS, 38 PASS_TO_PASS and 0 flaky IDs**. Independent grading returned unresolved for the clean base and resolved for the production fix, twice each. Visible handoff probes, a model draft and a Router charge were absent from this experiment. [Public CI receipts](https://github.com/guglxni/cut-in/actions/runs/46134876789) · [Pinned fix](https://github.com/asottile/tokenize-rt/commit/cb7836bd8cfefaacd84b412a0fba10fcc3b353b8)
 
 ## Native baseline (CI-17)
 
@@ -65,9 +64,7 @@ OpenCode and Aider configurations are unverified against a live Router.
 image at `/node_modules`. TypeScript only where Node strips types (no enums or build step). Not
 supported: Jest, Vitest, Mocha, workspaces, bundlers.
 
-Verified with the repository-pinned Node 22.23.1 on synthetic projects. **No real JS or TS repository has been qualified**
-(a qualified ACR-built runner and reviewed source are required). This says nothing
-about other languages' coverage.
+The genuine dotted-prerelease repair in `npm/node-semver` returned `no_tests_directory`, `unlocked_dependencies` and `unsupported_test_runner` on two independent checks. A supported public Node project supplied a separate runner control. Its original arithmetic suite passed 16/16 twice. Changing one return value produced 15 passes and one failure twice. These are adapter measurements. The npm task remains ineligible. [Acceptance run](https://github.com/guglxni/cut-in/actions/runs/46134876789) · [Semver change](https://github.com/npm/node-semver/commit/bea6028694a75e840f48b288ac019e9644cfe6e8)
 
 ## Worker network and image builds
 
