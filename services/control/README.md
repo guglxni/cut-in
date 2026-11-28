@@ -43,3 +43,9 @@ losses and calls an improvement established only when every gain passed an indep
 
 First measurement ([evidence](../../docs/evidence/CI-20_merged_pr_yield.json)): screening merged pull
 requests moved screened candidates from 1 to 9 of 300. **None is audited**, so no improvement is claimed.
+
+## Evidence package (CI-28)
+
+`python3 -m services.control.package spec.json /new/dir` refuses without approval, pins, licence and
+reproduce commands, on private paths or likely secrets, and on any "verified" claim lacking packaged
+evidence. [One-page draft](../../docs/ONE_PAGER_DRAFT.md) · [upstream plan](../../docs/UPSTREAM.md)
