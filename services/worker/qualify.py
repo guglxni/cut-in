@@ -40,6 +40,30 @@ def layout_reasons(repo, revision):
     return reasons
 
 
+def node_layout_reasons(repo, revision):
+    names = set(git(repo, "ls-tree", "--name-only", revision).decode().split())
+    reasons = []
+    if "tests" not in names:
+        reasons.append("no_tests_directory")
+    if "package-lock.json" not in names:
+        reasons.append("unlocked_dependencies")
+    if "package.json" not in names:
+        return reasons + ["no_project_file"]
+    try:
+        package = json.loads(git(repo, "show", f"{revision}:package.json").decode())
+        script = package.get("scripts", {}).get("test", "")
+        if package.get("workspaces"):
+            reasons.append("unsupported_workspaces")
+        if "node --test" not in script:
+            reasons.append("unsupported_test_runner")
+    except (ValueError, UnicodeDecodeError, AttributeError):
+        reasons.append("unreadable_project_file")
+    return reasons
+
+
+LAYOUT_CHECKS = {"pytest": layout_reasons, "npm-node-test": node_layout_reasons}
+
+
 def gate(repo, revision, files, runner, runs, paths=None):
     """Repeat in fresh checkouts. Returns (stable {id: status}, flaky ids, run statuses)."""
     observed = []
@@ -54,7 +78,7 @@ def gate(repo, revision, files, runner, runs, paths=None):
     return stable, flaky, sorted({run.status for run in observed})
 
 
-def qualify(repo, base, fix, runner, probes=(), runs=3, layout=PYTEST, check_layout=layout_reasons):
+def qualify(repo, base, fix, runner, probes=(), runs=3, layout=PYTEST):
     if runs < 2:
         raise ValueError("stability needs at least two runs")
     base = git(repo, "rev-parse", f"{base}^{{commit}}").decode().strip()
@@ -63,7 +87,7 @@ def qualify(repo, base, fix, runner, probes=(), runs=3, layout=PYTEST, check_lay
     def rejected(*reasons, **extra):
         return {"qualified": False, "reasons": list(reasons), **extra}
 
-    problems = check_layout(repo, base) if check_layout else []
+    problems = LAYOUT_CHECKS[layout.name](repo, base)
     if problems:
         return rejected(*problems)
     try:
@@ -151,14 +175,16 @@ def main(argv=None):
     parser.add_argument("repo")
     parser.add_argument("base")
     parser.add_argument("fix")
-    parser.add_argument("--image", required=True, help="digest-pinned, with pytest and dependencies")
+    parser.add_argument("--image", required=True, help="digest-pinned, with the test runner and dependencies")
+    parser.add_argument("--layout", default="pytest", choices=sorted(LAYOUTS))
     parser.add_argument("--probes", help="JSON list of probe definitions")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--private-out", required=True, help="grader manifest; keep out of git")
     args = parser.parse_args(argv)
     probes = json.load(open(args.probes)) if args.probes else []
-    result = qualify(args.repo, args.base, args.fix, DockerRunner(args.image, LAYOUTS["pytest"]),
-                     probes, args.runs)
+    layout = LAYOUTS[args.layout]
+    result = qualify(args.repo, args.base, args.fix, DockerRunner(args.image, layout),
+                     probes, args.runs, layout)
     with open(args.private_out, "x") as handle:
         json.dump(result.pop("private", {}), handle)
     print(json.dumps(result, indent=2))

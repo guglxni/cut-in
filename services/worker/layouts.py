@@ -54,4 +54,55 @@ PYTEST = Layout(
     parse=parse_junit,
 )
 
-LAYOUTS = {PYTEST.name: PYTEST}
+def parse_node_junit(path):
+    """Node's reporter: nested <testsuite> names, an absolute `file` per case, and a file that
+    fails to load reported as a test case named after the file."""
+    results, collection_errors = {}, 0
+    if not Path(path).is_file():
+        return results, collection_errors
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError:
+        return results, 1
+
+    def walk(node, suites):
+        nonlocal collection_errors
+        for child in node:
+            if child.tag == "testsuite":
+                walk(child, [*suites, child.get("name", "")])
+            elif child.tag == "testcase":
+                file, name = child.get("file", ""), child.get("name", "")
+                for top in ("/tests/", "/probes/"):
+                    if top in file:
+                        file = top[1:] + file.rpartition(top)[2]
+                tags = {item.tag for item in child}
+                if "failure" in tags and name.endswith(file) and not suites:
+                    collection_errors += 1
+                    continue
+                status = ("failed" if tags & {"failure", "error"}
+                          else "skipped" if "skipped" in tags else "passed")
+                key = "::".join([file, *suites, name])
+                if results.get(key) != "failed":
+                    results[key] = status
+
+    walk(root, [])
+    return results, collection_errors
+
+
+# One shape only: npm project with a lock file, tests named *.test.* under `tests/`, run by the
+# built-in `node --test` (TypeScript only as far as Node strips types). Dependencies are baked into
+# the image at /node_modules.
+NODE = Layout(
+    name="npm-node-test",
+    is_test=lambda path: path.startswith("tests/"),
+    protected=re.compile(
+        r"(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|\.npmrc|\.nvmrc|"
+        r"tsconfig[^/]*\.json)$|(^|/)node_modules/|^probes/"),
+    command=lambda report, paths: [
+        "--test", "--test-reporter=junit", f"--test-reporter-destination={report}",
+        *[f"{p}/**/*.test.{{js,mjs,cjs,ts,mts}}" for p in paths]],
+    interpreter="node",
+    parse=parse_node_junit,
+)
+
+LAYOUTS = {PYTEST.name: PYTEST, NODE.name: NODE}
