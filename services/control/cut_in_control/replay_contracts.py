@@ -5,6 +5,8 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from .canonical import canonical_digest
+
 
 Ref = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\s\S])")]
 Digest = Annotated[str, StringConstraints(pattern=r"^sha256:[a-f0-9]{64}(?![\s\S])")]
@@ -89,6 +91,12 @@ class ProbeSuite(VersionedRecord):
     probe_policy_ref: Ref
     probes: Annotated[list[Probe], Field(min_length=1)]
 
+    @model_validator(mode="after")
+    def unique_probe_ids(self) -> Self:
+        if len({probe.probe_id for probe in self.probes}) != len(self.probes):
+            raise ValueError("Probe IDs must be unique within a suite")
+        return self
+
 
 class DraftCheckpoint(VersionedRecord):
     checkpoint_id: Ref
@@ -150,6 +158,14 @@ class PatchVariant(VersionedRecord):
     artifact_ref: Ref | None
     elapsed_ms: SafeCount | None
 
+    @model_validator(mode="after")
+    def verify_evidence_binding(self) -> Self:
+        if canonical_digest(self.identity.model_dump(mode="json")) != self.variant_digest:
+            raise ValueError("Variant digest does not match its canonical identity")
+        if len({probe.probe_id for probe in self.probes}) != len(self.probes):
+            raise ValueError("Probe IDs must be unique within a variant")
+        return self
+
 
 class SelectedVariant(ClosedRecord):
     status: Literal["selected"]
@@ -170,6 +186,14 @@ class Selection(VersionedRecord):
     tested_variants: SafeCount
     scheduled_variants: PositiveCount
     result: SelectedVariant | Abstention
+
+    @model_validator(mode="after")
+    def validate_counts(self) -> Self:
+        if self.tested_variants > self.scheduled_variants:
+            raise ValueError("Tested variants cannot exceed scheduled variants")
+        if self.result.status == "selected" and self.tested_variants == 0:
+            raise ValueError("Selecting a variant requires a measured trial")
+        return self
 
 
 class ActiveAttempt(ClosedRecord):
@@ -194,6 +218,15 @@ class Attempt(VersionedRecord):
     observed_model: Ref | None
     trace_refs: list[Ref]
     result: ActiveAttempt | TerminalAttempt
+
+    @model_validator(mode="after")
+    def validate_start(self) -> Self:
+        if self.arm == "baseline":
+            if self.checkpoint_id is not None or self.starting_variant_digest is not None:
+                raise ValueError("Baseline attempts use an independent start")
+        elif self.checkpoint_id is None or self.starting_variant_digest is None:
+            raise ValueError("A continuation requires a checkpoint and starting variant")
+        return self
 
 
 class SettledPrice(ClosedRecord):
@@ -228,6 +261,12 @@ class Report(VersionedRecord):
     attempt_refs: list[Ref]
     price_refs: list[Ref]
     evidence_refs: list[Ref]
+
+    @model_validator(mode="after")
+    def validate_coverage(self) -> Self:
+        if not self.complete_cases <= self.eligible_cases <= self.scheduled_cases:
+            raise ValueError("Report coverage must satisfy complete <= eligible <= scheduled")
+        return self
 
 
 class StagingPointer(VersionedRecord):

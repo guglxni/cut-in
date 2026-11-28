@@ -82,3 +82,18 @@ def test_unknown_version_and_result_state_rejected() -> None:
 def test_canonical_json_rejects_nonportable_values(value: object) -> None:
     with pytest.raises(ValueError):
         canonical_json(value)
+
+
+@pytest.mark.parametrize(("name", "changes", "reason"), [
+    ("ProbeSuite", {"probes": [FIXTURE["records"]["ProbeSuite"]["probes"][0]] * 2}, "unique"),
+    ("PatchVariant", {"variant_digest": FIXTURE["records"]["PatchVariant"]["checkout_digest"]}, "does not match"),
+    ("PatchVariant", {"probes": [FIXTURE["records"]["PatchVariant"]["probes"][0]] * 2}, "unique"),
+    ("Selection", {"tested_variants": 0}, "measured trial"),
+    ("Selection", {"tested_variants": FIXTURE["records"]["Selection"]["scheduled_variants"] + 1}, "cannot exceed"),
+    ("Attempt", {"checkpoint_id": None}, "requires a checkpoint"),
+    ("Attempt", {"arm": "baseline"}, "independent start"),
+    ("Report", {"complete_cases": FIXTURE["records"]["Report"]["eligible_cases"] + 1}, "coverage"),
+])
+def test_contradictory_lineage_and_coverage_rejected(name: str, changes: dict, reason: str) -> None:
+    with pytest.raises(ValidationError, match=reason):
+        PUBLIC_RECORDS[name].model_validate(FIXTURE["records"][name] | changes)
