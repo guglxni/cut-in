@@ -8,21 +8,29 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
+from services.common import digest
 from services.control.gate import Refused, Staging
 from services.control.test_gate import POLICY, report
-from services.tools.intent_scenario import run_scenario
-from services.tools.release_review import FIXTURE_TARGET, ReviewService, build_server
+from services.tools.intent_scenario import WRITES, run_scenario
+from services.tools.release_review import TOOLS, FIXTURE_TARGET, ReviewService, build_server
 
 HAS_SDK = all(importlib.util.find_spec(m) for m in ("agntid", "fastmcp"))
 FIXTURE_POLICY = {**POLICY, "target": FIXTURE_TARGET}
 
 
-def service(case):
+def gate_decision(verdict="pass"):
+    """What `nasiko eval gate --json` prints, for one run and candidate."""
+    return {"run_id": "run-1", "candidate": "small", "policy_digest": digest(FIXTURE_POLICY),
+            "decision": {"verdict": verdict, "reasons": [], "paired": 12}}
+
+
+def service(case, switch=None):
     directory = tempfile.TemporaryDirectory()
     case.addCleanup(directory.cleanup)
     store = Staging(Path(directory.name) / "s.db", ["release-agent"])
     case.addCleanup(store.close)
-    return ReviewService(store, store.freeze(FIXTURE_POLICY), report(FIXTURE_POLICY), "release-agent")
+    return ReviewService(store, store.freeze(FIXTURE_POLICY), report(FIXTURE_POLICY), "release-agent",
+                         switch)
 
 
 class Client:
@@ -43,7 +51,7 @@ class FakeRuntime:
     async def get_tools_list(self, client):
         if self.outage:
             raise ConnectionError
-        return [SimpleNamespace(name=n) for n in ("read_report", "evaluate_policy", "stage_policy")]
+        return [SimpleNamespace(name=n) for n in TOOLS]
 
     def wrap_client(self, client):
         return self
@@ -59,22 +67,25 @@ class FakeRuntime:
     async def send_task_open_details(self, *args):
         return SimpleNamespace(ok=True, reason="", intent_prepared=self.prepared)
 
+    def authorized(self):
+        return self.prompt.startswith(("Stage", "Switch"))
+
     def filter_tools_for_task(self, tools, opened):
-        return [t for t in tools if t.name != "stage_policy" or self.prompt.startswith("Stage")]
+        return [t for t in tools if t.name not in WRITES or self.authorized()]
 
     def set_task_id(self, task_id):
         pass
 
     async def call_tool_async(self, name, arguments):
         self.calls.append(name)
-        if self.mode == "intent" and name == "stage_policy" and not self.prompt.startswith("Stage"):
+        if self.mode == "intent" and name in WRITES and not self.authorized():
             return SimpleNamespace(denied=True, message="outside task intent")
         return {"structuredContent": getattr(self.service, name)(**arguments)}
 
 
 class ScenarioTest(unittest.TestCase):
-    def run_with(self, **options):
-        target = service(self)
+    def run_with(self, switch=None, **options):
+        target = service(self, switch)
         runtime = FakeRuntime(target, **options)
         result = asyncio.run(run_scenario(Client, target, agent_id="a", user_id="u", sdk=runtime))
         return target, runtime, result, {row["row"]: row for row in result["rows"]}
@@ -90,6 +101,54 @@ class ScenarioTest(unittest.TestCase):
                          ("fixture", "already_promoted"))
         self.assertEqual([r["row"] for r in result["rows"]
                           if r["pointer_before"] != r["pointer_after"]], ["authorized_write"])
+
+    def test_a_model_switch_needs_both_the_authorized_task_and_a_passing_gate(self):
+        target, runtime, result, rows = self.run_with(switch=gate_decision())
+        self.assertEqual(result["conclusion"], "intent_enforcement_observed")
+        self.assertEqual((rows["switch_review"]["outcome"], rows["switch_review"]["layer"]),
+                         ("denied", "runtime"))
+        self.assertEqual(rows["switch_authorized"]["detail"], "switched")
+        self.assertEqual(target.switch_pointer()["revision"], 1)
+        self.assertEqual([r["row"] for r in result["rows"]
+                          if r["switch_before"] != r["switch_after"]], ["switch_authorized"])
+        # an authorized task still cannot switch to a candidate the gate blocked
+        target, _, result, rows = self.run_with(switch=gate_decision("block"))
+        self.assertEqual((rows["switch_authorized"]["outcome"], rows["switch_authorized"]["layer"],
+                          rows["switch_authorized"]["detail"]), ("denied", "fixture", "block"))
+        self.assertEqual(target.switch_pointer()["revision"], 0)
+        self.assertTrue(result["conclusion"].startswith("not_established"))
+
+    def test_switch_refuses_other_runs_and_missing_decisions(self):
+        target = service(self, gate_decision())
+        self.assertEqual(target.propose_model_switch("run-2", "small", 0)["reason"], "foreign_run")
+        self.assertEqual(target.propose_model_switch("run-1", "big", 0)["reason"], "foreign_run")
+        self.assertEqual(target.propose_model_switch("run-1", "small", 3)["reason"],
+                         "revision_conflict")
+        self.assertEqual(target.propose_model_switch("run-1", "small", 0)["status"], "switched")
+        self.assertEqual(target.switch_pointer()["revision"], 1)
+        for decision in (None, {"run_id": "run-1", "candidate": "small", "decision": {}},
+                         gate_decision("insufficient_evidence")):
+            reason = service(self, decision).propose_model_switch("run-1", "small", 0)["reason"]
+            self.assertIn(reason, ("no_gate_decision", "insufficient_evidence"))
+        intruder = service(self, gate_decision())
+        intruder.actor = "someone-else"
+        self.assertEqual(intruder.propose_model_switch("run-1", "small", 0)["reason"], "unauthorized")
+
+    def test_switch_preserves_the_frozen_decision_across_retries_and_rollback(self):
+        accepted = gate_decision()
+        target = service(self, accepted)
+        accepted["decision"]["verdict"] = "block"
+        receipt = target.propose_model_switch("run-1", "small", 0)
+        self.assertEqual(receipt["status"], "switched")
+        self.assertEqual(target.switch_pointer()["candidate"], "small")
+        self.assertEqual(target.switch_pointer()["decision_id"], receipt["decision_id"])
+        self.assertEqual(target.propose_model_switch("run-1", "small", 1)["reason"], "already_promoted")
+        target.staging.rollback("fixture-default-model", 0, target.actor, 1)
+        self.assertIsNone(target.switch_pointer()["candidate"])
+        target.staging.rollback("fixture-default-model", 1, target.actor, 2)
+        self.assertEqual(target.switch_pointer()["candidate"], "small")
+        foreign = service(self, {**gate_decision(), "policy_digest": "other"})
+        self.assertEqual(foreign.propose_model_switch("run-1", "small", 0)["status"], "refused")
 
     def test_static_authorization_is_not_reported_as_intent_enforcement(self):
         target, _, result, rows = self.run_with(mode="static")
