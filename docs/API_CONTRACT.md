@@ -38,6 +38,14 @@ An attempt can be queued, running or terminal. Terminal grade is resolved, unres
 
 ## Planned endpoints
 
+### Persist replay lineage
+
+`cut_in_control.replay_store.ReplayStore` stores v1 records in SQLite. Select a private database per authorized project. Bind the caller's authenticated actor, idempotency key and canonical input digest when calling `submit`. Repeating the request returns its original run ID. A changed digest on the same key raises `Conflict`.
+
+Append the baseline attempt, draft checkpoint, patch variant, continuation and report in dependency order. The store checks every in-run lineage link and freezes attempt inputs. An attempt can advance from queued to running or terminal. Each state remains addressable by its original cursor. Replaying a historical write returns its original cursor. `events(run_id, after, limit)` reads in commit order and returns only cursor, kind, reference and digest. Cursor values can have gaps across runs. `read` returns the latest typed record to the authorized control caller. Keep the database and its SQLite journals on the same durable volume.
+
+The release gate owns the staging pointer in this same project database. Pass a stable `request_id` to `Staging.promote` or `Staging.rollback` for retry recovery. The authorized actor, operation, expected revision, inputs and success receipt are bound in one transaction. A retry after a lost response returns the original receipt, including after a later promotion or rollback. A competing revision or a changed request is refused. Existing callers that omit the key retain their previous compare-and-set behavior.
+
 | Method and path | Behavior |
 | --- | --- |
 | `GET /healthz`, `GET /readyz` | Liveness and configured service readiness. |

@@ -115,6 +115,18 @@ class StagingTest(unittest.TestCase):
             self.store.promote(good["evaluation_id"], "maintainer", 1)
         self.assertEqual(self.store.refusals(), ["block", "unauthorized", "already_promoted"])
 
+    def test_lost_response_is_recoverable_without_moving_the_pointer(self):
+        evaluated = self.store.evaluate(self.policy, report())["evaluation_id"]
+        receipt = self.store.promote(evaluated, "maintainer", 0, request_id="retry")
+        reopened = Staging(self.path, ["maintainer"])
+        self.addCleanup(reopened.close)
+        rollback = reopened.rollback("staging", 0, "maintainer", 1, request_id="restore")
+        self.assertEqual(reopened.promote(evaluated, "maintainer", 0, request_id="retry"), receipt)
+        self.assertEqual(reopened.rollback("staging", 0, "maintainer", 1, request_id="restore"), rollback)
+        self.assertEqual(len(reopened.history("staging")), 2)
+        with self.assertRaisesRegex(Refused, "request_conflict"):
+            reopened.rollback("staging", 0, "maintainer", 2, request_id="retry")
+
     def test_two_concurrent_promotions_one_wins(self):
         second_policy = {**POLICY, "selector": "v2"}
         ids = [self.store.evaluate(self.policy, report())["evaluation_id"],
