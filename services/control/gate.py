@@ -1,0 +1,264 @@
+"""Judge an exact handoff policy and move the staging pointer (CI-15).
+
+CI-14 has not published a report schema, so this is the shape the gate reads:
+
+  report = {policy_digest, corpus_digest, cohort: "heldout"|"development"|"demo",
+            budget, models: {candidate, reference},           # requested = policy's
+            cases: [{case_id, cluster_id, applicable,
+                     candidate: {grade, critical, ledger: [{id, usd, status, model}]},
+                     reference: {...}}]}
+
+`candidate` is the whole handoff policy on a case, fallback included, so its ledger holds the
+cheap draft and the continuation. `grade` is resolved|unresolved|invalid|unavailable. `usd` is a
+decimal string. A ledger id may appear once per policy arm.
+
+CI-03 owns lineage persistence; the small pointer store here should be folded into it.
+"""
+
+import json
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+
+from services.common import digest
+
+POLICY_KEYS = ("target", "selector", "applicability", "fallback", "reference", "candidate_models",
+               "reference_models", "budget", "corpus_digest", "case_ids", "currency",
+               "min_clusters", "min_valid_coverage", "max_quality_loss", "min_savings")
+MEASURED = {"resolved": 1, "unresolved": 0}
+
+
+class Refused(Exception):
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def corpus_digest(case_ids):
+    return digest(sorted(case_ids))
+
+
+def validate_policy(policy):
+    problems = [f"missing_{key}" for key in POLICY_KEYS if key not in policy]
+    if problems:
+        return problems
+    if policy["corpus_digest"] != corpus_digest(policy["case_ids"]):
+        problems.append("corpus_digest_mismatch")
+    if policy["min_clusters"] < 2:
+        problems.append("single_case_policy")  # one case can demonstrate a hold, never a rollout
+    return problems
+
+
+def arm_cost(entries, policy_models, seen, currency):
+    """Exact total of one arm's ledger, or a typed reason."""
+    if not entries:
+        return None, "missing_price"
+    total = Decimal(0)
+    for entry in entries:
+        if not entry.get("id"):
+            return None, "missing_ledger_id"
+        if entry["id"] in seen:
+            return None, "duplicate_cost_row"
+        seen.add(entry["id"])
+        if entry.get("status") != "settled" or not isinstance(entry.get("usd"), str):
+            return None, "unsettled_price"
+        if entry.get("currency", currency) != currency:
+            return None, "currency_mismatch"
+        if entry.get("model") not in policy_models:
+            return None, "wrong_model"
+        try:
+            amount = Decimal(entry["usd"])
+        except InvalidOperation:
+            return None, "unreadable_price"
+        if not amount.is_finite() or amount < 0:
+            return None, "unreadable_price"
+        total += amount
+    return total, None
+
+
+def judge(policy, report):
+    """Return {decision: pass|block|insufficient_evidence, reasons, measures}."""
+    def out(decision, reasons, **measures):
+        return {"decision": decision, "reasons": sorted(set(reasons)), "measures": measures}
+
+    mismatched = validate_policy(policy)
+    if mismatched:
+        return out("insufficient_evidence", mismatched)
+    if report.get("policy_digest") != digest(policy):
+        mismatched.append("stale_or_foreign_policy")
+    if report.get("corpus_digest") != policy["corpus_digest"]:
+        mismatched.append("corpus_mismatch")
+    if report.get("budget") != policy["budget"]:
+        mismatched.append("budget_mismatch")
+    if report.get("models") != {"candidate": policy["candidate_models"],
+                                "reference": policy["reference_models"]}:
+        mismatched.append("model_config_mismatch")
+    if mismatched:
+        return out("insufficient_evidence", mismatched)
+
+    cases = report.get("cases") or []
+    # A verified critical failure blocks even if the rest of the evidence is incomplete.
+    if any(case["candidate"].get("critical") for case in cases):
+        return out("block", ["critical_regression"])
+
+    reasons = []
+    if report.get("cohort") != "heldout":
+        reasons.append("not_heldout")
+    ids = [case["case_id"] for case in cases]
+    if sorted(ids) != sorted(policy["case_ids"]):
+        reasons.append("cohort_incomplete_or_altered")
+
+    seen = {"candidate": set(), "reference": set()}
+    models = {"candidate": policy["candidate_models"], "reference": policy["reference_models"]}
+    pairs, totals, invalid = [], {"candidate": Decimal(0), "reference": Decimal(0)}, 0
+    for case in cases:
+        # Inapplicable cases stay in the comparison: the policy's fallback ran and was paid for.
+        for arm in ("candidate", "reference"):
+            cost, problem = arm_cost(case[arm].get("ledger"), models[arm], seen[arm],
+                                     policy["currency"])
+            if problem:
+                reasons.append(problem)
+            else:
+                totals[arm] += cost
+        grades = case["candidate"].get("grade"), case["reference"].get("grade")
+        if all(g in MEASURED for g in grades):
+            pairs.append((case["cluster_id"], MEASURED[grades[0]], MEASURED[grades[1]]))
+        else:
+            invalid += 1
+
+    clusters = {}
+    for cluster, candidate, reference in pairs:
+        clusters.setdefault(cluster, []).append(candidate - reference)
+    coverage = len(pairs) / len(policy["case_ids"])
+    if coverage < policy["min_valid_coverage"]:
+        reasons.append("insufficient_valid_coverage")
+    if len(clusters) < policy["min_clusters"]:
+        reasons.append("insufficient_clusters")
+
+    measures = {
+        "scheduled": len(policy["case_ids"]), "valid_pairs": len(pairs), "invalid": invalid,
+        "clusters": len(clusters),
+        "applicable": sum(bool(case.get("applicable")) for case in cases),
+        "n11": sum(c and r for _, c, r in pairs),
+        "n10_reference_only": sum(r and not c for _, c, r in pairs),
+        "n01_candidate_only": sum(c and not r for _, c, r in pairs),
+        "n00": sum(not c and not r for _, c, r in pairs),
+    }
+    if reasons:
+        return out("insufficient_evidence", reasons, **measures)
+    if totals["reference"] <= 0:
+        return out("insufficient_evidence", ["zero_reference_cost"], **measures)
+
+    # each source cluster counts once, however many near-duplicates or repeats it holds
+    difference = sum(sum(v) / len(v) for v in clusters.values()) / len(clusters)
+    savings = 1 - totals["candidate"] / totals["reference"]
+    measures.update(paired_difference=difference, savings=str(savings.quantize(Decimal("0.0001"))),
+                    candidate_usd=str(totals["candidate"]), reference_usd=str(totals["reference"]))
+    if -difference > policy["max_quality_loss"]:
+        reasons.append("quality_loss")
+    if savings < Decimal(str(policy["min_savings"])):
+        reasons.append("savings_below_minimum")
+    return out("block" if reasons else "pass", reasons, **measures)
+
+
+class Staging:
+    """`promoters` and `actor` come from server configuration and the authenticated session.
+    Every evaluation, refusal and promotion is appended; nothing is updated in place."""
+
+    def __init__(self, path, promoters, clock=lambda: datetime.now(timezone.utc).isoformat()):
+        self.promoters, self.clock = frozenset(promoters), clock
+        self.db = sqlite3.connect(path, timeout=10, isolation_level=None)
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS policy (digest TEXT PRIMARY KEY, body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS evaluation (id TEXT PRIMARY KEY, body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS pointer (
+              target TEXT NOT NULL, revision INTEGER NOT NULL, policy_digest TEXT NOT NULL,
+              evaluation_id TEXT, actor TEXT NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL,
+              PRIMARY KEY (target, revision));
+            CREATE TABLE IF NOT EXISTS refusal (
+              at TEXT NOT NULL, actor TEXT, evaluation_id TEXT, reason TEXT NOT NULL);
+        """)
+
+    def close(self):
+        self.db.close()
+
+    @contextmanager
+    def _tx(self):
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+            self.db.execute("COMMIT")
+        except BaseException:
+            self.db.execute("ROLLBACK")
+            raise
+
+    def freeze(self, policy):
+        problems = validate_policy(policy)
+        if problems:
+            raise Refused(problems[0])
+        self.db.execute("INSERT OR IGNORE INTO policy VALUES (?, ?)",
+                        (digest(policy), json.dumps(policy, sort_keys=True)))
+        return digest(policy)
+
+    def policy(self, policy_digest):
+        row = self.db.execute("SELECT body FROM policy WHERE digest = ?", (policy_digest,)).fetchone()
+        if row is None:
+            raise Refused("policy_not_frozen")
+        return json.loads(row[0])
+
+    def evaluate(self, policy_digest, report):
+        body = {"policy_digest": policy_digest, "report_digest": digest(report),
+                **judge(self.policy(policy_digest), report)}
+        evaluation_id = "eval_" + digest(body)[:24]
+        self.db.execute("INSERT OR IGNORE INTO evaluation VALUES (?, ?)",
+                        (evaluation_id, json.dumps(body, sort_keys=True)))
+        return {"evaluation_id": evaluation_id, **body}
+
+    def active(self, target):
+        row = self.db.execute(
+            "SELECT revision, policy_digest FROM pointer WHERE target = ? "
+            "ORDER BY revision DESC LIMIT 1", (target,)).fetchone()
+        return {"revision": row[0], "policy_digest": row[1]} if row else {
+            "revision": 0, "policy_digest": "reference"}
+
+    def _move(self, target, expected_revision, policy_digest, evaluation_id, actor, kind):
+        if self.active(target)["revision"] != expected_revision:
+            raise Refused("revision_conflict")
+        receipt = (target, expected_revision + 1, policy_digest, evaluation_id, actor, kind,
+                   self.clock())
+        self.db.execute("INSERT INTO pointer VALUES (?, ?, ?, ?, ?, ?, ?)", receipt)
+        return dict(zip(("target", "revision", "policy_digest", "evaluation_id", "actor", "kind", "at"),
+                        receipt))
+
+    def _audited(self, actor, evaluation_id, move):
+        try:
+            with self._tx():
+                if actor not in self.promoters:
+                    raise Refused("unauthorized")
+                return move()
+        except Refused as refusal:
+            self.db.execute("INSERT INTO refusal VALUES (?, ?, ?, ?)",
+                            (self.clock(), actor, evaluation_id, refusal.reason))
+            raise
+
+    def promote(self, evaluation_id, actor, expected_revision):
+        def move():
+            row = self.db.execute("SELECT body FROM evaluation WHERE id = ?",
+                                  (evaluation_id,)).fetchone()
+            if row is None:
+                raise Refused("unknown_evaluation")
+            body = json.loads(row[0])
+            if body["decision"] != "pass":
+                raise Refused(body["decision"])
+            if self.db.execute("SELECT 1 FROM pointer WHERE evaluation_id = ? AND kind = 'promote'",
+                               (evaluation_id,)).fetchone():
+                raise Refused("already_promoted")
+            target = self.policy(body["policy_digest"])["target"]
+            return self._move(target, expected_revision, body["policy_digest"], evaluation_id,
+                              actor, "promote")
+
+        return self._audited(actor, evaluation_id, move)
+
+    def refusals(self):
+        return [r for (r,) in self.db.execute("SELECT reason FROM refusal ORDER BY rowid")]

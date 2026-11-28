@@ -14,3 +14,12 @@ python3 -m unittest discover -s services -t . -v
 candidates without access to it). A valid task without both probe kinds is handoff-ineligible.
 
 Evidence: [itsdangerous intake](../../docs/evidence/CI-05_itsdangerous_intake.json).
+
+## Policy gate (CI-15)
+
+`gate.Staging`: `freeze(policy)` → `evaluate(policy_digest, report)` → `promote(evaluation_id, actor,
+expected_revision)`. Decisions are `pass`, `block` or `insufficient_evidence` with typed reasons; holds
+and refusals leave the pointer unchanged and are recorded. Money is exact decimal. The report shape is
+documented in `gate.py` and must be reconciled with CI-14; pointer persistence with CI-03.
+
+Only synthetic, controlled reports have been judged. No paired uncertainty interval is computed.
