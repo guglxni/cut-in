@@ -27,6 +27,8 @@ The review baseline was `8a1d0acd39c7cc77f24adcc8b32202fa431b48f9`. All 25 PR he
 | #19, #20 | Session normalization and frozen-pool tooling exist. A consented Codex import and independently confirmed probe-eligibility gains remain outstanding. |
 | #27 | The CI workflow queues ACR and deploys an immutable digest after checks. A configured environment, real HTTP smoke and independent cloud rollback receipts remain outstanding. |
 
+Deekshith subsequently opened nine proposed Nasiko integration units (#54–62) and the strategy decision (#63). They cover native Python environment, parser and harvesting, the Nasiko Evals page, real server numbers, a model-switch gate and a guarded AgntID connector. The existing Cut In PRs do not deliver those upstream changes. [Proposal and dependency map](https://github.com/guglxni/cut-in/issues/63)
+
 ## Verification and scope
 
 Run the locked Python API suite, the service-wide unittest suite, browser type checks, production build and shared wire-contract tests using the commands in the CI workflow. The SDK-specific tests exercise the pinned AgntID client separately. The staging gate accepts an internal report supplied by a trusted producer. Live use requires the independently bound report described in #14. Synthetic thresholds, model names and prices in the gate tests demonstrate the decision rule only.
