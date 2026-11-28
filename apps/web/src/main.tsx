@@ -14,65 +14,74 @@ function Explorer({ data, controlled }: { data: Evidence; controlled: boolean })
   const probes = [...new Set(data.variants.flatMap((v) => v.probes.map((p) => p.probe_id)))];
   return (
     <>
-      <section className="matrix" aria-labelledby="matrix-title">
-        <h2 id="matrix-title">Visible probe results</h2>
-        <fieldset>
-          <legend>Include changes</legend>
-          {data.groups.map((g) => (
-            <label key={g}>
-              <input
-                type="checkbox"
-                checked={groups.includes(g)}
-                onChange={(e) =>
-                  select(e.target.checked ? [...groups, g].sort() : groups.filter((x) => x !== g))
-                }
-              />
-              {controlled ? (groupNames[g] ?? g) : g}
-            </label>
-          ))}
-        </fieldset>
-        <div aria-live="polite">
-          <p>
-            <strong>{variant?.state ?? "untested"}</strong>
-            {variant?.variant_digest === data.chosen && " · Selected by the worker"}
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Probe</th>
-                <th scope="col">Result</th>
-              </tr>
-            </thead>
-            <tbody>
-              {probes.map((p) => (
-                <tr key={p}>
-                  <th scope="row">{p}</th>
-                  <td>{variant?.probes.find((v) => v.probe_id === p)?.result ?? "Unobserved"}</td>
+      {data.selection && (
+        <section className="matrix" aria-labelledby="matrix-title">
+          <h2 id="matrix-title">Visible probe results</h2>
+          <fieldset>
+            <legend>Include changes</legend>
+            {data.groups.map((g) => (
+              <label key={g}>
+                <input
+                  type="checkbox"
+                  checked={groups.includes(g)}
+                  onChange={(e) =>
+                    select(e.target.checked ? [...groups, g].sort() : groups.filter((x) => x !== g))
+                  }
+                />
+                {controlled ? (groupNames[g] ?? g) : g}
+              </label>
+            ))}
+          </fieldset>
+          <div aria-live="polite">
+            <p>
+              <strong>{variant?.state ?? "untested"}</strong>
+              {variant?.variant_digest === data.chosen && " · Selected by the worker"}
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Probe</th>
+                  <th scope="col">Result</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <details>
-            <summary>Checkpoint and evidence</summary>
-            <dl>
-              <dt>Checkpoint</dt>
-              <dd>{data.selection.checkpoint_id}</dd>
-              <dt>Variant</dt>
-              <dd>{variant?.variant_digest ?? "No stored variant"}</dd>
-              <dt>Matrix</dt>
-              <dd>{data.selection.probe_matrix_digest}</dd>
-              <dt>Selection</dt>
-              <dd>
-                {data.selection.result.status === "abstained"
-                  ? data.selection.result.reason
-                  : data.chosen}
-              </dd>
-            </dl>
-          </details>
-        </div>
-      </section>
+              </thead>
+              <tbody>
+                {probes.map((p) => (
+                  <tr key={p}>
+                    <th scope="row">{p}</th>
+                    <td>{variant?.probes.find((v) => v.probe_id === p)?.result ?? "Unobserved"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <details>
+              <summary>Checkpoint and evidence</summary>
+              <dl>
+                <dt>Checkpoint</dt>
+                <dd>{data.selection.checkpoint_id}</dd>
+                <dt>Variant</dt>
+                <dd>{variant?.variant_digest ?? "No stored variant"}</dd>
+                <dt>Matrix</dt>
+                <dd>{data.selection.probe_matrix_digest}</dd>
+                <dt>Selection</dt>
+                <dd>
+                  {data.selection.result.status === "abstained"
+                    ? data.selection.result.reason
+                    : data.chosen}
+                </dd>
+              </dl>
+            </details>
+          </div>
+        </section>
+      )}
       <section aria-labelledby="branch-title">
-        <h2 id="branch-title">Independent continuation grades</h2>
+        <h2 id="branch-title">
+          {data.selection ? "Independent continuation grades" : "Paired baseline grades"}
+        </h2>
+        {data.task && (
+          <p>
+            {data.task.task_id} · {data.task.task_digest}
+          </p>
+        )}
         <div className="table-scroll">
           <table>
             <thead>
@@ -84,7 +93,7 @@ function Explorer({ data, controlled }: { data: Evidence; controlled: boolean })
             </thead>
             <tbody>
               {[
-                ...arms,
+                ...(data.selection ? arms : []),
                 ...(data.attempts.some((a) => a.arm === "baseline") ? ["baseline" as const] : []),
               ].flatMap((arm) => {
                 const rows =
@@ -133,6 +142,17 @@ function Explorer({ data, controlled }: { data: Evidence; controlled: boolean })
             </tbody>
           </table>
         </div>
+      </section>
+      <section aria-labelledby="stage-title">
+        <h2 id="stage-title">Staging decision</h2>
+        {data.staging ? (
+          <p>
+            {data.staging.decision} · Revision {data.staging.revision} · Receipt{" "}
+            {data.staging.receipt_ref ?? "unavailable"} · Report {data.staging.evidence_digest}
+          </p>
+        ) : (
+          <p>No staging receipt in this report.</p>
+        )}
       </section>
     </>
   );
@@ -201,7 +221,10 @@ function App() {
         {error && <p role="alert">{error}</p>}
         {report && (
           <Explorer
-            key={report.name + report.data.selection.probe_matrix_digest}
+            key={
+              report.name +
+              (report.data.selection?.probe_matrix_digest ?? report.data.task?.task_digest)
+            }
             data={report.data}
             controlled={report.controlled}
           />

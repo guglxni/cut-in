@@ -92,3 +92,16 @@ test("a single checkpoint binds all three continuation grades and itemized Route
   await assert.rejects(loadEvidence({...packet, attempts:[{...attempts[0], model_config_id:"different"},...attempts.slice(1)]}));
   await assert.rejects(loadEvidence({...packet, attempts:[{...attempts[0], starting_variant_digest:sample.variants[0].variant_digest}]}));
 });
+
+test("ordinary paired results need no draft and show only a linked staging pointer", async () => {
+  const attempt = {...records.Attempt, arm:"baseline",checkpoint_id:null,starting_variant_digest:null};
+  const second = {...attempt,attempt_id:"second",model_config_id:"candidate"};
+  const report = {...records.Report,attempt_refs:[attempt.attempt_id,second.attempt_id]};
+  const staging = {...records.StagingPointer,evidence_digest:report.report_digest};
+  const packet = {task:records.PublicTask,attempts:[attempt,second],report,staging};
+  const data = await loadEvidence(packet);
+  assert.equal(data.selection,null);
+  assert.equal(data.staging.revision,staging.revision);
+  await assert.rejects(loadEvidence({...packet, report:{...report,attempt_refs:[]}}));
+  await assert.rejects(loadEvidence({...packet, staging:{...staging,evidence_digest:attempt.task_digest}}));
+});
