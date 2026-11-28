@@ -1,6 +1,6 @@
 # AgntID release-reviewer track (CI-12)
 
-Scenario: [docs/AGNTID_TRACK.md](../../docs/AGNTID_TRACK.md). Optional, and separate from the coding path.
+Scenario: [docs/AGNTID_TRACK.md](../../docs/AGNTID_TRACK.md). AgntID is required on the release path (#63). Reached from a Nasiko agent through Nasiko's MCP gateway with `gateway.py`: [docs/AGNTID_NASIKO_GATEWAY.md](../../docs/AGNTID_NASIKO_GATEWAY.md).
 
 ```bash
 # agntid-sdk is not on PyPI; install the pinned source
