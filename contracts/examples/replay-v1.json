@@ -1,0 +1,201 @@
+{
+  "description": "Synthetic v1 records. The zero price illustrates an observed settled row shape only.",
+  "records": {
+    "Source": {
+      "schema_version": 1,
+      "source_id": "source-demo",
+      "cluster_id": "cluster-demo",
+      "kind": "synthetic",
+      "rights": "approved",
+      "disposition": "qualified",
+      "source_ref": null,
+      "base_commit": null,
+      "fix_commit": null,
+      "agent_version": null,
+      "source_digest": "sha256:39631bb5e5dc9326b23f8c00bf43440a84ce711315c6b799de554c56aa04d133"
+    },
+    "PublicTask": {
+      "schema_version": 1,
+      "task_id": "task-demo",
+      "task_digest": "sha256:f31a44fdf5d10b0df9e252582ecdb974882a707397197e21715929dfb4c1a3b4",
+      "source_id": "source-demo",
+      "visible_prompt": "Preserve the café label 🚀.\n",
+      "base_digest": "sha256:68828f0b413235f5c2d7d6803a3570a7e3ebd0fd4481be30f82aa490082d788b",
+      "language": "python",
+      "adapter_version": "pytest-v1",
+      "image_digest": "sha256:bbb9a30ac377725931b09171c74994e4428edd32294adb6bf49285e786715299",
+      "runner_version": "opencode-demo",
+      "bounds": {
+        "timeout_seconds": 60,
+        "max_actions": 12
+      },
+      "probe_suite_id": "suite-demo"
+    },
+    "ProbeSuite": {
+      "schema_version": 1,
+      "probe_suite_id": "suite-demo",
+      "probe_suite_digest": "sha256:196ff9f50d231b31ac112c10da82d45c3f3139aed87b1fd93d53004c04fe07d4",
+      "image_digest": "sha256:bbb9a30ac377725931b09171c74994e4428edd32294adb6bf49285e786715299",
+      "runner_version": "pytest-demo",
+      "probe_policy_ref": "probe-policy-demo",
+      "probes": [
+        {
+          "probe_id": "probe-repro",
+          "kind": "reproduction",
+          "definition_digest": "sha256:7f05edb9eb988e508f37a2f4c6f2c305d5bdc18283c6b28f0b10625832f94de7",
+          "base_outcome": "fail"
+        },
+        {
+          "probe_id": "probe-guard",
+          "kind": "preservation",
+          "definition_digest": "sha256:80bf0474d0627b0af4a3694c42d422e811b1b55b13aabb293ec9cd5d1135a073",
+          "base_outcome": "pass"
+        }
+      ]
+    },
+    "DraftCheckpoint": {
+      "schema_version": 1,
+      "checkpoint_id": "checkpoint-demo",
+      "task_digest": "sha256:f31a44fdf5d10b0df9e252582ecdb974882a707397197e21715929dfb4c1a3b4",
+      "source_id": "source-demo",
+      "cheap_attempt_id": "attempt-cheap",
+      "base_digest": "sha256:68828f0b413235f5c2d7d6803a3570a7e3ebd0fd4481be30f82aa490082d788b",
+      "image_digest": "sha256:bbb9a30ac377725931b09171c74994e4428edd32294adb6bf49285e786715299",
+      "probe_suite_digest": "sha256:196ff9f50d231b31ac112c10da82d45c3f3139aed87b1fd93d53004c04fe07d4",
+      "draft_digest": "sha256:6ac873b50f8343ce8b194c51ca96e59b25ec6b9bbf905517baf78dffce28be02",
+      "grouping_version": "groups-v1",
+      "bounds_version": "limits-v1",
+      "observed_model": "cheap-demo",
+      "artifact_ref": "checkpoint-artifact-demo"
+    },
+    "VariantIdentity": {
+      "schema_version": 1,
+      "checkpoint_id": "checkpoint-demo",
+      "base_digest": "sha256:68828f0b413235f5c2d7d6803a3570a7e3ebd0fd4481be30f82aa490082d788b",
+      "group_ids": [],
+      "patch_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "PatchVariant": {
+      "schema_version": 1,
+      "identity": {
+        "schema_version": 1,
+        "checkpoint_id": "checkpoint-demo",
+        "base_digest": "sha256:68828f0b413235f5c2d7d6803a3570a7e3ebd0fd4481be30f82aa490082d788b",
+        "group_ids": [
+          "group-a",
+          "group-b"
+        ],
+        "patch_digest": "sha256:6ce0a35db12b6dea54252e35d4778d455bbd8d1625f748e1db3f9df481a7aed9"
+      },
+      "variant_digest": "sha256:2a7589fff7de4d3a772bf4ad3787cb383fa086438f29075e3d5fea516a4eb4a4",
+      "checkout_digest": "sha256:59b41cc45b14e8414fad1177a38dcfa76a6a40dfae9a0cca32b22c3146bbe616",
+      "state": "measured",
+      "probes": [
+        {
+          "probe_id": "probe-repro",
+          "result": "pass"
+        },
+        {
+          "probe_id": "probe-guard",
+          "result": "pass"
+        }
+      ],
+      "artifact_ref": "variant-artifact-demo",
+      "elapsed_ms": 42
+    },
+    "Selection": {
+      "schema_version": 1,
+      "checkpoint_id": "checkpoint-demo",
+      "probe_matrix_digest": "sha256:0ebab8fede683a2f631b05b6fac95d2f4e4091cf85640062aeff2c66d78b6294",
+      "rule_digest": "sha256:f4795c7268a6d718019175328fd9b90e834981a754982aef9a61beaf852de1e4",
+      "tested_variants": 4,
+      "scheduled_variants": 4,
+      "result": {
+        "status": "selected",
+        "variant_digest": "sha256:2a7589fff7de4d3a772bf4ad3787cb383fa086438f29075e3d5fea516a4eb4a4",
+        "restored_probes": 1,
+        "changed_lines": 3
+      }
+    },
+    "Attempt": {
+      "schema_version": 1,
+      "attempt_id": "attempt-demo",
+      "run_id": "run-demo",
+      "task_digest": "sha256:f31a44fdf5d10b0df9e252582ecdb974882a707397197e21715929dfb4c1a3b4",
+      "arm": "selected",
+      "checkpoint_id": "checkpoint-demo",
+      "starting_variant_digest": "sha256:2a7589fff7de4d3a772bf4ad3787cb383fa086438f29075e3d5fea516a4eb4a4",
+      "bounds": {
+        "timeout_seconds": 60,
+        "max_actions": 12
+      },
+      "model_config_id": "premium-config-demo",
+      "observed_model": "premium-demo",
+      "trace_refs": [
+        "trace-demo"
+      ],
+      "result": {
+        "status": "terminal",
+        "grade": "resolved",
+        "net_patch_digest": "sha256:de6d1af168c178189b6da81a8196cbb38a057cf44b52b429dc4084e93919310d"
+      }
+    },
+    "CostEvidence": {
+      "schema_version": 1,
+      "attempt_id": "attempt-demo",
+      "period": "continuation",
+      "price": {
+        "status": "settled",
+        "invocation_id": "call-demo",
+        "trace_id": "trace-demo",
+        "ledger_row_id": "row-demo",
+        "amount": "0.000",
+        "currency": "USD",
+        "settled_at": "2026-11-28T09:00:00Z"
+      }
+    },
+    "Report": {
+      "schema_version": 1,
+      "report_digest": "sha256:f2fb755e9ca13d8d478c29a4304333407a8d10f490d470b88072b6117f91c708",
+      "corpus_digest": "sha256:024c56c5a7981f8b29f289263d071d4457e2f1ccc84f490342a07aa75204e936",
+      "runner_version": "opencode-demo",
+      "policy_digest": "sha256:585be8baf92682c15da67e8c328a4eb8ddc8eec2f5555311539adc31c18e458c",
+      "scheduled_cases": 1,
+      "eligible_cases": 1,
+      "complete_cases": 1,
+      "attempt_refs": [
+        "attempt-demo"
+      ],
+      "price_refs": [
+        "row-demo"
+      ],
+      "evidence_refs": [
+        "evidence-demo"
+      ]
+    },
+    "StagingPointer": {
+      "schema_version": 1,
+      "target": "fixture-demo",
+      "revision": 0,
+      "active_policy_digest": "sha256:585be8baf92682c15da67e8c328a4eb8ddc8eec2f5555311539adc31c18e458c",
+      "reference_policy_digest": "sha256:585be8baf92682c15da67e8c328a4eb8ddc8eec2f5555311539adc31c18e458c",
+      "evidence_digest": null,
+      "rule_digest": null,
+      "decision": "uninitialized",
+      "receipt_ref": null
+    }
+  },
+  "digests": {
+    "Source": "sha256:8ee2a351a4cc7ee1b5a3d1dfdca87ff549718845848ccffd30896fa925556f59",
+    "PublicTask": "sha256:a077586e6315bdd1f06228f873caf0015ba5467f86325c0f4df469bb0cd2f69c",
+    "ProbeSuite": "sha256:96c775be7f8d4e92adb673a318c85373b0940545e429d38dc264ff6872a07767",
+    "DraftCheckpoint": "sha256:6120c7950e6c1e2e57f823043a435435287ab334a6766dce5b800485fee431e2",
+    "VariantIdentity": "sha256:15b094e3eece94ac3d221dab58f44b9c4973f8b716a9e0279af1554eac0529f6",
+    "PatchVariant": "sha256:b3739272cb1862b389f3cf3b34a689684cac353e5d9e663b5c0e79629d5a2499",
+    "Selection": "sha256:6018f1b56abb0c282e9cd83c70cbbfe20aafc2605c655a4d23328f0ccef9adfa",
+    "Attempt": "sha256:a145012c5416e5094dfa17a1e4f23045d8c79dbf1225bc0d807a5a49ec97dd6d",
+    "CostEvidence": "sha256:19dce0e9ff8cd3b2db49444e863d23242e169df37968edf1e55f500cffa9b0a8",
+    "Report": "sha256:4a80244d8e12025673446bc4bbb6020591724cdb0b761087d64c4b25bace9d25",
+    "StagingPointer": "sha256:8b3fc93f90efba0a97da54abdc9c2b06863b85c0a369c778b3af81e892fe5b1c"
+  }
+}

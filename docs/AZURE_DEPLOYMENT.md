@@ -1,6 +1,6 @@
 # Deploy Cut In with Azure CLI
 
-CI-01 is planned to package the React browser build and FastAPI control service in one Linux amd64 image. The container runs as UID 10001, listens on port 8080 and serves both the API and built assets. ACR Tasks does the build in Azure. Azure Container Apps pulls the image by digest using a user-assigned managed identity. Ordinary GitHub checks use npm and uv and have no Azure credentials.
+CI-01 packages the React browser build and FastAPI control service in one Linux amd64 image. The container runs as UID 10001, listens on port 8080 and serves both the API and built assets. ACR Tasks does the build in Azure. Azure Container Apps pulls the image by digest using a user-assigned managed identity. Ordinary GitHub checks use npm and uv and have no Azure credentials.
 
 ```mermaid
 flowchart LR
@@ -98,17 +98,23 @@ az containerapp registry set --subscription "$AZURE_SUBSCRIPTION" --name "$AZURE
 
 ## Build and deploy
 
-Use these commands after CI-01 lands. Record Azure smoke evidence only after executing against an approved target.
+Use these commands with an approved Azure target. Record Azure smoke evidence after executing the build and revision checks.
 
-Run from the branch or checkout containing the deployment script. Supply the reviewed source commit. The command archives that commit's selected paths and uploads the context to ACR Tasks. Keep tracked paths free of credentials, raw sessions and private evaluation material. ACR Tasks needs network access to the upstream image, npm and Python package registries.
+Run from the branch or checkout containing the deployment script. Supply the reviewed source commit. The command archives that commit's selected paths and uploads the allowlisted build context to ACR Tasks. Tests and the working tree’s local files are excluded. Keep tracked paths free of credentials, raw sessions and private evaluation material. ACR Tasks needs network access to the upstream image, npm and Python package registries.
 
 ```bash
 bash scripts/deploy_azure.sh <reviewed-commit-sha>
 ```
 
-Omitting the commit uses the current `HEAD`. The command tags the result `cut-in:<commit>`, resolves that tag to a registry digest, and sets the Container App image to `<login-server>/cut-in@sha256:…`. It creates a single-revision app on first use and verifies an existing app's environment, port, mode and pull identity before an update. It waits up to about three minutes for the target revision and verifies the digest on the ready revision. Run deployments to the same app serially. Keep the previous known-good digest available in ACR during rollout.
+Omitting the commit uses the current `HEAD`. The command tags the result `cut-in:<commit>`, resolves that tag to a registry digest, and sets the Container App image to `<login-server>/cut-in@sha256:…`. It creates a single-revision app on first use and verifies an existing app's environment, port, mode, pull identity and existing image repository before an update. It waits up to about three minutes for the target revision and verifies the digest on the ready revision. Run deployments to the same app serially. Keep the previous known-good digest available in ACR during rollout.
 
-Record the commit, ACR build run ID, digest, Container App revision, and smoke outcome in the PR or release record. For future GitHub Actions deployment, use an approved environment with required review and Azure workload identity federation. Run the same CLI script there. Keep cloud deploy permissions out of the pull-request workflow. [Azure login with GitHub OIDC](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect)
+## GitHub Actions release
+
+The `deploy-staging` job in the [workflow](../.github/workflows/ci.yml) runs after the host checks succeed for the same commit. It sends the committed build context to Azure using `az acr build`. Azure Container Apps pulls the resulting digest. The job serializes updates and verifies the ready revision. Its summary records the commit, digest and revision. The ACR build log identifies the cloud run. Record endpoint smoke results separately, using the commands below from a network that can reach the ingress.
+
+1. Configure the GitHub environment `azure-staging` with a deployment branch rule for `main` and your staging reviewers. Give the Azure deployment principal the resource-scoped permissions described above. Configure its federated credential with issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange` and subject `repo:guglxni/cut-in:environment:azure-staging`. [Azure OIDC setup](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure)
+2. Set environment variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION`, `AZURE_RESOURCE_GROUP`, `AZURE_ACR_NAME`, `AZURE_CONTAINER_APPS_ENV`, `AZURE_CONTAINER_APP_NAME` and `AZURE_REGISTRY_IDENTITY` with `gh variable set NAME --env azure-staging`. The last value is the full ARM resource ID of the app's pull identity. Optional `AZURE_CONTAINER_APP_INGRESS` defaults to `internal`.
+3. For the first release, run `gh workflow run ci.yml --ref main` and inspect the run with `gh run view`. Once the target is ready for continuous deployment, run `gh variable set AZURE_DEPLOY_ENABLED --body true` at repository scope. Successful pushes to main then run the same release job. Set the variable to `false` to return to manual releases. Pull requests run the credential-free checks.
 
 ## Verify the app over HTTP
 
