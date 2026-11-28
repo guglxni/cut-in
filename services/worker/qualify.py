@@ -56,7 +56,7 @@ def node_layout_reasons(repo, revision):
         script = package.get("scripts", {}).get("test", "")
         if package.get("workspaces"):
             reasons.append("unsupported_workspaces")
-        if "node --test" not in script:
+        if not isinstance(script, str) or script.strip().split()[:2] != ["node", "--test"]:
             reasons.append("unsupported_test_runner")
     except (ValueError, UnicodeDecodeError, AttributeError):
         reasons.append("unreadable_project_file")
@@ -106,6 +106,8 @@ def qualify(repo, base, fix, runner, probes=(), runs=3, layout=PYTEST):
     before, before_flaky, before_status = gate(repo, base, overlay, runner, runs)
     after, after_flaky, after_status = gate(repo, fix, {}, runner, runs)
     for name, statuses in (("base", old_status), ("overlay", before_status), ("fixed", after_status)):
+        if any(s not in ("ok", "collection_error", "timeout", "resource", "infrastructure") for s in statuses):
+            return rejected(f"{name}_unknown_runner_status")
         broken = [s for s in statuses if s in ("timeout", "resource", "infrastructure")]
         if broken:
             return rejected(f"{name}_{broken[0]}")
@@ -118,7 +120,7 @@ def qualify(repo, base, fix, runner, probes=(), runs=3, layout=PYTEST):
     passing = {n for n, status in after.items() if status == "passed"} - set(flaky)
     fail_to_pass = sorted(n for n in passing if before.get(n) == "failed" or
                           (n not in before and "collection_error" in before_status))
-    pass_to_pass = sorted(n for n in passing if before.get(n) == "passed")
+    pass_to_pass = sorted(n for n in passing if old.get(n) == before.get(n) == "passed")
     if not fail_to_pass:
         return rejected(*(["flaky"] if flaky else ["no_fail_to_pass"]), flaky=flaky)
 
@@ -147,9 +149,15 @@ def probe_suite(repo, base, probes, overlay, fail_to_pass, old, old_flaky, runne
     reasons = []
     files = {}
     hidden_text = {digest(text) for text in overlay.values() if text is not None}
+    if len({p["id"] for p in probes}) != len(probes) or len({p["node_id"] for p in probes}) != len(probes):
+        return {"eligible": False, "reasons": ["duplicate_probe"]}
     for probe in probes:
         own = probe.get("files") or {}
-        if any(not path.startswith("probes/") or ".." in PurePosixPath(path).parts for path in own):
+        if probe["kind"] not in ("reproduction", "preservation") or not probe.get("source"):
+            reasons.append(f"{probe['id']}:invalid_probe")
+        elif any(name in files and files[name] != content for name, content in own.items()):
+            reasons.append(f"{probe['id']}:conflicting_probe_files")
+        elif any(not path.startswith("probes/") or ".." in PurePosixPath(path).parts for path in own):
             reasons.append(f"{probe['id']}:probe_outside_probes_directory")
         elif probe["node_id"] in fail_to_pass or any(digest(t) in hidden_text for t in own.values()):
             reasons.append(f"{probe['id']}:probe_overlaps_hidden")
@@ -158,8 +166,10 @@ def probe_suite(repo, base, probes, overlay, fail_to_pass, old, old_flaky, runne
     if reasons or not probes:
         return {"eligible": False, "reasons": reasons or ["no_probes"]}
 
-    added, added_flaky, _ = (gate(repo, base, files, runner, runs, ["probes"])
+    added, added_flaky, statuses = (gate(repo, base, files, runner, runs, ["probes"])
                              if files else ({}, set(), []))
+    if any(status != "ok" for status in statuses):
+        reasons.append("incomplete_probe_run")
     results = {**old, **added}
     for probe in probes:
         node, wanted = probe["node_id"], "failed" if probe["kind"] == "reproduction" else "passed"

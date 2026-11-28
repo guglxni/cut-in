@@ -1,7 +1,7 @@
 """Run the AgntID review-only versus authorized comparison and record what really happened (CI-12).
 
 Same actor, agent, tools and static policy in every row; only the task context changes. The staged
-write is always *attempted*, even when the task shortlist omits it, because a denial that never
+write is attempted after intent preparation, even when the task shortlist omits it, because a denial that never
 reached the runtime is not evidence of enforcement. Every denial is attributed to the layer that
 produced it: `runtime` (AgntID) or `fixture` (this service).
 """
@@ -36,9 +36,12 @@ async def run_row(client, sdk, service, agent_id, user_id, prompt, tool, argumen
             async with sdk.task_context(client, task_id):
                 opened = await sdk.send_task_open_details(client, task_id, agent_id, user_id, prompt)
                 if not opened.ok:
-                    row["detail"] = f"task_open_failed: {opened.reason}"
+                    row["detail"] = "task_open_failed"
                     return row
-                row["intent_prepared"] = bool(opened.intent_prepared)
+                row["intent_prepared"] = getattr(opened, "intent_prepared", False) is True
+                if tool == "stage_policy" and not row["intent_prepared"]:
+                    row["detail"] = "intent_not_prepared"
+                    return row
                 row["shortlisted"] = tool in [t.name for t in
                                               sdk.filter_tools_for_task(tools, opened)]
                 wrapped.set_task_id(task_id)
@@ -47,13 +50,19 @@ async def run_row(client, sdk, service, agent_id, user_id, prompt, tool, argumen
         row["detail"] = type(error).__name__
         return row
     if getattr(result, "denied", False):
-        row.update(outcome="denied", layer="runtime", detail=result.message)
+        row.update(outcome="denied", layer="runtime", detail="runtime_denied")
         return row
-    reply = result.get("structuredContent") or {}
+    reply = result.get("structuredContent") if isinstance(result, dict) else None
+    if not isinstance(reply, dict):
+        row["detail"] = "unrecognized_tool_reply"
+        return row
     if reply.get("status") in ("ok", "staged"):
         row.update(outcome="allowed", detail=reply["status"])
     elif reply.get("status") == "refused":
-        row.update(outcome="denied", layer="fixture", detail=reply["reason"])
+        reason = reply.get("reason")
+        allowed = ("foreign_evaluation", "unauthorized", "already_promoted", "revision_conflict",
+                   "block", "insufficient_evidence")
+        row.update(outcome="denied", layer="fixture", detail=reason if reason in allowed else "refused")
     else:
         row["detail"] = "unrecognized_tool_reply"
     return row
@@ -82,6 +91,8 @@ def conclude(rows):
     """Claim intent enforcement only when the runtime itself told the two contexts apart."""
     by_row = {row["row"]: row for row in rows}
     review, authorized = by_row["review_write"], by_row["authorized_write"]
+    if any(row["detail"] == "intent_not_prepared" for row in rows):
+        return "not_established: intent preparation incomplete"
     if any(row["outcome"] == "unavailable" for row in rows):
         return "not_established: some rows did not reach a decision"
     if any(row["outcome"] != row["expected"] for row in rows):

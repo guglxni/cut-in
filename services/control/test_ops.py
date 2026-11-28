@@ -1,6 +1,7 @@
 """Local files and synthetic policies. No Azure call is made."""
 
 import os
+import sqlite3
 import subprocess
 import tempfile
 import unittest
@@ -63,6 +64,20 @@ class OpsTest(unittest.TestCase):
             restore(snapshot["path"], self.dir / "other.db", "0" * 64)
         manifest = {"snap.db": file_digest(snapshot["path"]), "gone.json": "0" * 64}
         self.assertEqual(unreachable(manifest, self.dir), ["gone.json"])
+
+    def test_invalid_backup_and_restore_leave_destination_available_for_retry(self):
+        invalid = self.dir / "invalid"
+        invalid.write_bytes(b"not a sqlite database")
+        target = self.dir / "destination"
+        with self.assertRaises(sqlite3.DatabaseError):
+            backup(invalid, target)
+        with self.assertRaises(sqlite3.DatabaseError):
+            restore(invalid, target, file_digest(invalid))
+        self.assertFalse(target.exists())
+        store = self.store()
+        self.promote(store, "v1", 0)
+        backup(self.dir / "s.db", target)
+        self.assertTrue(target.is_file())
 
     def test_smoke_names_failures(self):
         pages = {"/healthz": '{"status": "ok"}', "/readyz": '{"status":"starting"}'}

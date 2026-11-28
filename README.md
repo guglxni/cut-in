@@ -2,13 +2,13 @@
 
 **Which changes from a cheap model’s draft should a stronger model keep?**
 
-Cut In is a software-only evaluation project built around [Nasiko](https://github.com/Nasiko-Labs/nasiko). It extends replay to Python and pytest, then compares how the same stronger model finishes a real repair from a full cheap draft, a tested subset, or clean code.
+Cut In is a software-only evaluation project built around [Nasiko](https://github.com/Nasiko-Labs/nasiko). Its Python and pytest worker qualifies repair tasks. The planned paid experiment compares how the same stronger model finishes a real repair from a full cheap draft, a tested subset, or clean code.
 
 ## The experiment
 
 ![Flowchart showing a qualified Python repair, a cheap draft, visible subset testing, three premium starts, independent grades and settled Router charges.](docs/diagrams/replay-flow.svg)
 
-A replay starts with real fix history and a frozen pre-fix checkout. Visible probes test whether a patch variant restores the reported behavior while preserving existing behavior. A trusted selector tests up to eight variants from three change groups.
+A replay starts with real fix history and a frozen pre-fix checkout. Visible probes test whether a patch variant restores the reported behavior while preserving existing behavior. The selector specification allows up to eight variants from three change groups.
 
 Each premium continuation uses the same model, prompt, runner and remaining budget. A separate, offline test suite grades the final patch from the canonical base. Nasiko Router supplies attributable model charges. The report shows the outcome, cost and evidence coverage for each start. A single case demonstrates the mechanism. A frozen, held-out cohort supports a broader staging recommendation.
 
@@ -29,6 +29,8 @@ The coding experiment runs in approved Nasiko worker sandboxes. Cut In’s app s
 | React/TypeScript shell, FastAPI health endpoints and Azure CLI deployment path | Merged. [CI-01](https://github.com/guglxni/cut-in/pull/36) |
 | Versioned public schemas and matching Python and TypeScript records | Merged. [CI-02](https://github.com/guglxni/cut-in/pull/46) |
 | Replay lineage, cursors and staging retries | Merged. [CI-03](https://github.com/guglxni/cut-in/pull/51) |
+| Booking and notification fixtures, replay intake and private grading | Merged. Hosted CI exercises isolated grading with a controlled arithmetic case. [Fixtures](https://github.com/guglxni/cut-in/pull/53) · [Worker verification](https://github.com/guglxni/cut-in/pull/52) |
+| Release gate, read-only review and evidence packaging | Controlled reports exercise stage, hold, retry, rollback and refusals. [Code review and acceptance evidence](docs/security-review.md) |
 | Nasiko config and settled-usage verifier | Merged and tested offline. The paid workspace preflight is pending. [CI-07](https://github.com/guglxni/cut-in/pull/47) |
 | Azure staging CI/CD | GitHub Actions builds in ACR and deploys by digest once staging is configured. [Workflow](.github/workflows/ci.yml) · [Runbook](docs/AZURE_DEPLOYMENT.md) |
 | Patch-subset testing and three priced continuations | Planned. [CI-09](https://github.com/guglxni/cut-in/issues/9) · [CI-25](https://github.com/guglxni/cut-in/issues/25) |

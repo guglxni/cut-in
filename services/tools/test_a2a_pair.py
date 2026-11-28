@@ -6,7 +6,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from services.tools.a2a_pair import price, run_pair, send_message
+from services.tools.a2a_pair import price, run_pair, send_message, session_from_reply
 from services.tools.fixture import Fixture, Rejected
 
 CASE = {"id": "syn1", "input": "Move bk1 to Hall B and tell the guest.",
@@ -91,6 +91,17 @@ class PairTest(unittest.TestCase):
         duplicate = dict.fromkeys((a["name"] for a in ARMS), [row])
         self.assertIn("duplicate_cost_row", run_pair(
             CASE, ARMS, self.dir, self.provision, self.agent, duplicate)["problems"])
+
+    def test_only_matched_task_or_agent_message_is_evidence(self):
+        message = {"role": "ROLE_AGENT", "messageId": "m", "contextId": "c", "parts": [{"text": "ok"}]}
+        envelope = {"jsonrpc": "2.0", "id": "ours", "result": {"message": message}}
+        self.assertEqual(session_from_reply(envelope, "ours")["context_id"], "c")
+        with self.assertRaises(ValueError):
+            session_from_reply(envelope, "different")
+        for result in ({}, {"task": {}}, {"message": {}}, {"message": message, "task": {}}):
+            with self.assertRaises(ValueError):
+                session_from_reply({**envelope, "result": result}, "ours")
+        self.assertIsNone(price([{"id": [], "usd": "1", "status": "settled"}]))
 
     def test_wire_format_against_a_local_stub(self):
         seen = {}

@@ -78,6 +78,25 @@ class JudgeTest(unittest.TestCase):
             self.assertEqual(result["decision"], decision, reason)
             self.assertIn(reason, result["reasons"])
 
+    def test_malformed_evidence_and_policies_hold(self):
+        for key, value in (("case_ids", [[]]), ("min_clusters", "3"), ("candidate_models", "cheap")):
+            with self.subTest(key=key):
+                self.assertEqual(judge({**POLICY, key: value}, report())["decision"], "insufficient_evidence")
+        for key, value in (("critical", None), ("grade", {}), ("ledger", ["missing"])):
+            result = self.decide(lambda r: r["cases"][0]["candidate"].update({key: value}))
+            self.assertEqual(result["decision"], "insufficient_evidence")
+        self.assertEqual(judge(POLICY, [])["reasons"], ["malformed_report"])
+        result = self.decide(lambda r: r["cases"][0].pop("applicable"))
+        self.assertEqual(result["reasons"], ["malformed_report"])
+
+    def test_threshold_uses_unrounded_ledger(self):
+        body = report()
+        for case in body["cases"]:
+            case["candidate"]["ledger"][0]["usd"] = "0.8" + "0" * 40 + "1"
+        result = judge(POLICY, body)
+        self.assertEqual(result["measures"]["savings"], "0.2000")
+        self.assertEqual(result["reasons"], ["savings_below_minimum"])
+
     def test_near_duplicates_do_not_count_as_separate_clusters(self):
         def merge(r):
             for case in r["cases"]:

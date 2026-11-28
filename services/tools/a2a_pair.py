@@ -11,11 +11,41 @@ import re
 import uuid
 from decimal import Decimal, localcontext
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from services.common import digest
 from services.tools.fixture import Fixture
 from services.tools.grader import grade
+
+
+class DirectEndpoint(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def session_from_reply(reply, request_id):
+    if not isinstance(reply, dict) or reply.get("jsonrpc") != "2.0" or reply.get("id") != request_id:
+        raise ValueError("unmatched_a2a_response")
+    if "error" in reply:
+        raise RuntimeError("a2a_rpc_error")
+    result = reply.get("result")
+    if not isinstance(result, dict) or ("task" in result) == ("message" in result):
+        raise ValueError("malformed_a2a_result")
+    if "task" in result:
+        task = result["task"]
+        if not isinstance(task, dict) or not isinstance(task.get("status"), dict):
+            raise ValueError("malformed_a2a_task")
+        ids = [task.get("contextId"), task.get("id"), task["status"].get("state")]
+        if not all(isinstance(value, str) and value.strip() for value in ids):
+            raise ValueError("incomplete_a2a_task")
+        return {"context_id": ids[0], "task_id": ids[1], "state": ids[2]}
+    message = result["message"]
+    if (not isinstance(message, dict) or message.get("role") != "ROLE_AGENT"
+            or not all(isinstance(message.get(k), str) and message[k].strip()
+                       for k in ("messageId", "contextId"))
+            or not isinstance(message.get("parts"), list) or not message["parts"]):
+        raise ValueError("incomplete_a2a_message")
+    return {"context_id": message["contextId"], "task_id": message.get("taskId"), "state": "MESSAGE"}
 
 
 def send_message(url, text, token=None, timeout=120):
@@ -25,19 +55,17 @@ def send_message(url, text, token=None, timeout=120):
     headers = {"Content-Type": "application/json", "A2A-Version": "1.0"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    with urlopen(Request(url, json.dumps(body).encode(), headers), timeout=timeout) as response:
-        reply = json.load(response)
-    if "error" in reply:
-        raise RuntimeError(f"a2a_error_{reply['error'].get('code')}")
-    task = reply["result"].get("task") or {}
-    return {"context_id": task.get("contextId"), "task_id": task.get("id"),
-            "state": task.get("status", {}).get("state") or "MESSAGE"}
+    request = Request(url, json.dumps(body).encode(), headers)
+    with build_opener(DirectEndpoint).open(request, timeout=timeout) as response:
+        return session_from_reply(json.load(response), body["id"])
 
 
 def price(ledger):
     """Exact total of settled rows with unique ids, else None. Never zero by default."""
+    if not isinstance(ledger, list) or not all(isinstance(row, dict) for row in ledger):
+        return None
     ids = [row.get("id") for row in ledger]
-    if (not ledger or None in ids or len(set(ids)) != len(ids)
+    if (not ledger or not all(isinstance(i, str) and i.strip() for i in ids) or len(set(ids)) != len(ids)
             or any(row.get("status") != "settled" or not isinstance(row.get("usd"), str)
                    for row in ledger)):
         return None
@@ -92,7 +120,8 @@ def run_pair(case, arms, directory, provision, send=send_message, ledgers=None, 
     problems = []
     if any(not session for session in sessions):
         problems.append("missing_session")
-    row_ids = [row.get("id") for arm in arms for row in (ledgers or {}).get(arm["name"], [])]
+    row_ids = [row["id"] for result in results if result["usd"] is not None
+               for row in ledgers[result["name"]]]
     if len(set(row_ids)) != len(row_ids):
         problems.append("duplicate_cost_row")
     if len(sessions) != len(set(sessions)):

@@ -1,10 +1,12 @@
 """Synthetic spec and files."""
 
+import hashlib
 import tempfile
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 
-from services.control.package import build, problems
+from services.control.package import build, problems, read_regular
 from services.testing import write
 
 
@@ -27,6 +29,24 @@ class PackageTest(unittest.TestCase):
         manifest = build(self.spec, self.root, out)
         self.assertEqual(len(manifest["files"]["docs/e.json"]), 64)
         self.assertIn("| f | tooling | verified |", (out / "README.md").read_text())
+
+    def test_validated_bytes_are_the_bytes_published(self):
+        def read_once(root, name):
+            data = read_regular(root, name)
+            (root / name).write_text("later edit")
+            return data
+        out = self.root.parent / "out"
+        with patch("services.control.package.read_regular", side_effect=read_once):
+            published = build(self.spec, self.root, out)
+        expected = b"{}\n"
+        self.assertEqual((out / "docs/e.json").read_bytes(), expected)
+        self.assertEqual(published["files"]["docs/e.json"], hashlib.sha256(expected).hexdigest())
+
+    def test_private_metadata_and_sidecars_refused(self):
+        for path in ("hidden-grading/x", "a.sqlite-wal", ".git/config"):
+            self.assertIn(f"private_path:{path}", problems({**self.spec, "files": [path]}, self.root))
+        spec = {**self.spec, "reproduce": ["example " + "ghp_" + "a" * 30]}
+        self.assertEqual(problems(spec, self.root), ["possible_secret:package_metadata"])
 
     def test_refusals(self):
         (self.root / "alias").symlink_to(self.root / "private", target_is_directory=True)

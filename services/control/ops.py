@@ -1,7 +1,11 @@
 """Evidence backup, restore checks and report-host smoke checks (CI-27)."""
 
 import hashlib
+import os
+import shutil
 import sqlite3
+import tempfile
+from contextlib import closing
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -12,29 +16,38 @@ def file_digest(path):
 
 def backup(source, destination):
     """Consistent copy of a live SQLite store. Never overwrites."""
-    if not Path(source).is_file():
-        raise FileNotFoundError(source)
     destination = Path(destination)
-    destination.touch(mode=0o600, exist_ok=False)
-    with sqlite3.connect(source) as live, sqlite3.connect(destination) as copy:
-        live.backup(copy)
-    copy.close()
-    live.close()
-    return {"path": str(destination), "sha256": file_digest(destination)}
+    with tempfile.TemporaryDirectory(dir=destination.parent) as scratch:
+        snapshot = Path(scratch).resolve() / "snapshot.db"
+        source_uri = Path(source).resolve().as_uri() + "?mode=ro"
+        if not Path(source).is_file():
+            raise FileNotFoundError(source)
+        snapshot.touch(mode=0o600)
+        with closing(sqlite3.connect(source_uri, uri=True)) as live, closing(sqlite3.connect(snapshot)) as copy:
+            live.backup(copy)
+        return publish(snapshot, destination)
+
+
+def publish(snapshot, destination):
+    uri = snapshot.as_uri() + "?immutable=1"
+    with closing(sqlite3.connect(uri, uri=True)) as connection:
+        if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise ValueError("integrity_check_failed")
+    checksum = file_digest(snapshot)
+    os.link(snapshot, destination)
+    return {"path": str(destination), "sha256": checksum}
 
 
 def restore(snapshot, destination, expected_sha256):
-    """Restore into a new path after checking the digest and the database itself."""
-    if file_digest(snapshot) != expected_sha256:
-        raise ValueError("snapshot_digest_mismatch")
-    result = backup(snapshot, destination)
-    connection = sqlite3.connect(destination)
-    try:
-        if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-            raise ValueError("integrity_check_failed")
-    finally:
-        connection.close()
-    return result
+    """Check and publish the same private snapshot. Existing destinations are exclusive."""
+    destination = Path(destination)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as scratch:
+        staged = Path(scratch).resolve() / "restore.db"
+        staged.touch(mode=0o600)
+        shutil.copyfile(snapshot, staged)
+        if file_digest(staged) != expected_sha256:
+            raise ValueError("snapshot_digest_mismatch")
+        return publish(staged, destination)
 
 
 def unreachable(manifest, root):

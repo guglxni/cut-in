@@ -87,6 +87,7 @@ class TypedReasonTest(unittest.TestCase):
         def reasons(*outcomes):
             return qualify(repo, base, fix, self.fake(outcomes), runs=2)["reasons"]
 
+        self.assertEqual(reasons(Run("unknown")), ["base_unknown_runner_status"])
         self.assertEqual(reasons(Run("timeout")), ["base_timeout"])
         self.assertEqual(reasons(Run("ok", {"t::a": "passed"})), ["no_fail_to_pass"])
         self.assertEqual(reasons(Run("ok", {"t::a": "passed"}), Run("ok", {"t::a": "failed"})),

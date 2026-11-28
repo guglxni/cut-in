@@ -100,7 +100,11 @@ class ScenarioTest(unittest.TestCase):
                             rows["review_write"]["pointer_after"])
 
     def test_unprepared_intent_and_outage_make_no_claim(self):
-        self.assertIn("intent preparation", self.run_with(prepared=False)[2]["conclusion"])
+        target, runtime, result, rows = self.run_with(mode="static", prepared=False)
+        self.assertIn("intent preparation", result["conclusion"])
+        self.assertNotIn("stage_policy", runtime.calls)
+        self.assertEqual(target.pointer()["revision"], 0)
+        self.assertEqual(rows["authorized_write"]["detail"], "intent_not_prepared")
         target, runtime, result, _ = self.run_with(outage=True)
         self.assertIn("did not reach", result["conclusion"])
         self.assertEqual((runtime.calls, target.pointer()["revision"]), ([], 0))

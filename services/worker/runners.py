@@ -12,7 +12,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DIGEST_PINNED = re.compile(r"(^sha256:[0-9a-f]{64}$)|@sha256:[0-9a-f]{64}$")
+DIGEST_PINNED = re.compile(r"(?:[A-Za-z0-9][A-Za-z0-9._:/-]*@)?sha256:[0-9a-f]{64}")
 
 
 @dataclass
@@ -40,7 +40,7 @@ class DockerRunner:
     isolation = "docker: network none, read-only, cap-drop all"
 
     def __init__(self, image, layout, timeout=900, memory="4g", cpus="2"):
-        if not DIGEST_PINNED.search(image):
+        if not DIGEST_PINNED.fullmatch(image):
             raise ValueError("image must be pinned by sha256 digest")
         self.image, self.layout, self.timeout, self.memory, self.cpus = image, layout, timeout, memory, cpus
 
