@@ -15,7 +15,8 @@ class Gateway:
 
     async def __call__(self, name, arguments):
         self.calls.append((name, dict(arguments)))
-        return {"structuredContent": {"status": "ok"}}
+        return {"structuredContent": {"ok": True, "intent": {"prepared": True,
+                "snapshot": {"task_id": arguments.get("task_id")}}}}
 
 
 class GatewayToolsTest(unittest.TestCase):
@@ -76,6 +77,29 @@ class GatewayToolsTest(unittest.TestCase):
         with self.assertRaises(GatewayError):
             resolve(["a__read_report", "b__read_report"])
         self.assertEqual(resolve(["read_report"]), {"read_report": "read_report"})
+
+    def test_connector_task_and_prepared_snapshot_are_bound_before_dispatch(self):
+        async def run():
+            gateway = Gateway()
+            tools = GatewayTools(gateway, LISTED + ["other__write"], connector="c9")
+            async with tools.task("a", "u", "review") as (tid, _):
+                with self.assertRaisesRegex(GatewayError, "tool_not_listed"):
+                    await tools.call_tool(tid, "write", {})
+                with self.assertRaisesRegex(GatewayError, "foreign_task"):
+                    await asyncio.create_task(tools.call_tool(tid, "stage_policy", {}))
+            with self.assertRaisesRegex(GatewayError, "inactive"):
+                await tools.call_tool(tid, "stage_policy", {})
+            for reply in ({"ok": False}, {"ok": True, "intent": {"prepared": True, "snapshot": {"task_id": "other"}}}):
+                calls = []
+                async def send(name, arguments):
+                    calls.append(name)
+                    return reply
+                isolated = GatewayTools(send, LISTED)
+                with self.assertRaises(GatewayError):
+                    async with isolated.task("a", "u", "review") as (tid, _):
+                        await isolated.call_tool(tid, "stage_policy", {})
+                self.assertNotIn("c9__stage_policy", calls)
+        asyncio.run(run())
 
     @unittest.skipUnless(importlib.util.find_spec("agntid"), "agntid SDK not installed")
     def test_task_open_arguments_match_the_sdk(self):

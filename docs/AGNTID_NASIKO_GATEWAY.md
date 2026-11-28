@@ -22,7 +22,7 @@ All three are read from Nasiko `f9ad869`.
 1. Run `release_review.build_server(service)` on loopback, then start the AgntID runtime in front of it with the invite's policy. AgntID is not on PyPI: install the pinned SDK with `pip install "git+https://github.com/AGNTID-AI/agntid-python.git@69556717061960ca610051076f341288412ee50d"`.
 2. In Nasiko, register the AgntID runtime's URL as a **custom MCP connector** (`provider_type: mcp_server`, Streamable HTTP). Keep it owner-scoped and shared only with the reviewer agent.
 3. In the connector's tool permissions, set `stage_policy` (and `propose_model_switch`, CI-37) to **requires approval**. A person then approves in Nasiko before AgntID and the fixture's own digest and revision checks run.
-4. In the agent, `async with gateway.connect(MCP_GATEWAY_CONNECT_URL or gateway URL, MCP_GATEWAY_TOKEN) as tools:` then `async with tools.task(agent_id, user_id, prompt) as (task_id, opened):` and `await tools.call_tool(task_id, "read_report", {})`.
+4. In the agent, `async with gateway.connect(MCP_GATEWAY_CONNECT_URL or gateway URL, MCP_GATEWAY_TOKEN, connector=reviewer_connector_prefix) as tools:` then `async with tools.task(agent_id, user_id, prompt) as (task_id, opened):` and `await tools.call_tool(task_id, "read_report", {})`.
 
 The layers, in the order they decide: Nasiko permissions and approval → AgntID intent → the fixture's own digest, revision and authorized-actor checks. Record which layer denied each call (see `intent_scenario.py`).
 
@@ -33,3 +33,5 @@ The layers, in the order they decide: Nasiko permissions and approval → AgntID
 - Nasiko's approval pause, as AgntID sees it, needs a live run.
 
 Never put bearer tokens in model context, prompts or logs. The fixture pointer is synthetic, and no cloud, repository or model-release credential is anywhere on this path.
+
+The client binds tool discovery to the configured reviewer connector and each open task to its creating coroutine. Writes require a prepared intent snapshot for the same task. Client-side refusals are distinct from decisions returned by a deployed AgntID runtime.
