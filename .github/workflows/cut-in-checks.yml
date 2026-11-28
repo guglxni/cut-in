@@ -1,0 +1,45 @@
+# Cut In review harness only: drop this commit before sending anything upstream.
+name: Nasiko checks (Cut In review)
+
+on:
+  pull_request:
+    branches: [nasiko/base]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy -p nasiko-evals -p nasiko-server -p nasiko --all-targets -- -D warnings
+      - run: cargo test -p nasiko-evals
+      - run: cargo test -p nasiko-server --lib evals
+      - run: cargo test -p nasiko --lib eval
+
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run lint
+      - run: pnpm exec vitest run shared/features/src/evals
