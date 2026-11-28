@@ -6,12 +6,27 @@ Record shapes here are provisional until CI-02 publishes the shared contracts.
 import hashlib
 import json
 import os
+import stat
 import subprocess
 
 
 def digest(value):
     canonical = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def read_output(path, limit):
+    """Read a bounded regular file from a completed worker's output directory."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_size > limit or info.st_nlink != 1:
+                return None
+            data = stream.read(limit + 1)
+            return data if len(data) <= limit else None
+    except OSError:
+        return None
 
 
 def git(repo, *args, stdin=None, check=True, index=None):

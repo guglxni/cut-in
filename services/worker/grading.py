@@ -46,11 +46,11 @@ def grade(repo, manifest, patch, runner):
     status, results = observed[0]
     failed = [name for name, result in results.items() if result == "failed"]
     missing = [name for name, result in results.items() if result in (None, "skipped")]
-    if status == "collection_error" and missing:
+    if status == "collection_error":
         return done("invalid", "collection_error", missing=missing)
     if failed:
         return done("unresolved", "assertions_failed", failed=failed, missing=missing)
-    if missing:
+    if missing or any(value != "passed" for value in results.values()):
         return done("invalid", "missing_ids", missing=missing)
     return done("resolved")
 

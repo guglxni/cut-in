@@ -29,6 +29,9 @@ class PackageTest(unittest.TestCase):
         self.assertIn("| f | tooling | verified |", (out / "README.md").read_text())
 
     def test_refusals(self):
+        (self.root / "alias").symlink_to(self.root / "private", target_is_directory=True)
+        for name in ("alias/grader.json", str(self.root / "docs/e.json"), "README.md"):
+            self.assertTrue(problems({**self.spec, "files": [name]}, self.root))
         cases = {
             "not_approved": {"approval": {}},
             "missing_pin:corpus_digest": {"pins": {"cut_in_commit": "c", "nasiko_commit": "n"}},

@@ -67,6 +67,8 @@ def normalize(path):
                 record["redactions"] += count
         elif payload.get("type") in ("function_call", "custom_tool_call"):
             calls += 1
+            if payload.get("name", "").rsplit(".", 1)[-1] != "apply_patch":
+                continue
             body = str(payload.get("input") or payload.get("arguments") or "").replace("\\n", "\n")
             for match in PATCH_FILE.finditer(body):
                 name = match[1] or match[2]
@@ -116,10 +118,15 @@ def link(record, repo_path):
         sha, *parents, date = line.split()
         if not parents or not start <= when(date) <= end:
             continue
-        files = set(git(repo_path, "show", "--name-only", "--format=", sha).decode().split())
+        # A merged side branch can be reachable from HEAD without descending from the session.
+        if git(repo_path, "merge-base", start_commit, sha, check=False).decode().strip() != git(
+                repo_path, "rev-parse", start_commit, check=False).decode().strip():
+            continue
+        files = set(filter(None, git(repo_path, "diff", "--name-only", "--no-renames", "-z",
+                                     parents[0], sha).decode().split("\0")))
         if edited & files:
             matches.append({"commit": sha, "base": parents[0], "shared_files": sorted(edited & files),
-                            "unexplained_files": sorted(files - edited)})
+                            "unexplained_files": sorted(files ^ edited)})
     if not matches:
         return out("unlinked", ["no_descendant_commit_in_window"])
     if len(matches) > 1:

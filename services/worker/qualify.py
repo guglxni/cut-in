@@ -9,6 +9,8 @@ Native task acceptance does not depend on the probes; probes only decide handoff
 
 import argparse
 import json
+import os
+from pathlib import PurePosixPath
 import tempfile
 import tomllib
 
@@ -109,10 +111,13 @@ def qualify(repo, base, fix, runner, probes=(), runs=3, layout=PYTEST):
             return rejected(f"{name}_{broken[0]}")
     if "collection_error" in after_status:
         return rejected("fixed_collection_error")
+    if any(status == "failed" for status in after.values()):
+        return rejected("fixed_checks_failed")
 
     flaky = sorted(old_flaky | before_flaky | after_flaky)
     passing = {n for n, status in after.items() if status == "passed"} - set(flaky)
-    fail_to_pass = sorted(n for n in passing if before.get(n) != "passed")
+    fail_to_pass = sorted(n for n in passing if before.get(n) == "failed" or
+                          (n not in before and "collection_error" in before_status))
     pass_to_pass = sorted(n for n in passing if before.get(n) == "passed")
     if not fail_to_pass:
         return rejected(*(["flaky"] if flaky else ["no_fail_to_pass"]), flaky=flaky)
@@ -144,7 +149,7 @@ def probe_suite(repo, base, probes, overlay, fail_to_pass, old, old_flaky, runne
     hidden_text = {digest(text) for text in overlay.values() if text is not None}
     for probe in probes:
         own = probe.get("files") or {}
-        if any(not path.startswith("probes/") for path in own):
+        if any(not path.startswith("probes/") or ".." in PurePosixPath(path).parts for path in own):
             reasons.append(f"{probe['id']}:probe_outside_probes_directory")
         elif probe["node_id"] in fail_to_pass or any(digest(t) in hidden_text for t in own.values()):
             reasons.append(f"{probe['id']}:probe_overlaps_hidden")
@@ -185,7 +190,7 @@ def main(argv=None):
     layout = LAYOUTS[args.layout]
     result = qualify(args.repo, args.base, args.fix, DockerRunner(args.image, layout),
                      probes, args.runs, layout)
-    with open(args.private_out, "x") as handle:
+    with os.fdopen(os.open(args.private_out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as handle:
         json.dump(result.pop("private", {}), handle)
     print(json.dumps(result, indent=2))
     return 0 if result["qualified"] else 1

@@ -25,11 +25,11 @@ def classify(code, layout, report):
     results, collection_errors = layout.parse(report)
     if code == 137:
         return Run("resource", results)
-    if code in (125, 126, 127):
+    if code not in (0, 1, 2, 3, 4, 5):
         return Run("infrastructure")
     if collection_errors or code in (2, 3, 4):
         return Run("collection_error", results)
-    if not Path(report).is_file():
+    if not results or Path(report).is_symlink():
         return Run("infrastructure")
     return Run("ok", results)
 
@@ -61,7 +61,8 @@ class DockerRunner:
             os.chmod(tree, 0o755)
             command = self.command(tree, out, paths or self.layout.default_paths, name)
             try:
-                code = subprocess.run(command, capture_output=True, timeout=self.timeout).returncode
+                code = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                      timeout=self.timeout).returncode
             except subprocess.TimeoutExpired:
                 subprocess.run(["docker", "kill", name], capture_output=True)
                 return Run("timeout")
