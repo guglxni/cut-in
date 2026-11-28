@@ -90,7 +90,12 @@ class EnvelopeTest(unittest.TestCase):
         for attempt in attempts:
             attempt.update(state="captured", observed_model="m",
                            ledger=[{"id": attempt["runner"], "usd": "0.1", "status": "settled"}])
-        self.assertTrue(compare(attempts, {})["comparable"])
+        self.assertFalse(compare(attempts, {})["comparable"])
+        from services.common import digest
+        for attempt in attempts:
+            attempt["patch"] = ""
+        receipts = {a["runner"]: {"verdict": "resolved", "patch_digest": digest("")} for a in attempts}
+        self.assertTrue(compare(attempts, receipts)["comparable"])
 
 
 if __name__ == "__main__":

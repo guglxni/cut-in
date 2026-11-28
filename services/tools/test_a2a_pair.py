@@ -77,6 +77,11 @@ class PairTest(unittest.TestCase):
         self.assertEqual(price([row, {**row, "id": "b", "usd": "0.2"}]), "0.3")
         for ledger in ([], [row, row], [{**row, "status": "pending"}]):
             self.assertIsNone(price(ledger))
+        for value in ("-1", "NaN", "Infinity", "pending", "1e99"):
+            self.assertIsNone(price([{**row, "usd": value}]))
+        duplicate = dict.fromkeys((a["name"] for a in ARMS), [row])
+        self.assertIn("duplicate_cost_row", run_pair(
+            CASE, ARMS, self.dir, self.provision, self.agent, duplicate)["problems"])
 
     def test_wire_format_against_a_local_stub(self):
         seen = {}

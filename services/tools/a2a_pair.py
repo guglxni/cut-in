@@ -8,8 +8,9 @@ it is never mixed with coding results.
 
 import hashlib
 import json
+import re
 import uuid
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -44,7 +45,12 @@ def price(ledger):
             or any(row.get("status") != "settled" or not isinstance(row.get("usd"), str)
                    for row in ledger)):
         return None
-    return str(sum(Decimal(row["usd"]) for row in ledger))
+    values = [row["usd"] for row in ledger]
+    if any(len(value) > 80 or not re.fullmatch(r"(0|[1-9][0-9]*)(\.[0-9]+)?", value) for value in values):
+        return None
+    with localcontext() as context:
+        context.prec = 160 + len(str(len(values)))
+        return str(sum(map(Decimal, values)))
 
 
 def run_arm(arm, case, directory, provision, send=send_message):
@@ -74,13 +80,18 @@ def run_arm(arm, case, directory, provision, send=send_message):
 
 def run_pair(case, arms, directory, provision, send=send_message, ledgers=None, origin="synthetic"):
     """`ledgers` maps arm name to Router rows, read after settlement."""
-    if len({arm["name"] for arm in arms}) != 2:
+    if len(arms) != 2 or len({arm["name"] for arm in arms}) != 2:
         raise ValueError("a pair has two differently named arms")
     results = [run_arm(arm, case, directory, provision, send) for arm in arms]
     for result in results:
         result["usd"] = price((ledgers or {}).get(result["name"], []))
     sessions = [r["session"]["context_id"] for r in results if r["session"]]
     problems = []
+    if any(not session for session in sessions):
+        problems.append("missing_session")
+    row_ids = [row.get("id") for arm in arms for row in (ledgers or {}).get(arm["name"], [])]
+    if len(set(row_ids)) != len(row_ids):
+        problems.append("duplicate_cost_row")
     if len(sessions) != len(set(sessions)):
         problems.append("shared_session")
     if any(r["grade"] is None for r in results):

@@ -84,7 +84,17 @@ def conclude(rows):
     review, authorized = by_row["review_write"], by_row["authorized_write"]
     if any(row["outcome"] == "unavailable" for row in rows):
         return "not_established: some rows did not reach a decision"
-    if review["layer"] == "runtime" and authorized["outcome"] == "allowed":
+    if any(row["outcome"] != row["expected"] for row in rows):
+        return "not_established: scenario controls did not match"
+    for row in rows:
+        before, after = row["pointer_before"], row["pointer_after"]
+        if row["row"] == "authorized_write":
+            if after["revision"] != before["revision"] + 1:
+                return "not_established: authorized write lacked a revision receipt"
+        elif before != after:
+            return "not_established: a control changed the pointer"
+    if (review["layer"] == "runtime" and by_row["review_again_write"]["layer"] == "runtime"
+            and by_row["stale_after_write"]["layer"] == "fixture" and authorized["outcome"] == "allowed"):
         if review["intent_prepared"] and authorized["intent_prepared"]:
             return "intent_enforcement_observed"
         return "not_established: runtime denied but did not report intent preparation"

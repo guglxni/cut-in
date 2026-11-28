@@ -34,4 +34,6 @@ jobs:
       - run: npm run contracts:check --workspace @cut-in/web
       - run: npm run contracts:test --workspace @cut-in/web
       - run: services/control/.venv/bin/python -m pytest -c services/control/pyproject.toml
+      - name: Exercise the replay worker, control fixtures and optional tools
+        run: services/control/.venv/bin/python -m unittest discover -s services -t . -p 'test_*.py'
       - run: bash -n scripts/deploy_azure.sh

@@ -66,6 +66,10 @@ OpenCode and Aider configurations are unverified against a live Router.
 image at `/node_modules`. TypeScript only where Node strips types (no enums or build step). Not
 supported: Jest, Vitest, Mocha, workspaces, bundlers.
 
-Verified with Node 26 on synthetic projects. **No real JS or TS repository has been qualified**
-(typed limitation: no container runtime, and downloaded code is not run on the host). This says nothing
+Verified with the repository-pinned Node 22.23.1 on synthetic projects. **No real JS or TS repository has been qualified**
+(a qualified ACR-built runner and reviewed source are required). This says nothing
 about other languages' coverage.
+
+## Worker network and image builds
+
+Build worker images in Azure Container Registry using Azure CLI. Supply the resulting immutable digest on the worker host. The grading container has networking disabled. An authorized paid coding runner requires a dedicated internal Docker bridge containing only its scoped Nasiko Router proxy and worker. A network with outbound internet access fails the launch check. The report application's [Azure release workflow](../../docs/AZURE_DEPLOYMENT.md) uses its own image and identity.

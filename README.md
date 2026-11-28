@@ -56,7 +56,7 @@ CUT_IN_WEB_ROOT="$PWD/apps/web/dist" services/control/.venv/bin/python -m uvicor
 
 Open `http://127.0.0.1:8080`. Check process liveness at `/healthz` and build readiness at `/readyz`. For frontend-only development, use `npm run dev` on port 5173.
 
-The [Azure CLI runbook](docs/AZURE_DEPLOYMENT.md) covers building the container remotely in ACR, deploying by digest to Container Apps, and checking the live revision.
+GitHub Actions checks every PR. Its Azure staging job builds the tested main commit remotely in ACR and verifies the exact image digest on the ready Container Apps revision. The [Azure CLI runbook](docs/AZURE_DEPLOYMENT.md) covers OIDC setup, manual releases and enabling continuous deployment.
 
 ## Work on Cut In
 

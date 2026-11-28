@@ -9,6 +9,8 @@ a merged pull request counts as its diff against the first parent.
 
 import argparse
 import json
+import os
+import fcntl
 import re
 from pathlib import Path
 
@@ -72,6 +74,7 @@ class Corpus:
         self.root = Path(root)
         (self.root / "public").mkdir(parents=True, exist_ok=True)
         (self.root / "private").mkdir(exist_ok=True, mode=0o700)
+        (self.root / "private").chmod(0o700)
         self.ledger = self.root / "funnel.jsonl"
 
     def entries(self):
@@ -80,12 +83,19 @@ class Corpus:
         return [json.loads(line) for line in self.ledger.read_text().splitlines()]
 
     def _log(self, entry):
-        with self.ledger.open("a") as handle:
+        fd = os.open(self.ledger, os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "a") as handle:
+            os.fchmod(fd, 0o600)
             handle.write(json.dumps(entry, sort_keys=True) + "\n")
         return entry
 
     def admit(self, repo, repository, fix, decision):
         """`decision` is the human reviewer's: rights, issue, ruling, probes, optional session."""
+        with (self.root / "private" / ".admission.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            return self._admit(repo, repository, fix, decision)
+
+    def _admit(self, repo, repository, fix, decision):
         candidate = classify(repo, fix)
         reasons = list(candidate["reasons"])
         rights = decision.get("rights") or {}
@@ -111,9 +121,10 @@ class Corpus:
                for e in self.entries()):
             return self._log({**entry, "disposition": "duplicate", "reasons": ["duplicate_patch"]})
 
-        probes = [p for p in decision.get("probes", [])
+        probes = [{k: p[k] for k in ("kind", "source", "description")}
+                  for p in decision.get("probes", [])
                   if p.get("kind") in PROBE_KINDS and p.get("source") in PROBE_SOURCES
-                  and p.get("description")]
+                  and isinstance(p.get("description"), str) and p["description"].strip()]
         missing = [k for k in PROBE_KINDS if k not in {p["kind"] for p in probes}]
         handoff = [f"no_{kind}_probe" for kind in missing]
 

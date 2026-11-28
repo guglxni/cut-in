@@ -110,6 +110,10 @@ class ScenarioTest(unittest.TestCase):
         with self.assertRaises(Refused):
             ReviewService(store, store.freeze(POLICY), report(), "release-agent")
         stranger = service(self)
+        foreign_digest = stranger.staging.freeze(POLICY)
+        foreign = stranger.staging.evaluate(foreign_digest, report())["evaluation_id"]
+        self.assertEqual(stranger.stage_policy(foreign, 0)["reason"], "foreign_evaluation")
+        self.assertEqual(stranger.staging.active(POLICY["target"])["revision"], 0)
         stranger.actor = "someone-else"
         evaluation = stranger.evaluate_policy()["evaluation_id"]
         self.assertEqual(stranger.stage_policy(evaluation, 0),
