@@ -19,6 +19,12 @@ The Nasiko coding experiment remains the core submission. Its OpenCode workers k
 
 SDK source supports task context, task-open intent, wrapper injection, delegation lifecycle, action updates, typed decisions and review metadata. Runtime intent, delegation enforcement, review resolution and credential issuance depend on the deployed profile. Keep each reported feature at its observed level. [SDK API and examples](https://github.com/AGNTID-AI/agntid-python/tree/69556717061960ca610051076f341288412ee50d) · [Typed decisions](https://github.com/AGNTID-AI/agntid-python/blob/69556717061960ca610051076f341288412ee50d/src/agntid/decision.py) · [AgntID runtime product](https://agntid.ai/product)
 
+### Observed MCP capability inventory
+
+A read-only inspection of the configured localhost MCP on November 28, 2026 returned **AgntID Customer-Hosted Runtime (ACHR) 2.0.0**, MCP protocol `2025-11-25` and seven advertised tools in one page. The inventory included `agntid_task_open`, `agntid_task_close`, `agntid_delegation_open`, `agntid_delegation_close`, `agntid_action_update`, plus demo ticket and calendar read tools. The delegation-open schema requires root-task, delegation, parent-agent, acting-agent and delegated-intent fields. This confirms a reachable runtime and its advertised control operations.
+
+The returned business-tool catalog did not include a Cut In release connector. The probe performed MCP initialization and tool listing without tool invocations. Intent preparation, enforced delegation, approval, broker scope and Cut In state effects still need the capability preflight and protected fixture tests below.
+
 ## Routing and trusted context
 
 1. The operator authenticates to Cut In and chooses a registered reviewer and an allowed synthetic report. The trusted server binds project, actor, reviewer, action, resource, handoff policy digest, report/evidence digest and expected pointer revision. Store an operation ID before allowing tools.
@@ -85,4 +91,4 @@ First implementation target is one real Nasiko reviewer, one report connector, o
 
 ## Current repository evidence
 
-[Draft #43](https://github.com/guglxni/cut-in/pull/43) has the synthetic review/commit fixture and tests for fake intent, static policy, preparation failure and outage. Its PR reports that a real SDK without the runtime does not establish enforcement. [Draft #44](https://github.com/guglxni/cut-in/pull/44) has an A2A pair/client and synthetic outcome grader. Both drafts identify outstanding runtime verification. Use their tests and adapters as starting points without counting either report as live evidence. CI-12 owns the AgntID boundary. CI-13 owns actual A2A pairing and joined receipts. CI-23 owns authentic optional source and the separately reported cohort. [Live Unit index](../planning/README.md)
+[Draft #43](https://github.com/guglxni/cut-in/pull/43) has the synthetic review/commit fixture and tests for fake intent, static policy, preparation failure and outage. All six tests passed from an isolated archive with the pinned SDK, including the real SDK wrapper envelope and the loopback fixture without an AgntID proxy. [Draft #44](https://github.com/guglxni/cut-in/pull/44) has an A2A pair/client and synthetic outcome grader. Both drafts identify outstanding runtime verification. Use their tests and adapters as starting points and label their evidence accordingly. CI-12 owns the AgntID boundary. CI-13 owns actual A2A pairing and joined receipts. CI-23 owns authentic optional source and the separately reported cohort. [Live Unit index](../planning/README.md)
