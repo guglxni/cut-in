@@ -15,6 +15,7 @@ import tempfile
 import tomllib
 
 from services.common import digest, git
+from services.worker import diagnostics
 from services.worker.layouts import LAYOUTS, PYTEST
 from services.worker.runners import DockerRunner, Run
 from services.worker.workspace import InvalidPatch, checkout, overlay_between, write_files
@@ -202,6 +203,7 @@ def main(argv=None):
                      probes, args.runs, layout)
     with os.fdopen(os.open(args.private_out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as handle:
         json.dump(result.pop("private", {}), handle)
+    result["diagnostic"] = diagnostics.qualification(result)
     print(json.dumps(result, indent=2))
     return 0 if result["qualified"] else 1
 

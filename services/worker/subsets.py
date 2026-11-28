@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 from services.common import digest, git
+from services.worker import diagnostics
 from services.worker.layouts import PYTEST
 from services.worker.runners import DockerRunner
 from services.worker.workspace import MAX_PATCH_BYTES, InvalidPatch, checkout, stage_candidate, write_files
@@ -161,7 +162,8 @@ def explore(repo, base, draft, suite, runner, *, checkpoint, max_variants=8):
                  "rule_digest": content_digest(RULE.encode()), "tested_variants": sum(v["state"] == "measured" for v in variants),
                  "scheduled_variants": max(1, len(variants)), "result": result}
     selected_patch = "".join(parts[g][0] for g in chosen) if result["status"] == "selected" else None
-    return {"variants": variants, "selection": selection, "detail": detail, "limitations": limitations, "selected_patch": selected_patch}
+    observations = [diagnostics.variant(row, limitations.get(row["variant_digest"])) for row in variants]
+    return {"diagnostics": observations, "variants": variants, "selection": selection, "detail": detail, "limitations": limitations, "selected_patch": selected_patch}
 
 
 def main():
