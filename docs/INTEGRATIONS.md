@@ -35,6 +35,8 @@ A native contribution starts on a branch from the reviewed Nasiko base. Run `car
 
 ## Establish a priced native baseline
 
+Use the [CI-07 preflight runbook](NASIKO_PREFLIGHT.md) to verify the two distinct Router configurations, worker evidence and actual settled traces.
+
 1. Connect to an approved Nasiko workspace with evals enabled, GitHub access to intended source work and an authorized batch runtime. Use its real connection command. The upstream quickstart describes a Compose reference deployment and Rust tooling. Cut In's deployment path builds and deploys with Azure CLI. Use the approved hosted Nasiko endpoint until the team provisions and qualifies any alternate worker environment. [Nasiko Evals guide](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/EVALS.md) · [Azure CLI runbook](AZURE_DEPLOYMENT.md)
 2. Set up a priced config per model in Nasiko, with unintended fallbacks disabled. Verify the actual observed model and price for both. Keep provider keys in Nasiko's server-side secrets.
 3. Review rights before syncing any session data. Run harness detection and inspect eligible records. Native commands below are for an authorized workspace, source and dataset. One supported native replay validates the baseline. Python and public-history ingestion require the corresponding extension or a verified existing import path.
