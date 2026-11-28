@@ -10,6 +10,7 @@ measured) | unavailable (the measurement itself failed or disagreed).
 import tempfile
 
 from services.common import digest
+from services.worker import diagnostics
 from services.worker.layouts import LAYOUTS
 from services.worker.workspace import InvalidPatch, apply_candidate, checkout, write_files
 
@@ -61,4 +62,7 @@ def public_receipt(receipt):
     """Safe to show a candidate or put in a report: no test ids, no overlay."""
     fields = ("base", "manifest_digest", "patch_digest", "isolation", "runs",
               "stripped_test_edits", "verdict", "reason")
-    return {key: receipt[key] for key in fields if key in receipt}
+    result = {key: receipt[key] for key in fields if key in receipt}
+    result["diagnostic"] = diagnostics.grading(receipt)
+    result["reason"] = result["diagnostic"]["primary"] if receipt.get("reason") else ""
+    return result

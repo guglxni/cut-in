@@ -8,6 +8,7 @@ from importlib.metadata import distribution
 from pathlib import Path
 
 from services.common import digest, git
+from services.worker import diagnostics
 from services.worker.grading import grade
 from services.worker.layouts import NODE, PYTEST
 from services.worker.qualify import node_layout_reasons, qualify
@@ -75,6 +76,7 @@ def check_python(root):
     check_selector(root, runner)
     print(json.dumps({"source": "asottile/tokenize-rt", "fix": FORMAT_FIX_COMMIT, "image": PYTHON_IMAGE,
                       **counts, "base_grade": "unresolved", "fixed_grade": "resolved",
+                      "diagnostic": diagnostics.qualification(result),
                       "grade_repetitions": 2, "handoff_eligible": result["probe_suite"]["eligible"]}))
 
 
@@ -119,10 +121,11 @@ def check_node(root):
 
     for _ in range(2):
         result = qualify(semver, SEMVER_BASE, SEMVER_FIX, never_run, runs=2, layout=NODE)
-        if result != {"qualified": False, "reasons": expected}:
+        disposition = diagnostics.qualification(result)
+        if result != {"qualified": False, "reasons": expected} or disposition["state"] != "unsupported":
             raise RuntimeError("Unexpected node-semver disposition")
     print(json.dumps({"source": "npm/node-semver", "fix": SEMVER_FIX, "layout_repetitions": 2,
-                      "qualified": False, "reasons": expected}))
+                      "qualified": False, "reasons": expected, "diagnostic": disposition}))
     # Test an independently authored, supported Node suite. This correctness control is separate
     # from the genuine node-semver task above and is excluded from the model evaluation cohort.
     repo = revisions(root, "petergyang/space-shooter-game", NODE_CONTROL)

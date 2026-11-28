@@ -18,6 +18,7 @@ import uuid
 from pathlib import Path
 
 from services.common import digest, read_output
+from services.worker.diagnostics import diagnostic
 from decimal import Decimal, InvalidOperation
 from services.worker.layouts import PYTEST
 from services.worker.runners import DIGEST_PINNED
@@ -74,7 +75,7 @@ echo $? > /eval/out/exit_code
 
 
 def docker_command(image, network, tree, io, name):
-    if not DIGEST_PINNED.search(image):
+    if not DIGEST_PINNED.fullmatch(image):
         raise ValueError("image must be pinned by sha256 digest")
     if network in ("bridge", "host", "default", "none") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", network):
         raise ValueError("network must be a dedicated router-only network")
@@ -182,6 +183,8 @@ def compare(attempts, receipts):
         problems.append("missing_price")
     return {
         "comparable": not problems, "problems": problems,
+        "diagnostic": diagnostic("comparison", problems, complete=not problems,
+                                 digests=[a["envelope_digest"] for a in attempts]),
         "runner_differences": ["step limit enforced only by some runners"]
         if len({a["step_limit_enforced"] for a in attempts}) > 1 else [],
         "rows": [{"runner": a["runner"], "version": a["version"], "exit_code": a["exit_code"],

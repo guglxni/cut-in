@@ -63,3 +63,11 @@ The release gate owns the staging pointer in this same project database. Pass a 
 | `POST /api/v1/releases/{target}/promote` | Authorized compare-and-set of a qualifying policy and expected pointer revision. |
 
 Bind idempotency to actor, project, endpoint and canonical request. Return explicit denied, conflict, unavailable and insufficient-evidence outcomes. Use artifact ACLs and role-specific schemas to avoid exporting hidden IDs or private transcripts. A browser toggle can change a read view without enqueuing paid work or editing an immutable result. [Architecture](../architecture.md) · [Acceptance](EXPERIMENT_PROTOCOL.md)
+
+## Public terminal diagnostics
+
+The qualification CLI, public grading receipt, visible matrix and runner comparison expose stage-specific diagnostics. A diagnostic carries a schema version, stage, state, primary code, sorted secondary codes and deduplicated SHA-256 evidence references. Only known reason codes and digests cross that projection. Persist its source receipt with the run. A digest identifies bytes and does not grant access.
+
+The precedence is invalid evidence, instability, an execution or search limit, unsupported layout, measured test failure, ineligibility, then unavailable evidence. Codes at the same level sort lexically. An unknown status becomes `unrecognized_state`. A complete result requires affirmative completion from its producer. The original terminal state stays on the underlying record. This lets a reviewer see both the observed failure and any missing price, and keeps a visible failed probe separate from an independent hidden grade.
+
+For example, the public node-semver task has three layout reasons. Its primary code is `no_tests_directory`, with `unlocked_dependencies` and `unsupported_test_runner` retained. The hosted Python formatting task has a qualified case and its clean base has an independently measured failure. Router-priced model replay diagnostics require the live runs tracked by #8. [Hosted evidence](https://github.com/guglxni/cut-in/actions/runs/46134876789)
