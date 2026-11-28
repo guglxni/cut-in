@@ -1,8 +1,31 @@
 # Cut In
 
-Cut In extends Nasiko's private evaluation workflow to Python and turns the results into a release decision. Start a real Python fix with a cheap model, test which parts of its patch are worth keeping, and measure how a stronger model finishes from that subset. Nasiko records the hidden grade and settled Router cost for each continuation. [Patch handoff design](docs/PATCH_HANDOFF.md)
+**Which parts of a cheap coding model’s patch should a stronger model keep?**
 
-The planned Talk-N-Ops submission is a real pytest replay, an interactive patch-subset experiment, and a functional staging gate. Start with the [PRD](prd.md) and [delivery plan](PLAN.md). The [issue board](https://github.com/users/guglxni/projects/3/views/1) tracks implementation.
+Cut In extends Nasiko replay to Python and pytest. It starts a real fix with a cheaper model, tests parts of the draft, and compares the same stronger model finishing from three starting points.
+
+| Start | What the comparison tests |
+| --- | --- |
+| Full draft | Does carrying every change help the next model finish? |
+| Tested subset | Does keeping the changes that improve visible behavior make the handoff better? |
+| Clean checkout | Would restarting from the original code produce a better result? |
+
+The successor runs share a model, prompt, harness, and remaining budget. Selection uses frozen visible tests. A different, private suite grades the final patches in fresh sandboxes. Actual Nasiko Router charges show what each path costs.
+
+## What the demo shows
+
+Open a real fix and toggle a change group to see the recorded results for that exact patch subset. Then inspect the three successor grades and Router charges. A separate staging decision records whether the proposed handoff policy has enough evidence to replace the active policy. [Research and implementation design](docs/PATCH_HANDOFF.md) · [Demo walkthrough](docs/DEMO.md)
+
+## Build status
+
+The documentation describes the target behavior. The [live Unit index](planning/README.md) and [delivery board](https://github.com/users/guglxni/projects/3/views/1) show which parts have been implemented and verified.
+
+- [CI-01](https://github.com/guglxni/cut-in/issues/1) establishes the locked web/API foundation and Azure CLI deployment path.
+- [CI-09](https://github.com/guglxni/cut-in/issues/9) implements deterministic subset selection.
+- [CI-25](https://github.com/guglxni/cut-in/issues/25) runs the matched Nasiko handoff pilot.
+- [CI-24](https://github.com/guglxni/cut-in/issues/24) tests whether the policy holds up on held-out work.
+
+## Get the source
 
 ```bash
 gh auth status
@@ -11,11 +34,11 @@ cd cut-in
 gh issue list --limit 50
 ```
 
-| Need | Read |
+| Task | Documentation |
 | --- | --- |
-| Pick a Unit | [Agent rules](AGENTS.md), [Unit index](planning/README.md), [AI-DLC](docs/AIDLC.md), [GitHub workflow](docs/GITHUB_WORKFLOW.md) |
-| Build the replay pipeline | [Architecture](architecture.md), [Nasiko checkouts and setup](docs/INTEGRATIONS.md), [Python evaluation](docs/CODING_EVALS.md), [Handoff design](docs/PATCH_HANDOFF.md), [API contract](docs/API_CONTRACT.md) |
-| Trust the comparison | [Requirements](REQUIREMENTS.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), [evaluation math](docs/EVAL_MATH.md), [research](docs/RESEARCH.md) |
-| Prepare to ship | [Design](DESIGN.md), [Azure CLI deployment](docs/AZURE_DEPLOYMENT.md), [operations](docs/OPERATIONS.md), [demo](docs/DEMO.md), [submission](docs/SUBMISSION.md) |
+| Understand the project | [PRD](prd.md), [architecture](architecture.md), [requirements](REQUIREMENTS.md), [plan](PLAN.md) |
+| Extend Nasiko | [Pinned checkouts and setup](docs/INTEGRATIONS.md), [pytest qualification](docs/CODING_EVALS.md), [API contract](docs/API_CONTRACT.md) |
+| Reproduce evidence | [Experiment protocol](docs/EXPERIMENT_PROTOCOL.md), [evaluation math](docs/EVAL_MATH.md), [research](docs/RESEARCH.md) |
+| Implement or deploy | [Agent instructions](AGENTS.md), [GitHub workflow](docs/GITHUB_WORKFLOW.md), [Azure CLI runbook](docs/AZURE_DEPLOYMENT.md) |
 
-This repo is private. Follow the linked Unit before running commands that require pending code. Keep credentials, private sessions and hidden tests outside git. Use an approved Nasiko workspace for real runs and Azure CLI for Cut In container deployment.
+The repo is private. Run authorized model calls through Nasiko Router. Keep raw sessions, credentials and hidden grading artifacts outside git. Build the Cut In deployment image in Azure Container Registry and run it in Azure Container Apps. The report host does not execute generated patches.
