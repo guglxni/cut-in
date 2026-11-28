@@ -350,19 +350,20 @@
       "CI-04",
       "CI-07"
     ],
-    "design": "docs/AGNTID_TRACK.md",
+    "design": "docs/AGNTID_NASIKO_INTEGRATION.md",
     "intent": "Use a text reviewer with real AgntID enforcement on a synthetic release-policy tool. Compare review-only and explicitly authorized staging contexts using the same actor and fixture tool.",
     "scope": [
-      "Wire a documented AgntID MCP or SDK path to scoped read, policy evaluation and simulated staging tools on approved infrastructure.",
-      "Record expected and actual runtime decisions with the fixture pointer before and after. Keep exact digest and revision checks at the service boundary.",
-      "Retain independent redacted evidence for the AgntID individual entry."
+      "Use the pinned SDK's protected MCP path, task open and close, typed intent/tool shortlist and wrapped invocation. Store observed decisions with actual correlation and fixture receipts.",
+      "Compare review and stage context with identical logical arguments, actor, static profile and independently seeded synthetic pointers. Record where the protected call stopped.",
+      "Qualify delegation, action updates, runtime review and scoped credentials independently if the invite exposes them. Keep their raw evidence and bearer credentials out of model context."
     ],
     "boundary": "The agent has no production cloud, staging or repository write credentials. Keep this optional event path out of the core Python and Nasiko replay.",
     "acceptance": [
-      "A real authorized AgntID workspace records decisions for review-only and explicitly authorized fixture tasks.",
-      "The report distinguishes runtime intent enforcement from the fixture authority and shows whether the stage pointer changed."
+      "A real authorized AgntID workspace records review and stage decisions for the same tool and matching logical inputs. Test actual enforcement separately from shortlist filtering.",
+      "Observed runtime and fixture decisions are distinguishable. Missing intent, unknown outcomes, unavailable runtime or stale approval holds the fixture pointer.",
+      "Any delegation, review or scoped-credential claim has an actual runtime record and independent effect check."
     ],
-    "verification": "Use the same actor and allowed tool surface with different authorized task contexts. Observe a read, a denied write and an allowed synthetic write where supported. Report actual decisions, release state and any missing intent capabilities."
+    "verification": "Use the same actor and tool over independent equivalent snapshots. Verify real protected read, contextual allow and deny, task closure and stale fixture revision. Record feature availability and exact receipt provenance. Label fake, no-proxy and unavailable runs explicitly."
   },
   {
     "id": "CI-13",
@@ -381,18 +382,20 @@
       "CI-06",
       "CI-12"
     ],
-    "design": "docs/INTEGRATIONS.md",
+    "design": "docs/AGNTID_NASIKO_INTEGRATION.md",
     "intent": "Replay a scoped text conversation using faithful, independent state and expected effects.",
     "scope": [
       "Create fresh sessions and distinct scoped fixture namespaces.",
-      "Grade from durable outcomes and reconcile each arm's price."
+      "Grade from durable outcomes and reconcile each arm's price.",
+      "Exercise deployed A2A reviewer ingress, Nasiko MCP reads, authenticated human-input pause/resume and actual Router attribution. On a combined run join the verified AgntID receipt to the actual fixture outcome."
     ],
     "boundary": "A2A uses a separate intake, runner and report denominator. It does not gate the coding demo.",
     "acceptance": [
       "Exact agent versions and state are recorded for both runs.",
-      "Independent checks score actual committed effects and kept constraints."
+      "Independent checks score actual committed effects and kept constraints.",
+      "For any combined claim resolve Nasiko trace, effective model, exact approval and AgntID decision to the same protected action and independently observed fixture revision."
     ],
-    "verification": "Run positive and denied controls and an eligible authorized text pair if available."
+    "verification": "Run positive and denied controls and an eligible authorized text pair if available. Check matching A2A IDs on resume, distinct contexts for independent arms and the absence of a commit after a pending, denied or expired approval."
   },
   {
     "id": "CI-14",
@@ -681,7 +684,8 @@
     "intent": "Admit one authorized actual text conversation to the optional A2A evaluation lane.",
     "scope": [
       "Capture exact agent/workspace source, expected state and rights.",
-      "Assign clean case and attempt lineage and report separately from coding results."
+      "Assign clean case and attempt lineage and report separately from coding results.",
+      "Keep paired AgntID authorization evidence, post-run review-time Router spend and source rights in the optional cohort."
     ],
     "boundary": "No private conversation is exposed in GitHub or candidate fixtures. This optional lane cannot evidence coding handoff quality.",
     "acceptance": [

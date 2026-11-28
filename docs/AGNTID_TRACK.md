@@ -28,6 +28,9 @@ The valid write is a test-fixture transition. Keep real repository, cloud and mo
 
 ## Integration and evidence
 
+Use Nasiko for the deployed A2A reviewer, eligible MCP reads, authenticated human-input pause, and Router reasoning evidence. Use AgntID for the per-task protected tool call, verified policy decision, and conditional delegation and credential probes. The fixture independently verifies the exact permitted change. [Combined integration and evidence contract](AGNTID_NASIKO_INTEGRATION.md)
+
+
 1. Review the invite-specific setup before using the public SDK examples. Pin the actual SDK/runtime, policy and exact tool schemas. Verify which task-lifecycle and audit APIs the workspace provides.
 2. Implement a small Streamable HTTP MCP surface with read, evaluate and simulated stage tools. Route those calls through the verified AgntID integration on approved infrastructure. If the reviewer uses Nasiko for reasoning, keep its inference through Nasiko Router.
 3. Prove one real AgntID allow and one denial with the matching tool receipt. Record the real outcome separately from the expected decision and from the fixture's post-authorization write result. Scope the demo to observed evidence.
@@ -35,3 +38,9 @@ The valid write is a test-fixture transition. Keep real repository, cloud and mo
 5. Keep the private repo private unless sharing is separately approved. Provide an organizer-accessible redacted demo and reproducible evidence package when authorized. No form submission is implied by this plan.
 
 [AgntID SDK and FastMCP example](https://github.com/AGNTID-AI/agntid-python/tree/69556717061960ca610051076f341288412ee50d/examples/fastmcp) · [Nasiko integration](INTEGRATIONS.md) · [CI-12](https://github.com/guglxni/cut-in/issues/12)
+
+## Three-minute review
+
+- Open the frozen report and show the deployed Nasiko reviewer retrieving evidence and producing an attributed recommendation.
+- Compare two fresh AgntID task contexts on the same protected fixture action. Show the review-only denial and the unchanged revision, then the authorized context, the operator approval pause and the observed fixture transition.
+- Inspect the joined Nasiko flow, AgntID decision and fixture receipt. Show one delegation or credential-scope test only if the actual workspace produced evidence. Label unsupported and synthetic paths.

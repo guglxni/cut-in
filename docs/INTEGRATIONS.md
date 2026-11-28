@@ -75,4 +75,4 @@ For the separate AgntID intent track, use the invitation's approved runtime and 
 clone_pinned AGNTID-AI/agntid-python cut-in-upstream/agntid-python 69556717061960ca610051076f341288412ee50d
 ```
 
-[AgntID event scenario and verification](AGNTID_TRACK.md)
+[AgntID event scenario](AGNTID_TRACK.md) · [SDK capability mapping, A2A approval and real verification](AGNTID_NASIKO_INTEGRATION.md)

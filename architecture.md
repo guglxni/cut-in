@@ -36,7 +36,7 @@ flowchart LR
 | Grader | Native hidden grading from canonical base | Private manifest and fixed/reference artifacts stay isolated. Apply the final net patch and hidden overlay in a fresh no-network container. |
 | Control API at `services/control` | Attempt, variant, evidence adapter, immutable report and staging revision | No execution of generated code. Store authorized references and typed provenance. |
 | Browser at `apps/web` | Probe matrix, three-start comparison, trace drill-down and release decision | Typed redacted views. Matrix selection is read-only. Live probe execution has an explicit permission and its own run ID. |
-| Optional deployed text A2A | `services/tools` and Nasiko agent adapter | Independent cohort, limited synthetic state, explicit user and tool authorization. |
+| Optional deployed text A2A | `services/tools` and Nasiko agent adapter | Independent cohort. Nasiko A2A and Router run the reviewer and preserve attribution. AgntID enforces the protected fixture action under a fresh task. The fixture keeps exact approval and state checks. [Combined path](docs/AGNTID_NASIKO_INTEGRATION.md) |
 | Azure deployment | ACR remote build and digest-addressed Azure Container Apps revision | Separate from batch runners. Managed identity pulls the report/API image, with read-only evidence exposure where configured. |
 
 ## Artifact lineage

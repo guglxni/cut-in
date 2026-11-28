@@ -27,7 +27,7 @@ The documentation describes the target behavior. The [live Unit index](planning/
 
 ## Optional AgntID track
 
-The separate Agent Security Challenge track uses a text reviewer to test whether inspecting a handoff report grants permission to stage a policy. It compares review-only and explicitly authorized task contexts against a synthetic staging pointer. [AgntID track and event requirements](docs/AGNTID_TRACK.md)
+The separate Agent Security Challenge track uses a text reviewer to test whether inspecting a handoff report grants permission to stage a policy. It compares review-only and explicitly authorized task contexts against a synthetic staging pointer. [AgntID track and event requirements](docs/AGNTID_TRACK.md) · [Nasiko and AgntID integration](docs/AGNTID_NASIKO_INTEGRATION.md)
 
 ## Get the source
 

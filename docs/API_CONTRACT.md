@@ -18,6 +18,10 @@ CI-02 owns the versioned records and examples. Public examples use synthetic IDs
 
 An attempt can be queued, running or terminal. Terminal grade is resolved, unresolved, invalid or unavailable. A measured assertion failure differs from a collection failure, timeout and missing result. Cost is pending, settled, unavailable or inconsistent. Zero is valid only if observed as settled. Persist exact decimal values and explicit currency. Immutable reports can be superseded by a new revision with changed evidence.
 
+## Optional release-review receipt
+
+Bind a verified actor and reviewer to a protected operation and canonical tool-argument digest. Join the exact report and policy digests, expected fixture revision, Nasiko A2A and Router identifiers, authenticated human approval and actual AgntID task/decision identifiers when present. Persist task lifecycle, shortlist, policy decision, approval, runtime review and committed effect as distinct facts. The public record carries redacted references and availability. Keep raw runtime metadata, private policy contents and credentials outside model inputs and browser responses. [Verified capability and decision boundaries](AGNTID_NASIKO_INTEGRATION.md)
+
 ## Planned endpoints
 
 | Method and path | Behavior |
