@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="602" viewBox="0 0 1000 602" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Where execution, evidence and authority live</title>
+  <desc id="desc">The optional release reviewer works from a frozen report after the coding experiment.</desc>
+  <rect width="1000" height="602" rx="23" fill="#f4f7f2"/>
+  <rect x="38" y="27" width="7" height="64" rx="3" fill="#163e33"/>
+  <text x="61" y="57" fill="#163e33" font-size="34" font-weight="700">Where execution, evidence and authority live</text>
+  <text x="61" y="84" fill="#52685e" font-size="17" font-weight="400">The optional release reviewer works from a frozen report after the coding experiment.</text>
+  <g><rect x="327" y="166.35" width="24" height="3.3" fill="#668174"/><polygon points="351,168 342,163 342,173" fill="#668174"/></g>
+  <g><rect x="644" y="166.35" width="24" height="3.3" fill="#668174"/><polygon points="668,168 659,163 659,173" fill="#668174"/></g>
+  <rect x="40" y="117" width="287" height="103" rx="16" fill="#ffffff" stroke="#c5d4ca" stroke-width="2"/>
+  <text x="60" y="151" fill="#20352d" font-size="22" font-weight="700">Nasiko batch workers</text>
+  <text x="60" y="176" fill="#52685e" font-size="16" font-weight="400">Run candidate attempts and</text>
+  <text x="60" y="198" fill="#52685e" font-size="16" font-weight="400">record the actual model calls.</text>
+  <rect x="356" y="117" width="288" height="103" rx="16" fill="#ffffff" stroke="#c5d4ca" stroke-width="2"/>
+  <text x="376" y="151" fill="#20352d" font-size="22" font-weight="700">Independent evidence</text>
+  <text x="376" y="176" fill="#52685e" font-size="16" font-weight="400">Hidden grades and settled</text>
+  <text x="376" y="198" fill="#52685e" font-size="16" font-weight="400">Router usage join by run.</text>
+  <rect x="673" y="117" width="287" height="103" rx="16" fill="#eaf1fa" stroke="#9db3cd" stroke-width="2"/>
+  <text x="693" y="151" fill="#20352d" font-size="22" font-weight="700">Cut In report app</text>
+  <text x="693" y="176" fill="#52685e" font-size="16" font-weight="400">Serves redacted reports</text>
+  <text x="693" y="198" fill="#52685e" font-size="16" font-weight="400">and provides the control API.</text>
+  <g><rect x="814.35" y="220" width="3.3" height="6" fill="#668174"/><rect x="814.35" y="232" width="3.3" height="6" fill="#668174"/><rect x="814.35" y="244" width="3.3" height="6" fill="#668174"/><rect x="814.35" y="256" width="3.3" height="6" fill="#668174"/><rect x="814.35" y="268" width="3.3" height="1" fill="#668174"/><rect x="500" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="512" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="524" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="536" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="548" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="560" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="572" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="584" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="596" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="608" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="620" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="632" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="644" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="656" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="668" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="680" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="692" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="704" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="716" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="728" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="740" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="752" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="764" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="776" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="788" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="800" y="267.35" width="6" height="3.3" fill="#668174"/><rect x="812" y="267.35" width="4" height="3.3" fill="#668174"/><rect x="498.35" y="269" width="3.3" height="6" fill="#668174"/><rect x="498.35" y="281" width="3.3" height="6" fill="#668174"/><polygon points="500,292 505,283 495,283" fill="#668174"/></g>
+  <text x="40" y="275" fill="#163e33" font-size="15" font-weight="700">OPTIONAL RELEASE REVIEW</text>
+  <rect x="356" y="299" width="288" height="108" rx="16" fill="#eaf1fa" stroke="#9db3cd" stroke-width="2"/>
+  <text x="376" y="333" fill="#20352d" font-size="22" font-weight="700">Nasiko A2A reviewer</text>
+  <text x="376" y="358" fill="#52685e" font-size="16" font-weight="400">Read evidence and pause for</text>
+  <text x="376" y="380" fill="#52685e" font-size="16" font-weight="400">authenticated operator input.</text>
+  <g><rect x="498.35" y="407" width="3.3" height="30" fill="#668174"/><rect x="263" y="435.35" width="237" height="3.3" fill="#668174"/><rect x="261.35" y="437" width="3.3" height="20" fill="#668174"/><polygon points="263,457 268,448 258,448" fill="#668174"/></g>
+  <g><rect x="474" y="511.35" width="49" height="3.3" fill="#668174"/><polygon points="523,513 514,508 514,518" fill="#668174"/></g>
+  <rect x="52" y="463" width="422" height="103" rx="16" fill="#e1f2e6" stroke="#81a992" stroke-width="2"/>
+  <text x="72" y="497" fill="#20352d" font-size="22" font-weight="700">AgntID protected tool call</text>
+  <text x="72" y="522" fill="#52685e" font-size="16" font-weight="400">Check the current task and exact action.</text>
+  <text x="72" y="544" fill="#52685e" font-size="16" font-weight="400">Record the observed runtime decision.</text>
+  <rect x="529" y="463" width="419" height="103" rx="16" fill="#ffffff" stroke="#c5d4ca" stroke-width="2"/>
+  <text x="549" y="497" fill="#20352d" font-size="22" font-weight="700">Isolated staging fixture</text>
+  <text x="549" y="522" fill="#52685e" font-size="16" font-weight="400">Recheck approval and revision, then</text>
+  <text x="549" y="544" fill="#52685e" font-size="16" font-weight="400">observe whether the pointer changed.</text>
+</svg>

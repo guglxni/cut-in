@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="603" viewBox="0 0 1000 603" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">One repair, three starting points</title>
+  <desc id="desc">Hold the stronger model, prompt, runner and remaining budget fixed.</desc>
+  <rect width="1000" height="603" rx="23" fill="#f4f7f2"/>
+  <rect x="38" y="27" width="7" height="64" rx="3" fill="#163e33"/>
+  <text x="61" y="57" fill="#163e33" font-size="34" font-weight="700">One repair, three starting points</text>
+  <text x="61" y="84" fill="#52685e" font-size="17" font-weight="400">Hold the stronger model, prompt, runner and remaining budget fixed.</text>
+  <g><rect x="327" y="166.35" width="24" height="3.3" fill="#668174"/><polygon points="351,168 342,163 342,173" fill="#668174"/></g>
+  <g><rect x="644" y="166.35" width="24" height="3.3" fill="#668174"/><polygon points="668,168 659,163 659,173" fill="#668174"/></g>
+  <rect x="40" y="117" width="287" height="100" rx="16" fill="#ffffff" stroke="#c5d4ca" stroke-width="2"/>
+  <text x="60" y="151" fill="#20352d" font-size="22" font-weight="700">Qualify a real fix</text>
+  <text x="60" y="176" fill="#52685e" font-size="16" font-weight="400">Freeze the base, visible probes</text>
+  <text x="60" y="198" fill="#52685e" font-size="16" font-weight="400">and private grading checks.</text>
+  <rect x="356" y="117" width="288" height="100" rx="16" fill="#ffffff" stroke="#c5d4ca" stroke-width="2"/>
+  <text x="376" y="151" fill="#20352d" font-size="22" font-weight="700">Run the cheaper model</text>
+  <text x="376" y="176" fill="#52685e" font-size="16" font-weight="400">Capture its draft as a patch</text>
+  <text x="376" y="198" fill="#52685e" font-size="16" font-weight="400">from the canonical base.</text>
+  <rect x="673" y="117" width="287" height="100" rx="16" fill="#e1f2e6" stroke="#81a992" stroke-width="2"/>
+  <text x="693" y="151" fill="#20352d" font-size="22" font-weight="700">Test patch subsets</text>
+  <text x="693" y="176" fill="#52685e" font-size="16" font-weight="400">Check up to eight variants</text>
+  <text x="693" y="198" fill="#52685e" font-size="16" font-weight="400">using frozen visible probes.</text>
+  <g><rect x="814.35" y="217" width="3.3" height="32" fill="#668174"/><rect x="183" y="247.35" width="633" height="3.3" fill="#668174"/><rect x="181.35" y="249" width="3.3" height="27" fill="#668174"/><polygon points="183,276 188,267 178,267" fill="#668174"/></g>
+  <g><rect x="498.35" y="249" width="3.3" height="27" fill="#668174"/><polygon points="500,276 505,267 495,267" fill="#668174"/></g>
+  <g><rect x="814.35" y="249" width="3.3" height="27" fill="#668174"/><polygon points="816,276 821,267 811,267" fill="#668174"/></g>
+  <rect x="40" y="282" width="287" height="94" rx="16" fill="#ffffff" stroke="#c5d4ca" stroke-width="2"/>
+  <text x="60" y="316" fill="#20352d" font-size="22" font-weight="700">Full draft</text>
+  <text x="60" y="341" fill="#52685e" font-size="16" font-weight="400">Carry all the cheap model’s</text>
+  <text x="60" y="363" fill="#52685e" font-size="16" font-weight="400">changes forward.</text>
+  <rect x="356" y="282" width="288" height="94" rx="16" fill="#e1f2e6" stroke="#81a992" stroke-width="2"/>
+  <text x="376" y="316" fill="#20352d" font-size="22" font-weight="700">Tested subset</text>
+  <text x="376" y="341" fill="#52685e" font-size="16" font-weight="400">Carry only the selected</text>
+  <text x="376" y="363" fill="#52685e" font-size="16" font-weight="400">change groups.</text>
+  <rect x="673" y="282" width="287" height="94" rx="16" fill="#ffffff" stroke="#c5d4ca" stroke-width="2"/>
+  <text x="693" y="316" fill="#20352d" font-size="22" font-weight="700">Clean checkout</text>
+  <text x="693" y="341" fill="#52685e" font-size="16" font-weight="400">Restart from the original</text>
+  <text x="693" y="363" fill="#52685e" font-size="16" font-weight="400">canonical base.</text>
+  <g><rect x="181.35" y="376" width="3.3" height="34" fill="#668174"/><rect x="183" y="408.35" width="633" height="3.3" fill="#668174"/><rect x="814.35" y="376" width="3.3" height="34" fill="#668174"/></g>
+  <g><rect x="498.35" y="376" width="3.3" height="34" fill="#668174"/></g>
+  <g><rect x="498.35" y="410" width="3.3" height="19" fill="#668174"/><rect x="276" y="427.35" width="224" height="3.3" fill="#668174"/><rect x="274.35" y="429" width="3.3" height="20" fill="#668174"/><polygon points="276,449 281,440 271,440" fill="#668174"/></g>
+  <g><rect x="500" y="427.35" width="224" height="3.3" fill="#668174"/><rect x="722.35" y="429" width="3.3" height="20" fill="#668174"/><polygon points="724,449 729,440 719,440" fill="#668174"/></g>
+  <rect x="63" y="455" width="426" height="91" rx="16" fill="#ffffff" stroke="#c5d4ca" stroke-width="2"/>
+  <text x="83" y="489" fill="#20352d" font-size="22" font-weight="700">Independent hidden grades</text>
+  <text x="83" y="514" fill="#52685e" font-size="16" font-weight="400">Apply final patches to fresh, offline checkouts.</text>
+  <rect x="511" y="455" width="426" height="91" rx="16" fill="#eaf1fa" stroke="#9db3cd" stroke-width="2"/>
+  <text x="531" y="489" fill="#20352d" font-size="22" font-weight="700">Settled Nasiko Router charges</text>
+  <text x="531" y="514" fill="#52685e" font-size="16" font-weight="400">Compare attributable costs and coverage.</text>
+  <text x="63" y="577" fill="#52685e" font-size="17" font-weight="400">When no proper subset qualifies, record why and retain the real baseline comparison.</text>
+</svg>
