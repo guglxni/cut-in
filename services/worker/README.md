@@ -37,3 +37,14 @@ signal is a collection error.
 
 Not done: no real repository has been qualified (no container runtime was available, and downloaded
 code was not executed on the host). The Nasiko-native Rust extension is not written.
+
+## Native baseline (CI-17)
+
+```bash
+python3 -m services.worker.native_baseline --out /private/1 --session <consented-session-id>
+python3 -m services.worker.native_baseline --out /private/2 --dataset <id> --reference <cfg> --candidate <cfg>
+python3 -m services.worker.native_baseline --out /private/3 --run <run-id>
+```
+
+[Source seam review](../../docs/NASIKO_SEAMS.md). **No native run has been performed**: no workspace,
+CLI or priced configs were available.
