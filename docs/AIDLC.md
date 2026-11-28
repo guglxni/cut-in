@@ -39,11 +39,11 @@ The upstream engine selects stages according to its profile and rules. Avoid sub
 ## Working prompt
 
 ```text
-$aidlc Implement GitHub issue #7, Unit CI-07. Read its dependencies,
-REQUIREMENTS.md R-05 and R-10, docs/INTEGRATIONS.md and architecture.md.
-Keep scope to the two-config A2A smoke and settled router evidence. Record
-candidate identity, real priced traces, failure behavior and test commands.
-Open a draft PR with Closes #7 after evidence is available.
+$aidlc Implement CI-09, GitHub issue #9. Verify its native blockers.
+Read docs/PATCH_HANDOFF.md, docs/API_CONTRACT.md and REQUIREMENTS.md R-21.
+Implement bounded grouping and honest visible-probe outcomes.
+Verify invalid variants, deterministic ties and the hidden-data boundary.
+Record commands and evidence, then open a draft PR with Closes #9.
 ```
 
 Use the real issue number from the [Unit index](../planning/README.md). A reviewer checks acceptance, tests, redaction and operational impact. If a requirement expands, update product and architecture records through an intentional decision and separate Unit when appropriate.

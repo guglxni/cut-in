@@ -1,55 +1,25 @@
 # Evaluation mathematics and decision rules
 
-This specification defines reporting calculations. Numerical examples are illustrations, not Cut In results.
+## Variant selection
 
-## Units of analysis
+For each valid variant S, let P(S) be 1 when every required visible preservation probe passes and 0 when a required preservation probe fails. Keep missing, invalid and flaky statuses outside this binary score. Let R(S) count the visible reproduction probes that failed on the clean base and pass on S. Eligible subsets have complete evidence, P(S)=1 and R(S)>0. Select the variant maximizing R(S), then minimizing changed line count under the frozen representation, then comparing canonical ordered group IDs. Freeze search completeness and tie-handling before runs. The draft holds at most three change groups in the first implementation. A proper nonempty subset excludes the empty and full variants.
 
-Use a source case as the independent unit. Repeated attempts and timing forks sharing that case stay in its cluster. A matched experiment uses the same admissible case, checkpoint, authorized inputs and fixture revision for each arm. Full historical replays, derived checkpoint trials, public borrowed benchmarks, and audio evidence are reported with their own populations.
+The selection estimates visible reproduction and preservation behavior for the specific variants. Independently grade each premium output against the untouched base and frozen private overlay.
 
-Let c index source cases, a the arm, h the checkpoint, and r the repeat. A fully observed execution grade Y(c,a,h,r) is 1 when it completes all mandatory checks and 0 for an observed task failure. Record infrastructure invalidity and missing instrumentation separately. A workflow that cannot reach a required checkpoint during a full evaluation is a task failure, according to frozen eligibility rules. Publish exclusion reasons and counts per arm and denominator for every rate.
+## Pairing and uncertainty
 
-## Quality scores
+A source task is the analysis unit. Repeats, variant trials and near-duplicate imports sharing a source stay together. For each arm a and case i, Y(i,a) is 1 when all mandatory hidden checks pass, and 0 for an observed behavioral failure. Invalid or unavailable grades have no Y. Report valid/scheduled, resolved/valid, resolved/scheduled, eligible-triple coverage and priced-complete coverage.
 
-- **Resolution rate.** Resolved graded attempts divided by graded attempts. Also include solved source cases under the declared aggregation rule, raw counts and the number of repeats. Distinguish data coverage from quality.
-- **Paired difference.** For one case outcome per arm, compute delta as mean(Y_candidate − Y_baseline). Disclose both directions of disagreement rather than inferring significance from overlapping individual error bars.
-- **Baseline match.** Number of baseline-passing cases also solved by the candidate divided by baseline-passing cases in the matched set. Show undefined when the baseline solves none.
-- **Critical outcomes.** Count prohibited committed writes, stale approvals consumed, duplicate effects, unauthorized compensations, material false confirmations, and any assertion marked critical in the frozen rubric. Keep attempted-but-denied actions as a separate diagnostic.
-- **Retention of obligations.** Check each unchanged obligation independently after a request mutation. For spoken delivery, omission is (expected factual units − completely delivered expected units) divided by expected units. Define complete delivery from available playback evidence. Missing playback becomes unavailable, not perfect or omitted by default.
-- **Timing.** Use client-clock speech onset → output stop to measure interruption latency. Use service-clock finalized correction → accepted action to measure recovery latency. Publish units and percentiles with sample counts; never subtract unsynchronized client and server times.
+For a binary comparison let n11 mean both pass, n10 reference only, n01 candidate only and n00 neither. Let n be their sum. Reference rate is (n11+n10)/n, candidate rate is (n11+n01)/n, paired difference is (n01−n10)/n, and baseline match is n11/(n11+n10). Show exact counts for selective vs full, selective vs restart and operational policy vs premium from the start. A zero denominator yields unavailable.
 
-## Repeat reliability
+For the triple condition report joint coverage and show full vs selected vs clean outcomes per source. Retain raw pair counts and paired differences. For a simple independent proportion use a Wilson interval if helpful. For paired uncertainty, resample source clusters retaining all arms and repetitions and record seed, confidence and sample counts. Tiny samples or few discordances require the raw table and an appropriately limited claim. If D is the sum of observed signed paired outcomes and m of N scheduled cases lack a pair, a conservative full-schedule range is [(D−m)/N, (D+m)/N].
 
-τ-bench's pass^k measures the probability that all k repetitions succeed. With n attempts and s successes on one case, its estimator is choose(s,k) / choose(n,k) for n >= k. Average across eligible source cases. For n = k, a case must pass every repeat to contribute 1. Ordinary success fraction s/n is pass^1. Code-generation pass@k measures at least one success and is a different metric. Example: for n=3 and s=2, ordinary pass rate is 2/3, pass^2 is 1/3, and pass^3 is 0.
+For repeated trials, estimated all-k reliability is choose(s,k)/choose(r,k) for r observed trials and s successes with r≥k. Report valid trial counts and missingness separately. [τ-bench reliability measure](https://arxiv.org/abs/2406.12045)
 
-If n < k, publish the metric as unavailable for that case and show coverage. Small k and few independent cases can expose inconsistency but carry wide uncertainty. Avoid a universal claim based on a single hand-picked case.
+## Costs and operations
 
-## Presenting uncertainty
+Let B(i) be the exact settled charge for the shared cheap draft. Let T(i,a) be the total unique settled charge for one continuation. For an evaluated after-draft path the per-case policy cost is B(i)+T(i,a). A clean restart after the checkpoint pays the sunk draft. Always-premium pays only its own end-to-end calls. Actual experiment spend includes B(i) once plus all distinct measured continuations and billed retries. Repeated prefixes have their own evidence IDs. Report preparation/reviewer and probe CPU/wall-clock costs separately. Use exact decimal money and known currency. Unsettled, duplicate or unbound rows cannot become zero.
 
-For a simple pass proportion optionally use a Wilson interval, with z=1.96 for a two-sided 95% nominal interval:
+Absolute cost per task uses the declared cohort, including all attributed paid calls required by that policy. Cost per resolved divides total complete policy costs by resolved cases. Relative savings are 1−candidate/reference on the same accounting cohort with positive known reference costs. Conditional eligible-triple savings are scoped to that subset and cannot represent ineligible work. Report the share of drafts actionable, invalid and not applicable. [Router attribution](https://github.com/Nasiko-Labs/nasiko/blob/f9ad869d9940d1dd9fbf225612186bcc5df066e9/docs/TOKEN_ATTRIBUTION.md)
 
-```text
-center = (p + z*z/(2*n)) / (1 + z*z/n)
-half = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)
-```
-
-For paired differences use a paired resample over source-case IDs, keeping all arms, forks, and repeats from a sampled case together. Freeze and record the PRNG seed and confidence level. An exact paired test can use discordant case pairs when one binary outcome per case is prespecified. For a small pilot, raw paired outcomes and an insufficient-evidence label are more informative than a precise-looking score. Do not use event rows or repeated forks as independent cases.
-
-## Cost accounting
-
-Let C(a) be the sum of settled Nasiko Router charges for distinct invocation evidence in arm a, including priced invocations from failed attempts and verification calls. Report which attempts are price-complete and how many are missing, estimated, or invalid. Use the same matched cohort for cost ratios.
-
-```text
-priced_cost_per_attempt = sum(router_cost on price-complete attempts) / count(price-complete attempts)
-cost_per_resolved_task = sum(router_cost on price-complete matched attempts) / count(resolved among those attempts)
-savings_vs_baseline = 1 - candidate_matched_cost / baseline_matched_cost
-```
-
-Show unavailable if required prices are missing or a denominator is zero. Retain incomplete evidence in the report rather than assigning zero. Report cache policy, token counts, aborted-call attribution gaps, and versions. If supplementary speech cost is allowed, label it as separately measured speech spend and do not fold it into Nasiko Router LLM cost. Never estimate event-model cost from a price sheet in place of observed router accounting.
-
-## Release decision
-
-Freeze risk invariants, coverage minimums, allowed quality loss and cost needs before seeing holdout results. A verified critical regression blocks. Incomplete cost/provenance or coverage returns insufficient evidence. Evaluate the quality and cost thresholds on the same matched cohort and exact candidate tuple. Keep the old staging version on any non-qualifying result. A pass qualifies that bounded staging configuration for separately authorized promotion.
-
-Do not tune the trigger or grade after seeing the holdout. If the rubric changes, version it and rerun both arms. When testing escalation, keep the guard and all other knobs fixed and include every LLM call in its arm's cost.
-
-Sources: [τ-bench metric](https://arxiv.org/html/2406.12045v1) · [Joi-Bench-Task metrics](https://arxiv.org/html/2611.12118v1) · [Nasiko native reports](https://github.com/Nasiko-Labs/nasiko/blob/main/evals/src/report.rs) · [protocol](EXPERIMENT_PROTOCOL.md)
+Freeze acceptable quality loss, minimum coverage, budget and critical failures before evaluating held-out policy. Compare exact config and report digests. A missing required price, wrong model, nonqualifying quality or critical regression holds the active pointer. A valid recommendation can be staged with authorization and compare-and-set. [Protocol](EXPERIMENT_PROTOCOL.md) · [Research](RESEARCH.md)

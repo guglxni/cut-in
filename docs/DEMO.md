@@ -1,34 +1,13 @@
-# Live demo and recording
+# Three-minute Talk-N-Ops demo
 
-## Stage preparation
+**0:00–0:30.** Open a real issue and its qualified pre-fix snapshot. Show the source funnel and the issue-derived reproduction. Show an existing behavior that should stay intact.
 
-Use a laptop mic, browser, and stable connection. No extra hardware is assumed. Rehearse the authentic replay, two model runs, one real policy decision and one release verdict. Keep a separately labeled recording and a keyboard/text fallback. The fallback is evidence from a prior real run or a fixture, as labeled. Never stage it as a live result.
+**0:30–1:20.** Load the cheap model's real draft. Show the prespecified visible tests and the failing preservation check when observed. Toggle a change group and inspect the observed subset that restores it while making progress on the reproduction. If a short live probe is reliable, execute one and label its run ID. Long jobs use recorded evidence.
 
-Have one admitted real case with reproducible state, one live correction, a before/after checkpoint, and known clean controls. The Hall A/Hall B story is illustrative. Use an authorized real workflow when claiming historical results. Keep raw data off the audience screen. Set the authorization sandbox on and expect real fixture state changes only.
+**1:20–2:15.** Reveal results for the same stronger model from the full draft, the subset and a clean checkout. Show the exact hidden grade and settled price. An independently observed loss from preserving work is as meaningful as a gain. Show the cohort and how many tasks were eligible for the comparison.
 
-## Talk-N-Ops storyboard, under 3 minutes
+**2:15–2:50.** Present the full policy bill, including the cheap first draft. Propose a staging change against the exact report and show the gate result. If evidence is insufficient, show why the pointer held. If the report supports promotion, use a separately labeled mismatch or missing-price control to demonstrate the block.
 
-| Time | Action | What the judges can verify |
-| --- | --- | --- |
-| 0:00–0:20 | Select an authentic case, show initial state and exact goal | Source validation and unchanged obligation |
-| 0:20–0:50 | Start the ElevenLabs voice flow and invite a judge to cut in | Real barge-in, finalized transcript, playback boundary |
-| 0:50–1:30 | Move the correction across Commit and replay two fresh continuations | Separate namespace, permission, previous write, compensation and actual final state |
-| 1:30–2:15 | Open the first failed assertion and compare cheap vs premium on the measured batch | Actual priced traces, denominators and exclusions |
-| 2:15–2:50 | Try promoting the evaluated candidate | Real blocked/qualified/insufficient verdict and staging pointer |
-| 2:50–3:00 | State one result and one unresolved limitation | Clear fit to official evaluation brief |
+**2:50–3:00.** State one conclusion supported by the measured run. Point to the one-pager and the reproduction commands. If no real case produces an actionable subset, use the qualified paired replay report and show the real reason the handoff was inapplicable.
 
-If both models pass, show the measured result and a clearly labeled negative-control regression blocking a deliberately bad sandbox candidate. Do not claim the negative control was the actual cheaper-model outcome.
-
-## AgntID storyboard, under 3 minutes
-
-Start with the same workflow and typed tool. Show the authorized current scope and a declared negative test for a superseded or out-of-scope proposal in the sandbox. Open the actual policy decision, output and database record for both. Explain that an attempted, denied, committed and compensated action have different implications. If the agent recovers after denial, show its final outcome as well. Use intent-driven aspects only when the configured runtime proves them.
-
-## Backup screenshots and artifacts
-
-- One paired report with real cost and quality numbers
-- One trace and redacted authorization evidence
-- One visible before/after mutation log and release verdict
-- A recorded end-to-end clip exported under organizer media rules
-- Readable limitations and real-vs-derived dataset counts
-
-[Submission](SUBMISSION.md) · [Protocol](EXPERIMENT_PROTOCOL.md)
+[Patch handoff design](PATCH_HANDOFF.md) · [Acceptance protocol](EXPERIMENT_PROTOCOL.md) · [Submission checklist](SUBMISSION.md)

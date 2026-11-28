@@ -1,36 +1,24 @@
-# Submission and review checklist
+# Talk-N-Ops submission
 
-The baseline is the organizer-provided Talk-N-Ops problem statement titled *Is a Cheaper Model Good Enough for Your Work?* We used the local official document to scope the project. The private distribution copy remains outside git.
+Use the supplied problem statement as the event's authority. The submission extends Nasiko to Python and pytest and evaluates whether a stronger model benefits from a tested subset of weaker work.
 
-## Talk-N-Ops
+## Deliverables
 
-- [ ] Repository or upstream PR that runs against Nasiko. A useful native PR is preferred when ready.
-- [ ] Actual eval report showing source-session counts, accepted tasks, resolved rate and actual router cost per task for each model, plus a one-line evidence-based conclusion.
-- [ ] Demo video of 3 minutes or less showing input through report.
-- [ ] One page explaining chosen directions, implementation, grading trustworthiness, and remaining failures.
-- [ ] Reviewer evidence for model switching being blocked if claiming the bonus.
-- [ ] Keep all evaluated model calls on the Nasiko LLM Router. Confirm treatment of speech, hosted grading and optional intent classifiers before counting them.
-- [ ] All submission code written during the event, with existing libraries and Nasiko allowed by the brief. No API keys, hidden assertions or private raw sessions in published material.
-- [ ] Report reach 25%, trustworthy results 25%, real numbers 20%, engineering 20%, demo/clarity 10% as rubric, with eligible extension units backed by actual runs. Teams are 1–4 per the official document.
+- **Repository or PR.** Prefer a focused Nasiko contribution for reusable pytest or batch-input changes. A fork or standalone repo that runs against Nasiko is valid. Pin the server, runner, images and exact companion commit. Include reproducible commands.
+- **Measured report.** Show input type and count, source funnel, qualified cases, valid drafts, eligible triples, actual hidden results and settled prices. Report model baseline and conditional handoff evidence distinctly. Include a one-line conclusion that follows from the covered cohort.
+- **Demo.** Keep it under or at three minutes. Show a real source, a saved cheap patch, one change toggle and the three successor outcomes with posted charges if qualified. Show the real limitation if no subset qualifies. Label controls.
+- **One page.** State the choice, what was built, how visible selection and hidden grading are separated, exactly what was measured, what still fails, coverage and a reproduction link.
 
-[Event listing](https://luma.com/nasiko-kn7b) · [Nasiko eval docs](https://github.com/Nasiko-Labs/nasiko/blob/main/docs/EVALS.md)
+| Criterion | Weight | Evidence |
+| --- | --- | --- |
+| Reach | 25% | Verified Python layout and real pytest qualification. Optional improvements need their own data. |
+| Trustworthy results | 25% | No-leak isolation, stabilized tests, matched successor, controlled charges and honest intervals. |
+| Real numbers | 20% | Authentic completion history, paid model baselines, priced premium continuations and explicit unknowns. |
+| Engineering quality | 20% | Readable code, tests, reproducible README, scoped upstream checks and deployment steps. |
+| Demo and clarity | 10% | Patch toggle, matched result reveal, clear price basis and recorded staging decision. |
 
-## AgntID
+Bonus proof can show a blocked handoff policy or a measured result where retaining or discarding changes surprises the team. Include actual report and grade evidence. Reviewer and rewrite model calls also go through the Router. Declare existing libraries and code dates. Review the rights to publish traces, patches and source metadata. Upstream Nasiko contributions use Apache-2.0.
 
-- [ ] Individual work and verified AgntID usage. Show one meaningful authorized operation and one rejected operation.
-- [ ] Target Best Real-World Agent Security Use Case. Include intent examples only for features exercised under the configured runtime.
-- [ ] Submit an accessible recording no longer than 3 minutes and the required project details. The official guide listed 3 p.m. IST on 2026-11-28 for this event.
-- [ ] Confirm cross-submission eligibility with organizers before using the same work in both. The public rules do not resolve it.
+[Demo](DEMO.md) · [Experiment protocol](EXPERIMENT_PROTOCOL.md) · [Handoff research and design](PATCH_HANDOFF.md)
 
-[AgntID organizer guide](https://agntid-ai.github.io/agntid-hackathon/nov-28/) · [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScKFrIeHf56iyybDLAzGpvITOEdV0piJar22AAPlxUlrf0PDg/viewform)
-
-## One-page evidence outline
-
-1. Problem and exact directions.
-2. Source cases, consent, admission, matching, and pricing.
-3. Validation including hidden rules, fresh fixture state and outcome checks.
-4. Results with denominators and trace references.
-5. Staging model-switch verdict and remaining scope.
-6. Reproduction commands and links to the hardest failures.
-
-[Full plan](../PLAN.md) · [Demo](DEMO.md) · [Report algebra](EVAL_MATH.md)
+The [AgntID Agent Security Challenge](AGNTID_TRACK.md) has a separate individual entry and evidence package. Keep the organizer requirements, authorship and measured claims distinct.

@@ -2,4 +2,4 @@
 
 @AGENTS.md
 
-Use the verified AI-DLC v2 setup in [docs/AIDLC.md](docs/AIDLC.md). Run the harness from this repository root. After picking an eligible issue, use `/aidlc` with the issue's stable Unit ID, the GitHub issue number, the requirement IDs, and its verification boundary. Keep the native workflow's review and stage gates. Open a scoped draft PR with the issue linkage after implementation evidence is available.
+Use the pinned [AI-DLC v2 workflow](docs/AIDLC.md). Start `/aidlc` at the repository root with the eligible Unit, GitHub issue, requirements and verification scope. Follow the [handoff specification](docs/PATCH_HANDOFF.md) for subset selection, identical successor controls and hidden isolation. Record the exact verified cost and grade trail, then follow the [GitHub workflow](docs/GITHUB_WORKFLOW.md) for a draft PR. Use [Azure CLI](docs/AZURE_DEPLOYMENT.md) for authorized container deployments.

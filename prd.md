@@ -1,80 +1,43 @@
 # Cut In product requirements
 
-Status: inception baseline for review. Implementation and measured outcomes are tracked independently.
+Cut In tests which parts of a cheap coding model's patch are worth keeping. A maintainer can compare the same stronger model finishing a real Python repair from the full cheap draft, a tested subset and clean code. It uses the Nasiko runtime, independent hidden grading and actual Router charges to evaluate whether that handoff is worth deploying.
 
-## Product decision
+## User and job
 
-Teams need to know whether a cheaper model can act reliably on their own work and where a policy or code change can make a cheaper configuration viable. Cut In turns completed work into reproducible replays and ties each release verdict to actual costs and concrete failures.
+A Python team has completed fixes, a pytest repository and an existing coding-agent budget. Its maintainer wants to save on premium inference while retaining reliable output. Cut In answers two questions. How often does a cheap draft contain changes that improve visible behavior safely? Does a stronger model finish more reliably or at lower spend from those changes under the same remaining budget?
 
-The primary product is a browser replay bench for deployed voice agents. The secondary product is a coding replay adapter for the software that handles their actions. Both feed one evidence report and release gate. A conversation and commit share provenance when a source independently links them.
+Accept genuine public history and consented, linked sessions with separately reported denominators. Headline results must be based on actual completed work. Private materials remain private. Synthetic inputs are useful for control checks and development.
 
-## Users
+## Product flow
 
-| User | Job | Proof |
-| --- | --- | --- |
-| Agent engineer | Debug a correction that arrived during a write | Pin the first observed violation to a tool event, playback cue, or state diff |
-| Platform owner | Evaluate a cheaper model or an agent version | Matched attempts, priced traces, resolution rates and a machine-readable decision |
-| Security operator | Verify an action stayed in authorized scope | Attempted parameters, actual policy decision, and resulting fixture rows |
-| Maintainer | Verify that an implementation fix addresses a real regression | A pinned base commit, hidden regression, independent grade and evidence links |
+1. **Admit real work.** Record scope, exact base and fix, rights and reasons that scanned inputs did not qualify. Preserve linker or selection provenance.
+2. **Prepare independent measurements.** Extend Nasiko's repeat qualification to pytest. Freeze visible reproduction and preservation probes, plus a private hidden suite with distinct tests or variants. The candidate never receives the reference fix or hidden expectations.
+3. **Capture one cheap draft.** Run bounded OpenCode through Nasiko Router and record a normalizable patch with start state, model and price lineage.
+4. **Test change groups.** Try up to eight variants from at most three groups. Inspect the frozen visible tests that pass or fail. Select a nonempty useful tested subset under the published deterministic rule or display an explicit inapplicable state.
+5. **Replay three premium starts.** Run full draft, selected subset and clean base with the same observed premium model, prompt and remaining limits. Compare independent hidden outcomes and settled charges. Present the effect scope and unavailable results.
+6. **Decide.** Evaluate the measured policy and fallback against continuous premium with a wider cohort and frozen rules. A staging proposal shows why the active pointer stayed or changed.
 
-## Core journey
+## Judge-facing feature
 
-1. Import an authorized record of actual work. Preserve provenance, historical constraints, visible history and a reconstructable tool state. Reject ambiguous, incomplete or sensitive cases that cannot be safely replayed.
-2. Play the live voice agent. The user interrupts during speech with a scoped correction. ElevenLabs stops the in-progress reply and produces the finalized correction. The application records these as separate events.
-3. Place that correction before or after the commit checkpoint. Fork the historical prefix and execute fresh actions against independent fixture namespaces.
-4. Compare event order, inputs, state changes, delivered speech evidence, resolution and cost. A correct terminal state can still contain an invalid intermediate write or an early confirmation.
-5. Open a specific failed assertion from the report. If evidence connects to an implementation defect, extract a regression and verify it against real base/fixed commits.
-6. Request promotion against exact immutable version, model, policy and dataset identifiers. The release gate can retain the current configuration and return the failed assertion with its evidence.
+The judge toggles a change group to inspect the observed probe outcome for that exact variant. The browser traces the resulting workspace into a successor and pairs its hidden grade with the Router bill. Show a measured win, loss or inconclusive result. If no eligible real draft yields a proper subset, show the funnel reason alongside the actual paired Python baseline. A controlled rejection can demonstrate the safety gate with a clear label. [Demo](docs/DEMO.md) · [Design](docs/PATCH_HANDOFF.md)
 
-The hero demo uses an illustrative workshop booking and a still-valid notification requirement. Actual benchmark cases come from genuine work. The supplied stage correction becomes a derived stress case.
+## Brief alignment
 
-## Milestones and scope
-
-| Milestone | Outcome |
+| Organizer direction | Scope |
 | --- | --- |
-| M1 Foundation | Reproducible bootstrap, sandboxed tool fixtures, event order, honest dataset admission |
-| M2 Voice replay | ElevenLabs live interruption, deterministic before/after anchors, fresh Nasiko A2A replays with two priced pinned models |
-| M3 Policy and release | Parameter-bound AgntID decisions, approval and compensation, report, functional release gate and staging demonstration |
-| M4 Coding expansion | Python/pytest tasks derived from real commits, Codex import, audited link yield, second coding harness |
-| M5 Research extensions | Repeat reliability, controlled audio comparisons, selective escalation and robust release operations |
+| More languages | Required Python and pytest support with repeatable gated source. One JS/TS layout after the core if qualified. |
+| Better reports | Core matched replay, exact subset evidence, honest costs and promotion results. |
+| More session sources | Optional consented Codex input with verified exact linkage. |
+| More replay agents | Optional Aider comparison with the same observed model, inputs and hidden grade. |
+| More usable tasks | Optional measured improvements to linkage or review yield without reducing trust. |
+| Deployed agents | Optional text-only A2A replay using Nasiko, independently reported. |
 
-The complete scope is M1–M5. The event vertical slice is M1–M3 with as many measured coding extensions as are ready. Itemized roadmap status lives in [PLAN.md](PLAN.md).
+## Launch evidence
 
-## Coverage of the organizer brief
+- Reproducible paired baseline on real Python work and actual model costs.
+- One reproducible cheap-draft matrix and three matched premium results on an eligible real case to claim demonstration of handoff.
+- Source funnel, qualified/eligible/complete counts, exact prices and scoped conclusions. Any release recommendation requires a held-out policy and controls.
+- Reviewable repository, real report, one-pager and three-minute-or-shorter video.
+- Azure CLI build and deployment documentation and approved cloud smoke when runtime implementation reaches that milestone.
 
-| Direction | Cut In deliverable | Evidence required |
-| --- | --- | --- |
-| More languages | Python/pytest environment, test patch separation, stable test IDs | At least one real commit passes base/fixed qualification and runs end to end |
-| More session sources | Codex events and authorized ElevenLabs records | A provenance-linked case from each claimed source |
-| More replay agents | Aider adapter beside OpenCode | Matched same-model runs on the same real tasks, pinned harness versions |
-| More usable tasks | Admission review and evidence-based link recovery | Before/after eligibility counts, audited newly accepted matches, exclusions |
-| Evals for deployed agents | Historical A2A replays and phase-specific interruption cases | Priced runs, hidden state and event assertions, trace mapping |
-| Better reports | Data quality, paired results, cost, repeat reliability, failure evidence and release verdict | Export linked to real attempts, with uncertainty and blocked promotion evidence |
-
-The rubric weights reach 25%, trustworthy results 25%, real numbers 20%, engineering quality 20%, and clarity 10%. A report includes sources, accepted cases, resolved rate, cost per task and a conclusion supported by the sample. The brief allows a standalone repo that runs against Nasiko. The upstream PR is a preferred outcome for useful isolated extensions.
-
-## Acceptance
-
-- A user can reproduce one allowed local sandbox run from the docs.
-- A real user interruption produces a committed utterance reference and two replayable forks.
-- Cheap and premium candidates run the same authenticated input through Nasiko with observed model identity and priced usage.
-- Hidden grading detects a forbidden intermediate write even if final state is repaired.
-- The policy boundary records an authorized current action and a rejected candidate outside the active scope. App state remains protected independently.
-- Reports include rejected inputs, unpriced attempts, scope, outcomes, and evidence URLs.
-- A failing or insufficient-evidence release leaves the active staging configuration unchanged.
-- Every additional direction is credited only after its acceptance evidence has landed.
-
-## Constraints and decision ownership
-
-- Browser-only experience and local or staged replay environment. The terminal is for developers.
-- All evaluated LLM calls, including rewrites, reviewers and any semantic grader, go through the Nasiko LLM Router.
-- Confirm the organizer's treatment of speech processing and optional hosted model-backed evaluators before including them in the official run.
-- Source provenance, privacy and grading scope are reviewer decisions. A spoken request may supply a proposal. Authentication, written policy and transaction preconditions determine authority.
-- Do not publish private traces, recordings or exact hidden test contents. Keep personal sample data out of repositories and issue comments.
-- The Nasiko brief says submission code is written during the event. AgntID participation is individual. Shared submission eligibility remains an organizer decision.
-
-## Success signals
-
-Minimum evidence is a priced paired run on authentic work and one reproducible blocked release. Broader success is the measured set of new teams, repositories, workflows and harnesses reached, plus a useful per-class recommendation with honest uncertainty. The benchmark reports outcomes after running. It has no target savings claim before measurement.
-
-See [requirements](REQUIREMENTS.md), [architecture](architecture.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [submission checklist](docs/SUBMISSION.md).
+Follow the supplied Talk-N-Ops problem statement. Write submission code during the event and disclose dependencies and dates. All model calls use Nasiko Router. [Requirements](REQUIREMENTS.md) · [Milestones](PLAN.md)
