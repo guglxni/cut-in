@@ -1,0 +1,40 @@
+{
+  "unit": "CI-05",
+  "kind": "public_history",
+  "repository": "pallets/itsdangerous",
+  "scanned_at_revision": "672971d66a2ef9f85151e53283113f33d642dabd",
+  "license": "BSD-3-Clause (LICENSE.txt at that revision)",
+  "command": "python3 -m services.control.admission <clone> --revision 672971d66a2ef9f85151e53283113f33d642dabd --limit 300",
+  "scan": {
+    "scanned_mainline_commits": 300,
+    "screened_in": 9,
+    "duplicate_patches": 0,
+    "rejected_reason_counts_one_commit_may_have_several": {
+      "harness_change": 50,
+      "no_python_code_change": 200,
+      "no_test_change": 278,
+      "unsupported_layout": 66
+    }
+  },
+  "proposed_case": {
+    "status": "pending_human_review",
+    "base": "1a9b8d1f9968eb248bda69f39d373a6330b692ba",
+    "fix": "542fad1e9627a402620453610b3e6923f879fd84",
+    "fingerprint": "02c6c44774dcda368adee45dfb7cdb14d3c71530",
+    "issue": "https://github.com/pallets/itsdangerous/issues/126",
+    "prompt": "TimedSerializer and TimestampSigner accept signatures whose timestamp is in the future. When max_age is given, a signature with a negative age should be rejected as expired.",
+    "probes": [
+      {"kind": "reproduction", "source": "issue", "description": "A value signed at a later time than verification, checked with max_age, raises SignatureExpired"},
+      {"kind": "preservation", "source": "preexisting_test", "description": "Timed signing and serializing tests that exist at the base keep passing"}
+    ]
+  },
+  "screen_notes": [
+    {"commit": "2f69e841d2a979c616a55b226e444694f5d9c962", "recommendation": "reject", "reason": "The test change depends on a private name introduced by the fix, so another correct fix would fail it"}
+  ],
+  "not_established": [
+    "No tests were executed, so native and pytest qualification are not run",
+    "No human rights or admission ruling has been recorded",
+    "The other 7 screened candidates have not been reviewed",
+    "Public history may be familiar to the evaluated models"
+  ]
+}
