@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,7 +22,8 @@ FIXTURE_POLICY = {**POLICY, "target": FIXTURE_TARGET}
 def gate_decision(verdict="pass"):
     """What `nasiko eval gate --json` prints, for one run and candidate."""
     return {"run_id": "run-1", "candidate": "small", "policy_digest": digest(FIXTURE_POLICY),
-            "decision": {"verdict": verdict, "reasons": [], "paired": 12}}
+            "decision": {"interval_method": "paired_chernoff_bonferroni_v1",
+                         "verdict": verdict, "reasons": [], "paired": 100}}
 
 
 def service(case, switch=None):
@@ -149,6 +151,26 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(target.switch_pointer()["candidate"], "small")
         foreign = service(self, {**gate_decision(), "policy_digest": "other"})
         self.assertEqual(foreign.propose_model_switch("run-1", "small", 0)["status"], "refused")
+
+    def test_legacy_gate_cannot_be_ingested_or_promoted_from_storage(self):
+        target = service(self)
+        envelope = gate_decision()
+        del envelope["decision"]["interval_method"]
+        with self.assertRaisesRegex(Refused, "recompute_gate_decision"):
+            target.staging.freeze_switch(envelope)
+
+        # A pending pre-upgrade action remains in SQLite when the server restarts.
+        decision_id = digest(envelope)
+        target.staging.db.execute("INSERT INTO switch_decision VALUES (?, ?)",
+                                  (decision_id, json.dumps(envelope)))
+        with self.assertRaisesRegex(Refused, "recompute_gate_decision"):
+            target.staging.switch(decision_id, envelope["policy_digest"], envelope["run_id"],
+                                  envelope["candidate"], target.actor, 0)
+        self.assertEqual(target.switch_pointer()["revision"], 0)
+
+        envelope["decision"]["interval_method"] = "unknown"
+        with self.assertRaisesRegex(Refused, "recompute_gate_decision"):
+            target.staging.freeze_switch(envelope)
 
     def test_static_authorization_is_not_reported_as_intent_enforcement(self):
         target, _, result, rows = self.run_with(mode="static")
