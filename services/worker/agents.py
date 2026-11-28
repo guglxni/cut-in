@@ -83,13 +83,13 @@ def docker_command(image, network, tree, io, name):
             image, "bash", "/eval/in/agent.sh"]
 
 
-def run_agent(runner, repo, envelope, network, initial_patch="", launch=subprocess.run):
+def run_agent(runner, repo, envelope, network, initial_patch="", launch=subprocess.run, layout=PYTEST):
     """`envelope` = {base, prompt, image, model_config, wall_seconds, max_steps}."""
     if initial_patch:
         # the inherited patch obeys the same policy as any candidate, before an agent sees it
         with tempfile.TemporaryDirectory() as check:
             checkout(repo, envelope["base"], check)
-            if apply_candidate(check, initial_patch, PYTEST):
+            if apply_candidate(check, initial_patch, layout):
                 raise InvalidPatch("initial_patch_edits_tests")
     with tempfile.TemporaryDirectory() as scratch:
         tree, io = Path(scratch) / "tree", Path(scratch) / "io"

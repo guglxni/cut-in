@@ -75,7 +75,8 @@ class PairTest(unittest.TestCase):
             run_pair(CASE, [ARMS[0], {"name": "b"}], self.dir, self.provision, self.agent)
         row = {"id": "a", "usd": "0.1", "status": "settled"}
         self.assertEqual(price([row, {**row, "id": "b", "usd": "0.2"}]), "0.3")
-        for ledger in ([], [row, row], [{**row, "status": "pending"}]):
+        for ledger in ([], [row, row], [{**row, "status": "pending"}],
+                       [{**row, "usd": "abc"}], [{**row, "usd": "-1"}], [{**row, "usd": "NaN"}]):
             self.assertIsNone(price(ledger))
 
     def test_wire_format_against_a_local_stub(self):

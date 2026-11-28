@@ -35,7 +35,8 @@ jobs:
       - run: npm run contracts:check --workspace @cut-in/web
       - run: npm run contracts:test --workspace @cut-in/web
       - run: services/control/.venv/bin/python -m pytest -c services/control/pyproject.toml
-      - run: bash -n scripts/deploy_azure.sh
+      - run: services/control/.venv/bin/python -m unittest discover -s services -t .
+      - run: bash -n scripts/deploy_azure.sh scripts/rollback_image.sh
 
   deploy-staging:
     name: Build in ACR and deploy to Azure staging

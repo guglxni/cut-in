@@ -6,19 +6,15 @@ revision's tool server at this arm's fixture and returns its A2A URL. This repor
 it is never mixed with coding results.
 """
 
-import hashlib
 import json
 import uuid
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+from services.common import digest
 from services.tools.fixture import Fixture
 from services.tools.grader import grade
-
-
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
 def send_message(url, text, token=None, timeout=120):
@@ -44,7 +40,13 @@ def price(ledger):
             or any(row.get("status") != "settled" or not isinstance(row.get("usd"), str)
                    for row in ledger)):
         return None
-    return str(sum(Decimal(row["usd"]) for row in ledger))
+    try:
+        amounts = [Decimal(row["usd"]) for row in ledger]
+    except InvalidOperation:
+        return None
+    if any(not amount.is_finite() or amount < 0 for amount in amounts):
+        return None
+    return str(sum(amounts))
 
 
 def run_arm(arm, case, directory, provision, send=send_message):
