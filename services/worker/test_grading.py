@@ -132,6 +132,9 @@ class BoundaryTest(Fixture):
         passing = Run("ok", dict.fromkeys(IDS, "passed"))
         self.assertEqual(self.fake(Run("timeout"))["reason"], "timeout")
         self.assertEqual(self.fake(Run("infrastructure"))["verdict"], "unavailable")
+        unknown = self.fake(Run("unexpected", passing.results))
+        self.assertEqual((unknown["verdict"], unknown["reason"]), ("unavailable", "unknown_runner_status"))
+        self.assertNotIn("internal", public_receipt({**unknown, "internal": {"fixture": "private"}}))
         flaky = Run("ok", {**passing.results, IDS[0]: "failed"})
         self.assertEqual(self.fake(passing, flaky)["reason"], "unstable")
 

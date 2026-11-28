@@ -16,10 +16,12 @@ CI-03 owns lineage persistence; the small pointer store here should be folded in
 """
 
 import json
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, localcontext
+from fractions import Fraction
 
 from services.common import digest
 
@@ -39,30 +41,50 @@ def corpus_digest(case_ids):
     return digest(sorted(case_ids))
 
 
+def names(value):
+    return (isinstance(value, list) and bool(value)
+            and all(isinstance(item, str) and item.strip() for item in value)
+            and len(set(value)) == len(value))
+
+
 def validate_policy(policy):
+    if not isinstance(policy, dict):
+        return ["malformed_policy"]
     problems = [f"missing_{key}" for key in POLICY_KEYS if key not in policy]
     if problems:
         return problems
-    if policy["corpus_digest"] != corpus_digest(policy["case_ids"]):
-        problems.append("corpus_digest_mismatch")
-    if not policy["case_ids"] or len(set(policy["case_ids"])) != len(policy["case_ids"]):
+    if not names(policy["case_ids"]):
         problems.append("invalid_case_ids")
+    elif policy["corpus_digest"] != corpus_digest(policy["case_ids"]):
+        problems.append("corpus_digest_mismatch")
+    for key in ("candidate_models", "reference_models"):
+        if not names(policy[key]):
+            problems.append(f"invalid_{key}")
+    for key in ("target", "selector", "applicability", "fallback", "reference"):
+        if not isinstance(policy[key], str) or not policy[key].strip():
+            problems.append(f"invalid_{key}")
+    if not isinstance(policy["budget"], dict) or not policy["budget"]:
+        problems.append("invalid_budget")
+    if policy["currency"] != "USD":
+        problems.append("unsupported_currency")
     for key in ("min_valid_coverage", "max_quality_loss", "min_savings"):
         value = policy[key]
         if isinstance(value, bool) or not isinstance(value, (float, int)) or not 0 <= value <= 1:
             problems.append(f"invalid_{key}")
-    if policy["min_clusters"] < 2:
+    if type(policy["min_clusters"]) is not int:
+        problems.append("invalid_min_clusters")
+    elif policy["min_clusters"] < 2:
         problems.append("single_case_policy")  # one case can demonstrate a hold, never a rollout
     return problems
 
 
 def arm_cost(entries, policy_models, seen, currency):
     """Exact total of one arm's ledger, or a typed reason."""
-    if not entries:
+    if not isinstance(entries, list) or not entries:
         return None, "missing_price"
     total = Decimal(0)
     for entry in entries:
-        if not entry.get("id"):
+        if not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or not entry["id"].strip():
             return None, "missing_ledger_id"
         if entry["id"] in seen:
             return None, "duplicate_cost_row"
@@ -73,24 +95,31 @@ def arm_cost(entries, policy_models, seen, currency):
             return None, "currency_mismatch"
         if entry.get("model") not in policy_models:
             return None, "wrong_model"
-        try:
-            amount = Decimal(entry["usd"])
-        except InvalidOperation:
+        value = entry["usd"]
+        if len(value) > 80 or not re.fullmatch(r"(0|[1-9][0-9]*)(\.[0-9]+)?", value):
             return None, "unreadable_price"
-        if not amount.is_finite() or amount < 0:
-            return None, "unreadable_price"
-        total += amount
+        total += Decimal(value)
     return total, None
 
 
 def judge(policy, report):
     """Return {decision: pass|block|insufficient_evidence, reasons, measures}."""
+    with localcontext() as context:
+        # Ledger rows have at most 80 digits. Additions, ratios and threshold products
+        # also need room for mixed scales and the number of rows in memory.
+        context.prec = 220
+        return _judge(policy, report)
+
+
+def _judge(policy, report):
     def out(decision, reasons, **measures):
         return {"decision": decision, "reasons": sorted(set(reasons)), "measures": measures}
 
     mismatched = validate_policy(policy)
     if mismatched:
         return out("insufficient_evidence", mismatched)
+    if not isinstance(report, dict):
+        return out("insufficient_evidence", ["malformed_report"])
     if report.get("policy_digest") != digest(policy):
         mismatched.append("stale_or_foreign_policy")
     if report.get("corpus_digest") != policy["corpus_digest"]:
@@ -103,10 +132,17 @@ def judge(policy, report):
     if mismatched:
         return out("insufficient_evidence", mismatched)
 
-    cases = report.get("cases") or []
-    if any(not isinstance(case, dict) or not {"case_id", "cluster_id"} <= case.keys()
-           or not all(isinstance(case.get(arm), dict) for arm in ("candidate", "reference"))
-           for case in cases):
+    cases = report.get("cases")
+    if not isinstance(cases, list) or any(
+        not isinstance(case, dict)
+        or any(not isinstance(case.get(key), str) or not case[key].strip()
+               for key in ("cluster_id", "case_id"))
+        or type(case.get("applicable")) is not bool
+        or any(not isinstance(case.get(arm), dict) or type(case[arm].get("critical")) is not bool
+               or case[arm].get("grade") not in ("resolved", "unresolved", "invalid", "unavailable")
+               for arm in ("candidate", "reference"))
+        for case in cases
+    ):
         return out("insufficient_evidence", ["malformed_report"])
     # A verified critical failure blocks even if the rest of the evidence is incomplete.
     if any(case["candidate"].get("critical") for case in cases):
@@ -140,8 +176,8 @@ def judge(policy, report):
     clusters = {}
     for cluster, candidate, reference in pairs:
         clusters.setdefault(cluster, []).append(candidate - reference)
-    coverage = len(pairs) / len(policy["case_ids"])
-    if coverage < policy["min_valid_coverage"]:
+    coverage = Fraction(len(pairs), len(policy["case_ids"]))
+    if coverage < Fraction(str(policy["min_valid_coverage"])):
         reasons.append("insufficient_valid_coverage")
     if len(clusters) < policy["min_clusters"]:
         reasons.append("insufficient_clusters")
@@ -161,13 +197,13 @@ def judge(policy, report):
         return out("insufficient_evidence", ["zero_reference_cost"], **measures)
 
     # each source cluster counts once, however many near-duplicates or repeats it holds
-    difference = sum(sum(v) / len(v) for v in clusters.values()) / len(clusters)
+    difference = sum(Fraction(sum(v), len(v)) for v in clusters.values()) / len(clusters)
     savings = 1 - totals["candidate"] / totals["reference"]
-    measures.update(paired_difference=difference, savings=str(savings.quantize(Decimal("0.0001"))),
+    measures.update(paired_difference=float(difference), savings=str(savings.quantize(Decimal("0.0001"))),
                     candidate_usd=str(totals["candidate"]), reference_usd=str(totals["reference"]))
-    if -difference > policy["max_quality_loss"]:
+    if -difference > Fraction(str(policy["max_quality_loss"])):
         reasons.append("quality_loss")
-    if savings < Decimal(str(policy["min_savings"])):
+    if totals["candidate"] > totals["reference"] * (1 - Decimal(str(policy["min_savings"]))):
         reasons.append("savings_below_minimum")
     return out("block" if reasons else "pass", reasons, **measures)
 

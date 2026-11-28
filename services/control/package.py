@@ -11,7 +11,10 @@ Nothing is published or uploaded.
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
+from contextlib import ExitStack
 import shutil
 from pathlib import Path
 
@@ -20,11 +23,32 @@ from services.control.codex import SECRETS
 PINS = ("cut_in_commit", "nasiko_commit", "corpus_digest")
 COHORTS = ("coding", "handoff", "text_a2a", "tooling")
 PRIVATE = re.compile(
-    r"(^|/)(private|grader|hidden|sessions?)(/|$)|\.(db|sqlite3?|jsonl|pem|key|env)$|(^|/)\.env")
+    r"(^|/)(private|grader|hidden|hidden-grading|sessions?|\.git)(/|$)|"
+    r"\.(db|sqlite3?)(-(wal|shm|journal))?$|\.(jsonl|pem|key|env)$|(^|/)\.env", re.I)
 
 
-def problems(spec, root):
-    root, found = Path(root).resolve(), []
+def read_regular(root, name):
+    """Open each path component beneath the approved directory without following links."""
+    with ExitStack() as stack:
+        directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        parent = os.open(root, directory_flags)
+        stack.callback(os.close, parent)
+        parts = Path(name).parts
+        for part in parts[:-1]:
+            parent = os.open(part, directory_flags, dir_fd=parent)
+            stack.callback(os.close, parent)
+        fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ValueError("not_a_regular_file")
+            return stream.read()
+
+
+def inspect_package(spec, root):
+    root, found, contents = Path(root).resolve(), [], {}
+    if SECRETS.search(json.dumps(spec, ensure_ascii=False)):
+        return ["possible_secret:package_metadata"], {}
     approval = spec.get("approval") or {}
     if not (approval.get("by") and approval.get("scope")):
         found.append("not_approved")
@@ -35,18 +59,24 @@ def problems(spec, root):
             found.append(f"missing_{key}")
     files = spec.get("files") or []
     for name in files:
-        path = (root / name).resolve()
-        if (Path(name).is_absolute() or ".." in Path(name).parts or name != Path(name).as_posix()
-                or path != root / name or name in ("MANIFEST.json", "README.md")):
+        if (not isinstance(name, str) or not Path(name).parts or Path(name).is_absolute()
+                or ".." in Path(name).parts or name != Path(name).as_posix()
+                or Path(name).parts[0].lower() in ("manifest.json", "readme.md")):
             found.append(f"outside_repository:{name}")
         elif PRIVATE.search(name):
             found.append(f"private_path:{name}")
-        elif not path.is_file():
-            found.append(f"missing_file:{name}")
+        elif name in contents:
+            found.append(f"duplicate_path:{name}")
         else:
-            # report the file only; echoing the match would leak it again
-            if SECRETS.search(path.read_text(errors="replace")):
+            try:
+                data = read_regular(root, name)
+            except (OSError, ValueError):
+                found.append(f"missing_file:{name}")
+                continue
+            if SECRETS.search(data.decode("utf-8", errors="replace")):
                 found.append(f"possible_secret:{name}")
+            else:
+                contents[name] = data
     for claim in spec.get("claims") or []:
         label = claim.get("id", "?")
         if claim.get("cohort") not in COHORTS:
@@ -58,21 +88,33 @@ def problems(spec, root):
             found.append(f"verified_without_packaged_evidence:{label}")
         if claim.get("status") == "unverified" and not claim.get("note"):
             found.append(f"unverified_without_reason:{label}")
-    return found
+    return found, contents
+
+
+def problems(spec, root):
+    return inspect_package(spec, root)[0]
 
 
 def build(spec, root, destination):
-    found = problems(spec, root)
+    found, contents = inspect_package(spec, root)
     if found:
         raise ValueError(", ".join(found))
     destination = Path(destination)
-    destination.mkdir(parents=True)
+    destination.mkdir(parents=True, mode=0o700)
+    try:
+        return write_package(spec, contents, destination)
+    except BaseException:
+        shutil.rmtree(destination)
+        raise
+
+
+def write_package(spec, contents, destination):
     hashes = {}
-    for name in spec["files"]:
+    for name, data in contents.items():
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(Path(root) / name, target)
-        hashes[name] = hashlib.sha256(target.read_bytes()).hexdigest()
+        target.write_bytes(data)
+        hashes[name] = hashlib.sha256(data).hexdigest()
     manifest = {**spec, "files": hashes}
     (destination / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True))
     lines = ["# Evidence package", "", f"Approved by {spec['approval']['by']}: {spec['approval']['scope']}",

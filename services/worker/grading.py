@@ -39,6 +39,8 @@ def grade(repo, manifest, patch, runner):
         receipt["runs"] += 1
         if run.status in ("timeout", "resource", "infrastructure"):
             return done("unavailable", run.status)
+        if run.status not in ("ok", "collection_error"):
+            return done("unavailable", "unknown_runner_status")
         observed.append((run.status, {name: run.results.get(name) for name in manifest["mandatory"]}))
 
     if any(item != observed[0] for item in observed):
@@ -57,4 +59,6 @@ def grade(repo, manifest, patch, runner):
 
 def public_receipt(receipt):
     """Safe to show a candidate or put in a report: no test ids, no overlay."""
-    return {key: value for key, value in receipt.items() if key != "private"}
+    fields = ("base", "manifest_digest", "patch_digest", "isolation", "runs",
+              "stripped_test_edits", "verdict", "reason")
+    return {key: receipt[key] for key in fields if key in receipt}

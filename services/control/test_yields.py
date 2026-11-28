@@ -29,6 +29,18 @@ class YieldTest(unittest.TestCase):
         bad = self.stage(audit("b", "false_positive"))
         self.assertEqual((bad["false_positives"], bad["precision_of_gains"]), (1, 0.0))
 
+    def test_conflicting_audits_and_absent_authorship_cannot_establish_a_gain(self):
+        for audits in ((audit("b"), audit("b", "false_positive")),
+                      (audit("b", "false_positive"), audit("b"))):
+            self.assertFalse(self.stage(*audits)["improvement_established"])
+            self.assertEqual(self.stage(*audits)["conflicting_audits"], 1)
+        self.assertFalse(compare(self.base, self.new, [audit("b")])["stages"]["screened"]["improvement_established"])
+        with self.assertRaises(Refused):
+            method("duplicate", ["a", "a"], lambda s: {})
+        rows = iter([{}, {"hidden_grade": True}])
+        with self.assertRaises(Refused):
+            method("second_run", ["a"], lambda s: next(rows))
+
     def test_pool_inputs_and_repeatability(self):
         with self.assertRaises(Refused):
             compare(self.base, method("other", ["a"], lambda s: {}))

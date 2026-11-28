@@ -21,11 +21,17 @@ class Refused(Exception):
 
 def method(name, pool, run):
     """`run(source_id)` is called twice per source; disagreement is recorded, not averaged."""
+    pool = tuple(pool)
+    if len(set(pool)) != len(pool):
+        raise Refused("duplicate_pool_source")
     results, unstable = {}, []
     for source in pool:
         first, second = run(source), run(source)
-        if set(first) - ALLOWED:
-            raise Refused(f"unexpected_inputs:{sorted(set(first) - ALLOWED)}")
+        for row in (first, second):
+            if not isinstance(row, dict) or set(row) - ALLOWED:
+                raise Refused("unexpected_inputs")
+            if any(type(row[key]) is not bool for key in row.keys() & (ALLOWED - {"reasons"})):
+                raise Refused("invalid_stage_measurement")
         if first != second:
             unstable.append(source)
             first = {"ambiguous": True, "reasons": ["unstable"]}
@@ -45,18 +51,24 @@ def compare(baseline, adjusted, audits=(), authors=()):
     hidden_overlap_checked}. `authors` made the change and cannot audit it."""
     if baseline["pool_digest"] != adjusted["pool_digest"]:
         raise Refused("different_pools")
-    by_key = {(a["source_id"], a["stage"]): a for a in audits
-              if a.get("auditor") and a["auditor"] not in authors
-              and a.get("rights_checked") is True and a.get("hidden_overlap_checked") is True}
+    by_key = {}
+    for audit in audits:
+        if (not authors or not audit.get("auditor") or audit["auditor"] in authors
+                or audit.get("rights_checked") is not True or audit.get("hidden_overlap_checked") is not True
+                or audit.get("verdict") not in ("valid", "false_positive")):
+            continue
+        by_key.setdefault((audit["source_id"], audit["stage"]), set()).add(audit["verdict"])
     stages = {}
     for stage in STAGES:
         before = {s for s, r in baseline["results"].items() if r.get(stage)}
         after = {s for s, r in adjusted["results"].items() if r.get(stage)}
         gained, lost = sorted(after - before), sorted(before - after)
-        verdicts = [by_key[s, stage]["verdict"] for s in gained if (s, stage) in by_key]
+        reviews = [by_key.get((source, stage), set()) for source in gained]
+        verdicts = [next(iter(review)) for review in reviews if len(review) == 1]
         valid = verdicts.count("valid")
         stages[stage] = {
             "before": len(before), "after": len(after), "gained": gained, "lost": lost,
+            "conflicting_audits": sum(len(review) > 1 for review in reviews),
             "audited": len(verdicts), "audited_valid": valid,
             "false_positives": verdicts.count("false_positive"),
             "precision_of_gains": valid / len(verdicts) if verdicts else None,
