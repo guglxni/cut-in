@@ -23,3 +23,15 @@ and refusals leave the pointer unchanged and are recorded. Money is exact decima
 documented in `gate.py` and must be reconciled with CI-14; pointer persistence with CI-03.
 
 Only synthetic, controlled reports have been judged. No paired uncertainty interval is computed.
+
+## Codex sessions (CI-19)
+
+```bash
+python3 -m services.control.codex <rollout.jsonl> <repo> --consent-by <who> --consent-scope <what>
+```
+
+Dry run. Links only when one commit on the session's branch, after its start commit and within two
+hours, explains the edits; anything partial goes to review. `session_backed` entries are counted
+apart from public history. Visible-probe authoring is a reviewer decision recorded through
+`Corpus.admit`. **No real consented session has been imported**; the format handling is tested only
+on hand-written rows.
