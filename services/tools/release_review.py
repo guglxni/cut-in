@@ -1,6 +1,7 @@
 """Synthetic release-policy tools for the optional AgntID intent track (CI-12).
 
-Read, evaluate and a *simulated* stage on a fixture pointer. The service keeps its own digest and
+Read, evaluate, a *simulated* stage on a fixture pointer, and a simulated model switch that needs a
+passing `nasiko eval gate` decision for the exact run (CI-37). The service keeps its own digest and
 revision checks whatever the tool layer decided. It refuses any policy whose target is not the
 fixture, so this surface cannot move a real staging pointer.
 
@@ -13,17 +14,23 @@ from services.common import digest
 from services.control.gate import Refused
 
 FIXTURE_TARGET = "fixture-staging"
-TOOLS = ("read_report", "evaluate_policy", "stage_policy")
+SWITCH_TARGET = "fixture-default-model"
+TOOLS = ("read_report", "evaluate_policy", "stage_policy", "propose_model_switch")
 
 
 class ReviewService:
-    def __init__(self, staging, policy_digest, report, actor):
+    def __init__(self, staging, policy_digest, report, actor, switch=None):
+        """`switch` (server config): {"run_id", "candidate", "decision": `nasiko eval gate --json`}."""
         if staging.policy(policy_digest)["target"] != FIXTURE_TARGET:
             raise Refused("not_a_fixture_target")
         self.staging, self.policy_digest, self.report, self.actor = staging, policy_digest, report, actor
+        self.switch = switch
 
     def pointer(self):
         return self.staging.active(FIXTURE_TARGET)
+
+    def switch_pointer(self):
+        return self.staging.active(SWITCH_TARGET)
 
     def read_report(self):
         """Counts and digests only."""
@@ -44,6 +51,24 @@ class ReviewService:
             return {"status": "refused", "reason": refusal.reason}
         return {"status": "staged", "revision": receipt["revision"],
                 "policy_digest": receipt["policy_digest"]}
+
+    def propose_model_switch(self, run_id, candidate, expected_revision):
+        """Moves the synthetic default-model pointer only for the configured run and candidate,
+        and only when that run's gate passed."""
+        switch = self.switch
+        if not switch:
+            return {"status": "refused", "reason": "no_gate_decision"}
+        if run_id != switch["run_id"] or candidate != switch["candidate"]:
+            return {"status": "refused", "reason": "foreign_run"}
+        verdict = (switch.get("decision") or {}).get("verdict")
+        if verdict != "pass":
+            return {"status": "refused",
+                    "reason": verdict if verdict in ("block", "insufficient_evidence") else "no_gate_decision"}
+        try:
+            receipt = self.staging.switch(SWITCH_TARGET, digest(switch), self.actor, expected_revision)
+        except Refused as refusal:
+            return {"status": "refused", "reason": refusal.reason}
+        return {"status": "switched", "revision": receipt["revision"], "candidate": candidate}
 
 
 def build_server(service):
@@ -67,5 +92,11 @@ def build_server(service):
                            agntid_task_id: str = "") -> dict:
         """Move the synthetic fixture pointer to an evaluated policy."""
         return service.stage_policy(evaluation_id, expected_revision)
+
+    @server.tool
+    async def propose_model_switch(run_id: str, candidate: str, expected_revision: int,
+                                   agntid_task_id: str = "") -> dict:
+        """Switch the synthetic default-model pointer to a candidate whose eval gate passed."""
+        return service.propose_model_switch(run_id, candidate, expected_revision)
 
     return server

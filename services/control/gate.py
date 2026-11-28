@@ -341,6 +341,15 @@ class Staging:
 
         return self._audited(actor, None, move, request_id, ["rollback", target, to_revision, expected_revision])
 
+    def switch(self, target, decision_digest, actor, expected_revision, *, request_id=None):
+        """Append a revision naming the model-switch decision it applies (CI-37). The caller has
+        checked that decision; this keeps the authorized actor, revision and idempotency checks."""
+        def move():
+            return self._move(target, expected_revision, decision_digest, None, actor, "switch")
+
+        return self._audited(actor, None, move, request_id,
+                             ["switch", target, decision_digest, expected_revision])
+
     def history(self, target):
         return [dict(zip(("revision", "policy_digest", "evaluation_id", "actor", "kind", "at"), row))
                 for row in self.db.execute(

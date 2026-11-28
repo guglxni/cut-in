@@ -7,8 +7,10 @@ Scenario: [docs/AGNTID_TRACK.md](../../docs/AGNTID_TRACK.md). Optional, and sepa
 pip install "git+https://github.com/AGNTID-AI/agntid-python.git@69556717061960ca610051076f341288412ee50d" fastmcp
 ```
 
-`release_review.build_server(service)` exposes `read_report`, `evaluate_policy` and a simulated
-`stage_policy` on a fixture pointer. Register it behind the AgntID proxy, then run
+`release_review.build_server(service)` exposes `read_report`, `evaluate_policy`, a simulated
+`stage_policy` on a fixture pointer, and `propose_model_switch` (CI-37), which moves a synthetic
+default-model pointer only for the configured run and candidate whose `nasiko eval gate --json`
+verdict is `pass`. Given that decision, `run_scenario` adds a review-only and an authorized switch row. Register it behind the AgntID proxy, then run
 `intent_scenario.run_scenario(lambda: agntid.AgntidMCPClient(url, access_token=…), service, …)`.
 Use a fresh service and store for each run.
 
